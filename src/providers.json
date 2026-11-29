@@ -1035,6 +1035,16 @@
               "contains": "csm-captcha-instrumentation"
             }
           ]
+        },
+        {
+          "type": "html",
+          "technique": "waf",
+          "domainWithoutSuffix": "amazon",
+          "rules": [
+            {
+              "contains": "/errors_page/validateCaptcha"
+            }
+          ]
         }
       ]
     },

@@ -1598,6 +1598,65 @@ test('amazon (csm-captcha-instrumentation on non-amazon URL should not match)', 
   t.is(result.detected, false)
 })
 
+const AMAZON_CONTINUE_SHOPPING_FORM =
+  '<form method="get" action="https://www.amazon.com/errors_page/validateCaptcha" name=""><button type="submit" class="a-button-text" alt="Continue shopping">Continue shopping</button></form>'
+
+for (const url of [
+  'https://www.amazon.com/dp/0735211299',
+  'https://www.amazon.com/checkpoint/continue?token=v1.token'
+]) {
+  test(`amazon (continue shopping page at ${new URL(url).pathname})`, t => {
+    const result = isAntibot({
+      url,
+      html: AMAZON_CONTINUE_SHOPPING_FORM,
+      statusCode: 200
+    })
+    t.is(result.detected, true)
+    t.is(result.provider, 'amazon')
+    t.is(result.detection, 'html')
+    t.is(result.technique, 'waf')
+  })
+}
+
+test('amazon (continue shopping page on another store with a relative action)', t => {
+  const result = isAntibot({
+    url: 'https://www.amazon.co.uk/dp/0735211299',
+    html: '<form method="get" action="/errors_page/validateCaptcha"></form>'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'amazon')
+  t.is(result.technique, 'waf')
+})
+
+for (const path of ['/errors_page/other', '/other/validateCaptcha']) {
+  test(`amazon (form action ${path} should not match)`, t => {
+    const result = isAntibot({
+      url: 'https://www.amazon.com/dp/0735211299',
+      html: `<form method="get" action="${path}"></form>`,
+      statusCode: 200
+    })
+    t.is(result.detected, false)
+  })
+}
+
+test('amazon (continue shopping text without the captcha form should not match)', t => {
+  const result = isAntibot({
+    url: 'https://www.amazon.com/dp/0735211299',
+    html: '<title>Atomic Habits</title><a href="/">Continue shopping</a>',
+    statusCode: 200
+  })
+  t.is(result.detected, false)
+})
+
+test('amazon (continue shopping page on non-amazon URL should not match)', t => {
+  const result = isAntibot({
+    url: 'https://example.com/page',
+    html: AMAZON_CONTINUE_SHOPPING_FORM,
+    statusCode: 200
+  })
+  t.is(result.detected, false)
+})
+
 test('amazon (cloudfront error off amazon is not amazon)', t => {
   const result = isAntibot({
     url: 'https://example.com/',
