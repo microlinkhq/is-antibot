@@ -1,3 +1,9 @@
+## 2.6.2 (2026-11-29)
+
+### Bug Fixes
+
+* **amazon:** detect the continue shopping page ([#94](https://github.com/microlinkhq/is-antibot/issues/94)) ([9933740](https://github.com/microlinkhq/is-antibot/commit/9933740e3f626c203d641508a8e7ed54cddae8b1))
+
 ## 2.6.1 (2026-11-22)
 
 ### Bug Fixes
