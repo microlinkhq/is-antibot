@@ -1618,6 +1618,27 @@ for (const url of [
   })
 }
 
+test('amazon (continue shopping page on another store with a relative action)', t => {
+  const result = isAntibot({
+    url: 'https://www.amazon.co.uk/dp/0735211299',
+    html: '<form method="get" action="/errors_page/validateCaptcha"></form>'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'amazon')
+  t.is(result.technique, 'waf')
+})
+
+for (const path of ['/errors_page/other', '/other/validateCaptcha']) {
+  test(`amazon (form action ${path} should not match)`, t => {
+    const result = isAntibot({
+      url: 'https://www.amazon.com/dp/0735211299',
+      html: `<form method="get" action="${path}"></form>`,
+      statusCode: 200
+    })
+    t.is(result.detected, false)
+  })
+}
+
 test('amazon (continue shopping text without the captcha form should not match)', t => {
   const result = isAntibot({
     url: 'https://www.amazon.com/dp/0735211299',
