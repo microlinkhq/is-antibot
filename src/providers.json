@@ -1043,6 +1043,9 @@
           "rules": [
             {
               "contains": "/errors_page/validateCaptcha"
+            },
+            {
+              "contains": "/checkpoint/validate"
             }
           ]
         }
