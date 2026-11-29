@@ -1639,6 +1639,51 @@ for (const path of ['/errors_page/other', '/other/validateCaptcha']) {
   })
 }
 
+const AMAZON_CHECKPOINT_FORM =
+  '<form method="POST" action="https://www.amazon.com/checkpoint/validate" id="checkpointForm"><button type="submit" name="continueClick" value="true">Continue shopping</button></form>'
+
+test('amazon (checkpoint form)', t => {
+  const result = isAntibot({
+    url: 'https://www.amazon.com/checkpoint/continue?token=token',
+    html: AMAZON_CHECKPOINT_FORM,
+    statusCode: 200
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'amazon')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'waf')
+})
+
+test('amazon (checkpoint form on another store with a relative action)', t => {
+  const result = isAntibot({
+    url: 'https://www.amazon.co.uk/dp/0735211299',
+    html: '<form method="POST" action="/checkpoint/validate"></form>'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'amazon')
+  t.is(result.technique, 'waf')
+})
+
+for (const path of ['/checkpoint/other', '/other/validate']) {
+  test(`amazon (form action ${path} should not match)`, t => {
+    const result = isAntibot({
+      url: 'https://www.amazon.com/dp/0735211299',
+      html: `<form method="POST" action="${path}"></form>`,
+      statusCode: 200
+    })
+    t.is(result.detected, false)
+  })
+}
+
+test('amazon (checkpoint form on non-amazon URL should not match)', t => {
+  const result = isAntibot({
+    url: 'https://example.com/checkpoint/continue',
+    html: AMAZON_CHECKPOINT_FORM,
+    statusCode: 200
+  })
+  t.is(result.detected, false)
+})
+
 test('amazon (continue shopping text without the captcha form should not match)', t => {
   const result = isAntibot({
     url: 'https://www.amazon.com/dp/0735211299',
