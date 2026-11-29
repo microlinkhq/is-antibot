@@ -1,3 +1,9 @@
+## 2.6.3 (2026-11-29)
+
+### Bug Fixes
+
+* **amazon:** detect the checkpoint form ([#95](https://github.com/microlinkhq/is-antibot/issues/95)) ([3fff3d4](https://github.com/microlinkhq/is-antibot/commit/3fff3d4aab6df7d8136a44ab1d220cc3f9ed9bdd))
+
 ## 2.6.2 (2026-11-29)
 
 ### Bug Fixes
