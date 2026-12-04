@@ -34,6 +34,19 @@
               "contains": "_cf_chl_opt"
             }
           ]
+        },
+        {
+          "type": "html",
+          "technique": "waf",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "contains": "data-translate=\"block_headline\""
+            },
+            {
+              "contains": "data-translate=\"error_desc\""
+            }
+          ]
         }
       ]
     },
@@ -102,6 +115,16 @@
           "rules": [
             {
               "contains": "bmak.sensor_data"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "technique": "waf",
+          "rules": [
+            {
+              "regex": "^\\s*<html[^>]*>\\s*<head>\\s*<title>Access Denied</title>[\\s\\S]{0,4000}?Reference(?:\\s|&#32;)*(?:#|&#35;|:)\\s*\\d+(?:\\.|&#46;)[0-9a-f]{6,}(?:\\.|&#46;)\\d{9,}(?:\\.|&#46;)[0-9a-f]{4,}",
+              "flags": "i"
             }
           ]
         },
@@ -1143,6 +1166,18 @@
               "cookie": "aws-waf-token="
             }
           ]
+        },
+        {
+          "type": "headers",
+          "technique": "waf",
+          "fallback": true,
+          "statusCodes": [403],
+          "rules": [
+            {
+              "header": "server",
+              "equals": "awselb/2.0"
+            }
+          ]
         }
       ]
     },
@@ -1256,6 +1291,40 @@
             {
               "header": "server",
               "equals": "hcdn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "litespeed",
+      "label": "LiteSpeed",
+      "category": "antibot",
+      "description": "LiteSpeed Web Server reCAPTCHA bot verification, served as a 200 in place of the requested file.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "captcha",
+          "rules": [
+            {
+              "contains": "lsrecaptcha-form"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tiktok",
+      "label": "TikTok",
+      "category": "platform",
+      "description": "TikTok and TikTok Shop (Tokopedia) answer a 200 “Security Check” page that loads the captcha SDK instead of the requested page.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "captcha",
+          "rules": [
+            {
+              "contains": "oec-ttweb-captcha/loader/"
             }
           ]
         }

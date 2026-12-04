@@ -2,7 +2,7 @@
   <img src="https://antibot.microlink.io/static/banner.png" alt="is-antibot" fetchpriority="high">
   <br>
   <br>
-  <p><strong>is-antibot</strong> detects antibot and CAPTCHA challenges from 30+ providers using signals.</p>
+  <p><strong>is-antibot</strong> detects antibot and CAPTCHA challenges from 40+ providers using signals.</p>
 </div>
 
 
@@ -166,6 +166,7 @@ Each provider has unique fingerprints across one or more of these signals. The l
       <tr><td>Instagram</td><td>Platform-specific</td><td>3</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span><span class="provider-chip">Status Code</span></td></tr>
       <tr><td>Kasada</td><td>Antibot</td><td>2</td><td><span class="provider-chip">Headers</span><span class="provider-chip">HTML</span></td></tr>
       <tr><td>LinkedIn</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">Status Code</span></td></tr>
+      <tr><td>LiteSpeed</td><td>Antibot</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
       <tr><td>Meetrics</td><td>Antibot</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
       <tr><td>Ocule</td><td>Antibot</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
       <tr><td>PerimeterX</td><td>Antibot</td><td>4</td><td><span class="provider-chip">Headers</span><span class="provider-chip">Cookies</span><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
@@ -176,6 +177,7 @@ Each provider has unique fingerprints across one or more of these signals. The l
       <tr><td>Shape Security</td><td>Antibot</td><td>2</td><td><span class="provider-chip">Headers</span><span class="provider-chip">HTML</span></td></tr>
       <tr><td>Sucuri</td><td>Antibot</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
       <tr><td>ThreatMetrix</td><td>Antibot</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
+      <tr><td>TikTok</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
       <tr><td>Vercel</td><td>Antibot</td><td>1</td><td><span class="provider-chip">Headers</span></td></tr>
       <tr><td>Weibo</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
       <tr><td>YouTube</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>

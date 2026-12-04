@@ -50,6 +50,8 @@ declare namespace isAntibot {
     | 'douban'
     | 'cloudfront'
     | 'hostinger'
+    | 'litespeed'
+    | 'tiktok'
 
   interface Input {
     headers?: HeadersLike
