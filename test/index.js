@@ -2019,3 +2019,309 @@ test('fallback body string to html', t => {
   t.is(result.detected, true)
   t.is(result.provider, 'hcaptcha')
 })
+
+const CLOUDFLARE_BLOCK_HTML =
+  '<!DOCTYPE html><html class="no-js" lang="en-US"><head><title>Attention Required! | Cloudflare</title><link rel="stylesheet" id="cf_styles-css" href="/cdn-cgi/styles/cf.errors.css" /></head><body><div id="cf-wrapper"><div id="cf-error-details" class="cf-error-details-wrapper"><div class="cf-wrapper cf-header cf-error-overview"><h1 data-translate="block_headline">Sorry, you have been blocked</h1><h2 class="cf-subheadline"><span data-translate="unable_to_access">You are unable to access</span> lrs.lt</h2></div><div class="cf-section cf-wrapper"><h2 data-translate="blocked_why_headline">Why have I been blocked?</h2><p data-translate="blocked_why_detail">This website is using a security service to protect itself from online attacks.</p></div><p>Cloudflare Ray ID: <strong>a64bfe51cb15037f</strong></p></div></div></body></html>'
+
+test('cloudflare (403 block page without cf-mitigated)', t => {
+  const result = isAntibot({
+    html: CLOUDFLARE_BLOCK_HTML,
+    statusCode: 403,
+    headers: { server: 'cloudflare', 'cf-ray': 'a64bfe51cb15037f-MAD' },
+    url: 'https://e-seimas.lrs.lt/portal/legalAct/lt'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'cloudflare')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'waf')
+})
+
+test('cloudflare (block page template on a 200 is not a block)', t => {
+  t.is(
+    isAntibot({ html: CLOUDFLARE_BLOCK_HTML, statusCode: 200 }).detected,
+    false
+  )
+})
+
+test('cloudflare (other 403 behind cloudflare is not a block)', t => {
+  const html =
+    '<html><head><title>403 Forbidden</title></head><body><h1>Forbidden</h1></body></html>'
+  const headers = { server: 'cloudflare', 'cf-ray': 'a64bfe51cb15037f-MAD' }
+  t.is(isAntibot({ html, headers, statusCode: 403 }).detected, false)
+})
+
+const AWS_ALB_FORBIDDEN_HTML =
+  '<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n</body>\r\n</html>\r\n'
+
+test('aws-waf (application load balancer 403 block)', t => {
+  const result = isAntibot({
+    html: AWS_ALB_FORBIDDEN_HTML,
+    statusCode: 403,
+    headers: { server: 'awselb/2.0', 'content-type': 'text/html' },
+    url: 'https://arstechnica.com/cars/2026/11/ford-unveils-the-gt41/'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'aws-waf')
+  t.is(result.detection, 'headers')
+  t.is(result.technique, 'waf')
+})
+
+test('aws-waf (application load balancer errors other than 403 are not blocks)', t => {
+  const headers = { server: 'awselb/2.0' }
+  t.is(isAntibot({ headers, statusCode: 502 }).detected, false)
+  t.is(isAntibot({ headers, statusCode: 503 }).detected, false)
+  t.is(isAntibot({ headers, statusCode: 200 }).detected, false)
+})
+
+test('aws-waf (origin 403 behind a load balancer keeps its own server header)', t => {
+  const headers = { server: 'nginx' }
+  t.is(
+    isAntibot({ html: AWS_ALB_FORBIDDEN_HTML, headers, statusCode: 403 })
+      .detected,
+    false
+  )
+})
+
+test('aws-waf (application load balancer 403 with a repeated server header)', t => {
+  t.is(
+    isAntibot({ statusCode: 403, headers: { server: ['awselb/2.0'] } })
+      .provider,
+    'aws-waf'
+  )
+  t.is(
+    isAntibot({ statusCode: 403, headers: { server: ['nginx'] } }).detected,
+    false
+  )
+})
+
+test('aws-waf (application load balancer header yields to a cloudfront error)', t => {
+  const result = isAntibot({
+    statusCode: 403,
+    headers: { server: 'awselb/2.0' },
+    html: '<html><body>The request could not be satisfied</body></html>'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'cloudfront')
+})
+
+const AKAMAI_ACCESS_DENIED_HTML = `<HTML>
+\t<HEAD>
+\t\t<TITLE>Access Denied</TITLE>
+\t\t<meta name="robots" content="noindex">
+\t</HEAD>
+\t<BODY>
+\t\t<H1>Access Denied</H1>
+\t\tYou don't have permission to access this page.<P>
+\t\t<h4>Reference: 18.c4b31202.1796399714.7bd6c9a6</h4>
+\t</BODY>
+</HTML>`
+
+test('akamai (access denied page on a 200)', t => {
+  const result = isAntibot({
+    html: AKAMAI_ACCESS_DENIED_HTML,
+    statusCode: 200,
+    headers: { server: 'AkamaiNetStorage', 'content-type': 'text/html' },
+    url: 'https://www.dillards.com/p/gianni-bini-eaves-pumps/522157726'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'akamai')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'waf')
+})
+
+test('akamai (classic access denied page with encoded reference)', t => {
+  const html =
+    '<HTML><HEAD><TITLE>Access Denied</TITLE></HEAD><BODY><H1>Access Denied</H1>You don\'t have permission to access "http&#58;&#47;&#47;www&#46;example&#46;com&#47;" on this server.<P>Reference&#32;&#35;18&#46;5f2c1702&#46;1633024855&#46;1a2b3c4d</BODY></HTML>'
+  const result = isAntibot({ html, statusCode: 403 })
+  t.is(result.detected, true)
+  t.is(result.provider, 'akamai')
+})
+
+test('akamai (access denied without an akamai reference is not akamai)', t => {
+  const html =
+    "<html><head><title>Access Denied</title></head><body><h1>Access Denied</h1>You don't have permission to access this page. Contact support with reference 1234.</body></html>"
+  t.is(isAntibot({ html, statusCode: 200 }).detected, false)
+})
+
+const TIKTOK_CAPTCHA_HTML =
+  '<html><head><meta charset="utf-8"><title>Security Check</title><script charset="utf-8" src="https://sf16-website-login.neutral.tiktokcdn-eu.com/obj/tiktok_web_login_static_eu/oec-ttweb-captcha/loader/in/1.0.0.55/captcha/index.js"></script></head><body><div class="middle_page_loading"><span></span><span></span></div></body></html>'
+
+test('tiktok (security check captcha on a 200)', t => {
+  const result = isAntibot({
+    html: TIKTOK_CAPTCHA_HTML,
+    statusCode: 200,
+    headers: { server: 'nginx', 'x-tt-system-error': '3' },
+    url: 'https://www.tiktok.com/view/product/1738342377326871627'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'tiktok')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'captcha')
+})
+
+test('tiktok (shop product page is not a challenge)', t => {
+  const html =
+    '<html><head><title>Onlife Beauty - Shop | Tokopedia</title><script src="https://lf16-cdn-tos.tiktokcdn-us.com/obj/static/shop/index.js"></script></head><body><div id="root"></div></body></html>'
+  t.is(
+    isAntibot({
+      html,
+      statusCode: 200,
+      url: 'https://shop-id.tokopedia.com/view/product/1'
+    }).detected,
+    false
+  )
+})
+
+const LITESPEED_RECAPTCHA_HTML =
+  '<!DOCTYPE html><html><head><title>Bot Verification</title><script>function onSubmit() { document.getElementById(\'lsrecaptcha-form\').submit(); } var onloadCallback = function() { var cont = grecaptcha.render(\'recaptchadiv\', { \'sitekey\': \'6LewU34UAAAAAHvXqFOcQlm8z1MP1xpGAZCYEeZY\', \'callback\': onSubmit }); }</script></head><body><form id="lsrecaptcha-form" method="POST" action="/.lsrecap/recaptcha?"><div id="recaptchadiv"></div></form><script src="https://www.recaptcha.net/recaptcha/api.js?onload=onloadCallback&render=explicit" async defer></script></body></html>'
+
+test('litespeed (bot verification recaptcha on a 200)', t => {
+  const result = isAntibot({
+    html: LITESPEED_RECAPTCHA_HTML,
+    statusCode: 200,
+    headers: { server: 'LiteSpeed', 'content-type': 'text/html' },
+    url: 'https://ntm.se/wp-content/uploads/2026/11/UNT_lop_Sirius_4_A3.pdf'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'litespeed')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'captcha')
+})
+
+test('litespeed (verification on a blocking status stays litespeed)', t => {
+  for (const statusCode of [403, 429, 503]) {
+    t.is(
+      isAntibot({ html: LITESPEED_RECAPTCHA_HTML, statusCode }).provider,
+      'litespeed',
+      String(statusCode)
+    )
+  }
+})
+
+test('litespeed (a page served by litespeed is not a challenge)', t => {
+  const html =
+    "<html><head><title>Gunter's Honey</title></head><body><main>Pure honey</main></body></html>"
+  t.is(
+    isAntibot({ html, statusCode: 200, headers: { server: 'LiteSpeed' } })
+      .detected,
+    false
+  )
+})
+
+test('tiktok (shop affiliate page with the captcha config script is not a challenge)', t => {
+  const html =
+    '<html><head><title>TikTok Shop Affiliate</title><script type="application/json" id="oec-ttweb-captcha-config">{"region":"US"}</script></head><body><div id="root"></div></body></html>'
+  t.is(
+    isAntibot({ html, statusCode: 200, url: 'https://affiliate.tiktok.com/' })
+      .detected,
+    false
+  )
+})
+
+test('litespeed (documentation mentioning the /.lsrecap/ path is not a challenge)', t => {
+  const html =
+    '<html><head><title>CAPTCHA | LiteSpeed Web Server</title></head><body><p>To do so, add a static context with the URL <code>/.lsrecap/</code>, then add the desired response headers.</p><ul><li>Add a <code>&lt;Location "/.lsrecap/"&gt;</code> context to a global include</li></ul></body></html>'
+  t.is(
+    isAntibot({
+      html,
+      statusCode: 200,
+      url: 'https://docs.litespeedtech.com/lsws/recaptcha/'
+    }).detected,
+    false
+  )
+})
+
+test('litespeed (verification template posting to adcrecaptcha)', t => {
+  const html =
+    '<!DOCTYPE html><html><head><title>Bot Verification</title><script>function onSubmit() { document.getElementById(\'lsrecaptcha-form\').submit(); }</script></head><body><form id="lsrecaptcha-form" method="POST" action="/.adcrecaptcha_verify?"><div id="recaptchadiv"></div></form></body></html>'
+  const result = isAntibot({ html, statusCode: 200 })
+  t.is(result.detected, true)
+  t.is(result.provider, 'litespeed')
+})
+
+test('akamai (forum post quoting the access denied error is not a block)', t => {
+  const html =
+    '<!DOCTYPE html><html lang="en-us"><head><title>Access denied when opening a website - Microsoft Q&amp;A</title></head><body><main><p>I get this error:</p><pre>Access Denied\nYou don\'t have permission to access "http://www.zalando-lounge.co.uk/?" on this server.\nReference #18.d4997a5c.1610786961.bbd0ec8</pre></main></body></html>'
+  t.is(
+    isAntibot({
+      html,
+      statusCode: 200,
+      url: 'https://learn.microsoft.com/en-us/answers/a/2427665'
+    }).detected,
+    false
+  )
+})
+
+test('akamai (an IPv4 address is not an akamai reference)', t => {
+  const html =
+    "<html><head><title>Access Denied</title></head><body><p>You don't have permission to access this folder. Please contact IT and quote Reference: 10.0.0.1</p></body></html>"
+  t.is(isAntibot({ html, statusCode: 200 }).detected, false)
+})
+
+test('akamai (classic access denied page with a long encoded url)', t => {
+  const encodedUrl = '&#47;search&#63;q&#61;a'.repeat(40)
+  const html = `<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have permission to access "http&#58;&#47;&#47;www&#46;example&#46;com${encodedUrl}" on this server.<P>\nReference&#32;&#35;18&#46;5f2c1702&#46;1633024855&#46;1a2b3c4d\n</BODY>\n</HTML>\n`
+  const result = isAntibot({ html, statusCode: 200 })
+  t.is(result.detected, true)
+  t.is(result.provider, 'akamai')
+})
+
+test('akamai (access denied document with a doctype and a hash reference)', t => {
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head id="akamai">
+<title id="t"> Access Denied </title>
+Reference #18.abc123.123456789.abcd
+</html>`
+  const result = isAntibot({ html, statusCode: 403 })
+  t.is(result.detected, true)
+  t.is(result.provider, 'akamai')
+})
+
+test('akamai (reference at the end of the scan window)', t => {
+  const html = `<html><head><title>Access Denied</title>${'x'.repeat(
+    4000
+  )}Reference: 18.c4b31202.1796399714.7bd6c9a6</html>`
+  t.is(isAntibot({ html }).provider, 'akamai')
+})
+
+test('akamai (reference past the scan window is not a block)', t => {
+  const html = `<html><head><title>Access Denied</title>${'x'.repeat(
+    4001
+  )}Reference: 18.c4b31202.1796399714.7bd6c9a6</html>`
+  t.is(isAntibot({ html }).detected, false)
+})
+
+test('akamai (tag prefixes are not the access denied document)', t => {
+  const reference = 'Reference #18.c4b31202.1796399714.7bd6c9a6'
+  const pages = [
+    `<htmlfoo><head><title>Access Denied</title>${reference}</htmlfoo>`,
+    `<html><header><title>Access Denied</title>${reference}</header></html>`,
+    `<html><head><titlefoo>Access Denied</title>${reference}</head></html>`
+  ]
+  for (const html of pages) t.is(isAntibot({ html }).detected, false)
+})
+
+test('cloudflare (403 error 1020 access denied page)', t => {
+  const html =
+    '<!DOCTYPE html><html lang="en-US"><head><title>Access denied | example.com used Cloudflare to restrict access</title></head><body><div id="cf-wrapper"><div id="cf-error-details" class="p-0"><header class="mx-auto pt-10 lg:pt-6 lg:px-8 w-240 lg:w-full mb-15 antialiased"><h1 class="inline-block md:block mr-2 md:mb-2 font-light text-60 md:text-3xl text-black-dark leading-tight"><span data-translate="error">Error</span><span>1020</span></h1><h2 class="text-gray-600 leading-1.3 text-3xl lg:text-2xl font-light">Ray ID: a64bfe51cb15037f</h2></header><section class="w-240 lg:w-full mx-auto mb-8 lg:px-8"><div id="what-happened-section" class="w-1/2 md:w-full"><h2 class="text-3xl leading-tight font-normal mb-4 text-black-dark antialiased" data-translate="what_happened">What happened?</h2><p data-translate="error_desc">This website is using a security service to protect itself from online attacks.</p></div></section></div></div></body></html>'
+  const result = isAntibot({
+    html,
+    statusCode: 403,
+    headers: { server: 'cloudflare' }
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'cloudflare')
+  t.is(result.technique, 'waf')
+})
+
+test('cloudflare (error_desc template on a 5xx origin error is not a block)', t => {
+  const html =
+    '<div id="cf-error-details"><span data-translate="error">Error</span><span>522</span><p data-translate="error_desc">Connection timed out</p></div>'
+  t.is(
+    isAntibot({ html, statusCode: 522, headers: { server: 'cloudflare' } })
+      .detected,
+    false
+  )
+})

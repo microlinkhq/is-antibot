@@ -26,6 +26,7 @@ declare namespace isAntibot {
     | 'threatmetrix'
     | 'meetrics'
     | 'ocule'
+    | 'litespeed'
     | 'recaptcha'
     | 'hcaptcha'
     | 'funcaptcha'
@@ -50,6 +51,7 @@ declare namespace isAntibot {
     | 'douban'
     | 'cloudfront'
     | 'hostinger'
+    | 'tiktok'
 
   interface Input {
     headers?: HeadersLike

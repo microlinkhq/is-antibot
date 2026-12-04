@@ -1,8 +1,8 @@
 # is-antibot
 
-> Detect antibot protection from 30+ providers in HTTP responses.
+> Detect antibot protection from 40+ providers in HTTP responses.
 
-is-antibot is a lightweight, vendor-agnostic JavaScript library that identifies when an HTTP response is actually an antibot challenge instead of the real page content. It inspects headers, cookies, HTML, URLs, and status codes to detect 30+ antibot providers.
+is-antibot is a lightweight, vendor-agnostic JavaScript library that identifies when an HTTP response is actually an antibot challenge instead of the real page content. It inspects headers, cookies, HTML, URLs, and status codes to detect 40+ antibot providers.
 
 It is designed for:
 
@@ -15,7 +15,8 @@ Detected antibot systems:
 
 - Cloudflare, Vercel, Akamai, DataDome, PerimeterX, Shape Security, Kasada
 - Imperva / Incapsula, Reblaze, Cheq, Sucuri, ThreatMetrix, Meetrics
-- Ocule, Anubis, FullStory Challenge, AWS WAF, CloudFront, Hostinger
+- Ocule, LiteSpeed, Anubis, FullStory Challenge, AWS WAF, CloudFront
+- Hostinger
 
 Detected CAPTCHA providers:
 
@@ -26,7 +27,7 @@ Detected CAPTCHA providers:
 Detected platform-specific protections:
 
 - Houzz, Reddit, Google, LinkedIn, Instagram, YouTube, Amazon, Weibo
-- Dribbble, Douban
+- Dribbble, Douban, TikTok
 
 Six detection signals:
 
