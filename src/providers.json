@@ -123,7 +123,7 @@
           "technique": "waf",
           "rules": [
             {
-              "regex": "^\\s*<html[^>]*>\\s*<head>\\s*<title>Access Denied</title>[\\s\\S]{0,4000}?Reference(?:\\s|&#32;)*(?:#|&#35;|:)\\s*\\d+(?:\\.|&#46;)[0-9a-f]{6,}(?:\\.|&#46;)\\d{9,}(?:\\.|&#46;)[0-9a-f]{4,}",
+              "regex": "^\\s*(?:<!doctype[^>]*>\\s*)?<html\\b[^>]*>\\s*<head\\b[^>]*>\\s*<title\\b[^>]*>\\s*Access Denied\\s*</title>[\\s\\S]{0,4000}?Reference(?:\\s|&#32;)*(?:#|&#35;|:)\\s*\\d+(?:\\.|&#46;)[0-9a-f]{6,}(?:\\.|&#46;)\\d{9,}(?:\\.|&#46;)[0-9a-f]{4,}",
               "flags": "i"
             }
           ]
@@ -518,6 +518,23 @@
             {
               "regex": "ocule\\.co\\.uk",
               "flags": "i"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "litespeed",
+      "label": "LiteSpeed",
+      "category": "antibot",
+      "description": "LiteSpeed Web Server reCAPTCHA bot verification, served as a 200 in place of the requested file.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "captcha",
+          "rules": [
+            {
+              "contains": "lsrecaptcha-form"
             }
           ]
         }
@@ -1291,23 +1308,6 @@
             {
               "header": "server",
               "equals": "hcdn"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "litespeed",
-      "label": "LiteSpeed",
-      "category": "antibot",
-      "description": "LiteSpeed Web Server reCAPTCHA bot verification, served as a 200 in place of the requested file.",
-      "detections": [
-        {
-          "type": "html",
-          "technique": "captcha",
-          "rules": [
-            {
-              "contains": "lsrecaptcha-form"
             }
           ]
         }

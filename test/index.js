@@ -2082,6 +2082,16 @@ test('aws-waf (origin 403 behind a load balancer keeps its own server header)', 
   )
 })
 
+test('aws-waf (application load balancer header yields to a cloudfront error)', t => {
+  const result = isAntibot({
+    statusCode: 403,
+    headers: { server: 'awselb/2.0' },
+    html: '<html><body>The request could not be satisfied</body></html>'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'cloudfront')
+})
+
 const AKAMAI_ACCESS_DENIED_HTML = `<HTML>
 \t<HEAD>
 \t\t<TITLE>Access Denied</TITLE>
@@ -2166,6 +2176,16 @@ test('litespeed (bot verification recaptcha on a 200)', t => {
   t.is(result.technique, 'captcha')
 })
 
+test('litespeed (verification on a blocking status stays litespeed)', t => {
+  for (const statusCode of [403, 429, 503]) {
+    t.is(
+      isAntibot({ html: LITESPEED_RECAPTCHA_HTML, statusCode }).provider,
+      'litespeed',
+      String(statusCode)
+    )
+  }
+})
+
 test('litespeed (a page served by litespeed is not a challenge)', t => {
   const html =
     "<html><head><title>Gunter's Honey</title></head><body><main>Pure honey</main></body></html>"
@@ -2232,6 +2252,43 @@ test('akamai (classic access denied page with a long encoded url)', t => {
   const result = isAntibot({ html, statusCode: 200 })
   t.is(result.detected, true)
   t.is(result.provider, 'akamai')
+})
+
+test('akamai (access denied document with a doctype and a hash reference)', t => {
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head id="akamai">
+<title id="t"> Access Denied </title>
+Reference #18.abc123.123456789.abcd
+</html>`
+  const result = isAntibot({ html, statusCode: 403 })
+  t.is(result.detected, true)
+  t.is(result.provider, 'akamai')
+})
+
+test('akamai (reference at the end of the scan window)', t => {
+  const html = `<html><head><title>Access Denied</title>${'x'.repeat(
+    4000
+  )}Reference: 18.c4b31202.1796399714.7bd6c9a6</html>`
+  t.is(isAntibot({ html }).provider, 'akamai')
+})
+
+test('akamai (reference past the scan window is not a block)', t => {
+  const html = `<html><head><title>Access Denied</title>${'x'.repeat(
+    4001
+  )}Reference: 18.c4b31202.1796399714.7bd6c9a6</html>`
+  t.is(isAntibot({ html }).detected, false)
+})
+
+test('akamai (tag prefixes are not the access denied document)', t => {
+  const reference = 'Reference #18.c4b31202.1796399714.7bd6c9a6'
+  const pages = [
+    `<htmlfoo><head><title>Access Denied</title>${reference}</htmlfoo>`,
+    `<html><header><title>Access Denied</title>${reference}</header></html>`,
+    `<html><head><titlefoo>Access Denied</title>${reference}</head></html>`
+  ]
+  for (const html of pages) t.is(isAntibot({ html }).detected, false)
 })
 
 test('cloudflare (403 error 1020 access denied page)', t => {
