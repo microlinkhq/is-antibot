@@ -1192,7 +1192,7 @@
           "rules": [
             {
               "header": "server",
-              "equals": "awselb/2.0"
+              "oneOf": ["awselb/2.0"]
             }
           ]
         }

@@ -2082,6 +2082,18 @@ test('aws-waf (origin 403 behind a load balancer keeps its own server header)', 
   )
 })
 
+test('aws-waf (application load balancer 403 with a repeated server header)', t => {
+  t.is(
+    isAntibot({ statusCode: 403, headers: { server: ['awselb/2.0'] } })
+      .provider,
+    'aws-waf'
+  )
+  t.is(
+    isAntibot({ statusCode: 403, headers: { server: ['nginx'] } }).detected,
+    false
+  )
+})
+
 test('aws-waf (application load balancer header yields to a cloudfront error)', t => {
   const result = isAntibot({
     statusCode: 403,
