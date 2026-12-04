@@ -1,3 +1,9 @@
+## 2.6.4 (2026-12-04)
+
+### Bug Fixes
+
+* detect challenge pages returned as metadata ([#98](https://github.com/microlinkhq/is-antibot/issues/98)) ([b28255e](https://github.com/microlinkhq/is-antibot/commit/b28255e66768ca9d779391f9ce5b338ad5573003))
+
 ## 2.6.3 (2026-11-29)
 
 ### Bug Fixes
