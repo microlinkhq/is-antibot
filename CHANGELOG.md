@@ -1,3 +1,9 @@
+## 2.6.7 (2026-12-09)
+
+### Bug Fixes
+
+* **myra:** parse the script tag like the HTML tokenizer, in linear time ([#101](https://github.com/microlinkhq/is-antibot/issues/101)) ([2f4a5f5](https://github.com/microlinkhq/is-antibot/commit/2f4a5f547bf3dcfb84c1042e103255d774711125))
+
 ## 2.6.6 (2026-12-09)
 
 ### Bug Fixes
