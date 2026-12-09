@@ -2329,26 +2329,23 @@ test('cloudflare (error_desc template on a 5xx origin error is not a block)', t 
 const IMUNIFY360_SPLASH_HTML =
   '<!DOCTYPE html><html lang="en"><head><meta charset="utf8"><title>One moment, please...</title></head><body><div id="outer-container"><div id="container"><div class="throbber"><svg class="spinner"></svg></div><div id="text"> Please wait while your request is being verified... </div></div></div><script>var a0Z={webdriverCheck:function(){},zeroOuterDimensions:function(){}}</script></body></html>'
 
-test('imunify360 (splash screen on a 200)', t => {
-  const result = isAntibot({
-    html: IMUNIFY360_SPLASH_HTML,
-    statusCode: 200,
-    headers: { server: 'openresty/1.31.1.1' },
-    url: 'https://cmmns.com/communities/'
-  })
-  t.is(result.detected, true)
-  t.is(result.provider, 'imunify360')
-  t.is(result.detection, 'html')
-  t.is(result.technique, 'javascript')
-})
-
-test('imunify360 (splash screen behind cloudflare on a 429)', t => {
-  const result = isAntibot({
-    html: IMUNIFY360_SPLASH_HTML,
-    statusCode: 429,
-    headers: { server: 'cloudflare' }
-  })
-  t.is(result.provider, 'imunify360')
+test('imunify360 (html)', t => {
+  const responses = [
+    {
+      statusCode: 200,
+      headers: { server: 'openresty/1.31.1.1' },
+      url: 'https://cmmns.com/communities/'
+    },
+    { statusCode: 429, headers: { server: 'cloudflare' } }
+  ]
+  for (const response of responses) {
+    const result = isAntibot({ html: IMUNIFY360_SPLASH_HTML, ...response })
+    const label = String(response.statusCode)
+    t.is(result.detected, true, label)
+    t.is(result.provider, 'imunify360', label)
+    t.is(result.detection, 'html', label)
+    t.is(result.technique, 'javascript', label)
+  }
 })
 
 test('imunify360 (an article quoting the splash screen is not a challenge)', t => {
@@ -2386,6 +2383,12 @@ test('myra (the fingerprint script on a page myra fronts is not a challenge)', t
       .detected,
     false
   )
+})
+
+test('myra (a link to a myracloud path is not a challenge)', t => {
+  const html =
+    '<html><head><title>Myra integration guide</title></head><body><a href="/x-myracloud-explained/">Myra integration guide</a></body></html>'
+  t.is(isAntibot({ html, statusCode: 200 }).detected, false)
 })
 
 test('ddos-guard (browser check page on a 403)', t => {

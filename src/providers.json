@@ -568,7 +568,7 @@
           "technique": "javascript",
           "rules": [
             {
-              "contains": "/x-myracloud-"
+              "regex": "/x-myracloud-[0-9a-f]{32}/"
             }
           ]
         }
