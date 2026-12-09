@@ -2392,7 +2392,9 @@ test('myra (the challenge script with any src quoting)', t => {
     `<script src='${src}' async></script>`,
     `<script async src=${src}></script>`,
     `<script\n  src = "${src}"></script>`,
-    `<script type='module' data-note="a > b" src="${src}"></script>`
+    `<script type='module' data-note="a > b" src="${src}"></script>`,
+    `<script data-note="it's" src="${src}"></script>`,
+    `<script data-note='say "a > b"' src="${src}"></script>`
   ]) {
     t.is(
       isAntibot({
