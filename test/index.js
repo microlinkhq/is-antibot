@@ -2394,7 +2394,11 @@ test('myra (the challenge script with any src quoting)', t => {
     `<script\n  src = "${src}"></script>`,
     `<script type='module' data-note="a > b" src="${src}"></script>`,
     `<script data-note="it's" src="${src}"></script>`,
-    `<script data-note='say "a > b"' src="${src}"></script>`
+    `<script data-note='say "a > b"' src="${src}"></script>`,
+    `<script data-note = "a" src="${src}"></script>`,
+    `<script data-note=it's src="${src}"></script>`,
+    `<script data-note=a"b src="${src}"></script>`,
+    `<script it's src="${src}"></script>`
   ]) {
     t.is(
       isAntibot({
@@ -2417,6 +2421,8 @@ test('myra (a myracloud path outside a script src is not a challenge)', t => {
     `<script data-src="${hashed}"></script>`,
     `<script data-note="a src=${hashed}"></script>`,
     `<script data-note='a src=${hashed}'></script>`,
+    `<script data-note= src="${hashed}"></script>`,
+    `<script data-note= "a src=${hashed}"></script>`,
     '<script src="/x-myracloud-explained/"></script>',
     `<script>var challenge = "${hashed}"</script>`
   ]) {
