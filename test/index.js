@@ -2417,7 +2417,13 @@ test('myra (the challenge script with any src quoting)', t => {
     `<script src='a"${src}'></script>`,
     `<script src=a"${src}></script>`,
     `<script src=\u00a0"${src}"></script>`,
-    `<script src= '${src}'></script>`
+    `<script src= '${src}'></script>`,
+    `<script src=${new URL(src).pathname}></script>`,
+    `<script src=<${src}></script>`,
+    `<script src="<p>${src}"></script>`,
+    `<script src='<p>${src}'></script>`,
+    `<script data-note="a<b"src="${src}"></script>`,
+    `<script data-note='a<b'src="${src}"></script>`
   ]) {
     t.is(
       isAntibot({
@@ -2453,6 +2459,12 @@ test('myra (a myracloud path outside a script src is not a challenge)', t => {
     `<script\vsrc="${hashed}"></script>`,
     `<script-loader src="${hashed}"></script-loader>`,
     `<script src\u00a0="${hashed}"></script>`,
+    `<script>a src=${hashed}</script>`,
+    `<script data-note=\u00a0"a b=" src="${hashed}"></script>`,
+    `<script data-note=b\u00a0/src=${hashed}></script>`,
+    `<script src=\u00a0"a ${hashed}"></script>`,
+    `<script src="a"${hashed}></script>`,
+    `<script src="/x-myracloud-${'g'.repeat(32)}/"></script>`,
     '<script src="/x-myracloud-explained/"></script>',
     `<script>var challenge = "${hashed}"</script>`
   ]) {
@@ -2474,7 +2486,12 @@ test('myra (the challenge regex stays linear on adversarial html)', t => {
     `<p ${` src=${src}`.repeat(3000)}></p>`,
     `<p ${` src="${src}"`.repeat(3000)}></p>`,
     `<script ${'a b c '.repeat(50)}`.repeat(3000),
-    `<script ${' src=x'.repeat(100000)}`
+    `<script ${' src=x'.repeat(100000)}`,
+    '<script a="x" c="'.repeat(10000),
+    "<script a='x' c='".repeat(10000),
+    `${'<script a='.repeat(10000)} `,
+    `${'<script a=x'.repeat(10000)} `,
+    '<script/src=x'.repeat(10000)
   ]) {
     t.is(isAntibot({ html, statusCode: 200 }).detected, false)
   }
