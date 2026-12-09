@@ -2391,7 +2391,46 @@ test('myra (the challenge script with any src quoting)', t => {
   for (const script of [
     `<script src='${src}' async></script>`,
     `<script async src=${src}></script>`,
-    `<script\n  src = "${src}"></script>`
+    `<script\n  src = "${src}"></script>`,
+    `<script type='module' data-note="a > b" src="${src}"></script>`,
+    `<script data-note="it's" src="${src}"></script>`,
+    `<script data-note='say "a > b"' src="${src}"></script>`,
+    `<script data-note = "a" src="${src}"></script>`,
+    `<script data-note=it's src="${src}"></script>`,
+    `<script data-note=a"b src="${src}"></script>`,
+    `<script it's src="${src}"></script>`,
+    `<script data-note=b="c src=${src}"></script>`,
+    `<script data-note="a\nb" src="${src}"></script>`,
+    `<script data-note='a\nb' src="${src}"></script>`,
+    `<script data-note="a"src="${src}"></script>`,
+    `<script data-note='a'src="${src}"></script>`,
+    `<script/src="${src}"></script>`,
+    `<script async/src="${src}"></script>`,
+    `<script data-note="a"/src="${src}"></script>`,
+    `<script\tsrc="${src}"></script>`,
+    `<script\fsrc="${src}"></script>`,
+    `<script\rsrc="${src}"></script>`,
+    `<SCRIPT SRC="${src}"></SCRIPT>`,
+    `<script data-note=\u00a0"a src=${src}"></script>`,
+    `<script src="> ${src}"></script>`,
+    `<script src="a b${src}"></script>`,
+    `<script src='a"${src}'></script>`,
+    `<script src=a"${src}></script>`,
+    `<script src=\u00a0"${src}"></script>`,
+    `<script src= '${src}'></script>`,
+    `<script src=${new URL(src).pathname}></script>`,
+    `<script src=<${src}></script>`,
+    `<script src="<p>${src}"></script>`,
+    `<script src='<p>${src}'></script>`,
+    `<script data-note="a<b"src="${src}"></script>`,
+    `<script data-note='a<b'src="${src}"></script>`,
+    `<script data-note="a<b" src="${src}"></script>`,
+    `<script data-note='<b>x</b>' src="${src}"></script>`,
+    `<script data-note="</p>" src="${src}"></script>`,
+    `<script a<b src="${src}"></script>`,
+    `<script data-note=a<b src="${src}"></script>`,
+    `<script data-note=<b src="${src}"></script>`,
+    `<script src=a<b${src}></script>`
   ]) {
     t.is(
       isAntibot({
@@ -2412,6 +2451,28 @@ test('myra (a myracloud path outside a script src is not a challenge)', t => {
     `<script src="/app.js"></script><img src="${hashed}">`,
     `<script src=/app.js>${hashed}</script>`,
     `<script data-src="${hashed}"></script>`,
+    `<script data-note="a src=${hashed}"></script>`,
+    `<script data-note='a src=${hashed}'></script>`,
+    `<script data-note= src="${hashed}"></script>`,
+    `<script data-note= "a src=${hashed}"></script>`,
+    `<script data-note="a" title="b src=${hashed}"></script>`,
+    `<script data-note='a' title='b src=${hashed}'></script>`,
+    `<script data-note=b/src=${hashed}></script>`,
+    `<script data-note=a"src=${hashed}></script>`,
+    `<script x"src=${hashed}></script>`,
+    `<script data-note="a"xsrc="${hashed}"></script>`,
+    `<script data-note="a"\u00a0src="${hashed}"></script>`,
+    `<script\u00a0src="${hashed}"></script>`,
+    `<script\vsrc="${hashed}"></script>`,
+    `<script-loader src="${hashed}"></script-loader>`,
+    `<script src\u00a0="${hashed}"></script>`,
+    `<script>a src=${hashed}</script>`,
+    `<script data-note=\u00a0"a b=" src="${hashed}"></script>`,
+    `<script data-note=b\u00a0/src=${hashed}></script>`,
+    `<script src=\u00a0"a ${hashed}"></script>`,
+    `<script src="a"${hashed}></script>`,
+    `<script src="/x-myracloud-${'g'.repeat(32)}/"></script>`,
+    `<script src="/x-myracloud-${'a'.repeat(33)}/"></script>`,
     '<script src="/x-myracloud-explained/"></script>',
     `<script>var challenge = "${hashed}"</script>`
   ]) {
@@ -2422,6 +2483,32 @@ test('myra (a myracloud path outside a script src is not a challenge)', t => {
       body
     )
   }
+})
+
+test('myra (the challenge regex stays linear on adversarial html)', t => {
+  const src =
+    'https://www.myrasecurity.com/x-myracloud-73890d4b0f9c46e5feec832967babf01/'
+  const start = performance.now()
+  for (const html of [
+    `<p>${`a${src}`.repeat(5000)}</p>`,
+    `<p ${` src=${src}`.repeat(3000)}></p>`,
+    `<p ${` src="${src}"`.repeat(3000)}></p>`,
+    `<script ${'a b c '.repeat(50)}`.repeat(3000),
+    `<script ${' src=x'.repeat(100000)}`,
+    '<script a="x" c="'.repeat(10000),
+    "<script a='x' c='".repeat(10000),
+    `${'<script a='.repeat(10000)} `,
+    `${'<script a=x'.repeat(10000)} `,
+    '<script/src=x'.repeat(10000),
+    '<script a<b'.repeat(10000),
+    '<script a="<b" c="<b'.repeat(10000),
+    "<script a='<b' c='<b".repeat(10000),
+    `${'<script a=<b<b'.repeat(10000)} `,
+    '<script src=<b<b'.repeat(10000)
+  ]) {
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false)
+  }
+  t.true(performance.now() - start < 500)
 })
 
 test('ddos-guard (browser check page on a 403)', t => {
