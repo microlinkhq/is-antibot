@@ -541,6 +541,68 @@
       ]
     },
     {
+      "name": "imunify360",
+      "label": "Imunify360",
+      "category": "antibot",
+      "description": "Imunify360 WebShield splash screen, a JavaScript challenge titled “One moment, please...” and served as a 200 by hosts running CloudLinux Imunify360 behind any front server.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "rules": [
+            {
+              "regex": "<div id=\"text\">\\s*Please wait while your request is being verified"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "myra",
+      "label": "Myra Security",
+      "category": "antibot",
+      "description": "Myra Security check page. Every page Myra fronts answers with server:myracloud and may load /x-myracloud/myrafp.min.js; only the challenge loads a /x-myracloud-<hash>/ script.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "rules": [
+            {
+              "contains": "/x-myracloud-"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ddos-guard",
+      "label": "DDoS-Guard",
+      "category": "antibot",
+      "description": "DDoS-Guard browser check. Every page DDoS-Guard fronts answers with server:ddos-guard, so the header is a block only on a blocking status.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "rules": [
+            {
+              "contains": "/.well-known/ddos-guard/js-challenge/"
+            }
+          ]
+        },
+        {
+          "type": "headers",
+          "technique": "waf",
+          "statusCodes": [403, 429, 503],
+          "rules": [
+            {
+              "header": "server",
+              "equals": "ddos-guard"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "recaptcha",
       "label": "reCAPTCHA",
       "category": "captcha",

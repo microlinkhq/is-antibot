@@ -1,0 +1,89 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "microlink-api",
+      "version": "1.0.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "search?q=9781419787751&amp;check=1",
+        "startedDateTime": "2026-12-09T18:00:00.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 100
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-09T18:00:00.000Z",
+        "time": 100,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://annas-archive.gd/search?q=9781419787751&check=1",
+          "httpVersion": "http/2.0",
+          "cookies": [],
+          "headers": [],
+          "queryString": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 403,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "server",
+              "value": "ddos-guard"
+            },
+            {
+              "name": "date",
+              "value": "Wed, 09 Dec 2026 17:55:54 GMT"
+            },
+            {
+              "name": "connection",
+              "value": "keep-alive"
+            },
+            {
+              "name": "keep-alive",
+              "value": "timeout=60"
+            },
+            {
+              "name": "cache-control",
+              "value": "no-cache, no-store, must-revalidate"
+            },
+            {
+              "name": "content-type",
+              "value": "text/html; charset=UTF-8"
+            },
+            {
+              "name": "content-length",
+              "value": "902"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 271,
+            "mimeType": "text/html; charset=UTF-8",
+            "text": "<!DOCTYPE html><html><head><title>search?q=9781419787751&amp;check=1</title><meta property=\"og:site_name\" content=\"annas-archive.gd\"><link rel=\"canonical\" href=\"https://annas-archive.gd/search?q=9781419787751&amp;check=1\"><meta charset=\"utf-8\"></head><body></body></html>"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 271
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 100,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}

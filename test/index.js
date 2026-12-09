@@ -2325,3 +2325,97 @@ test('cloudflare (error_desc template on a 5xx origin error is not a block)', t 
     false
   )
 })
+
+const IMUNIFY360_SPLASH_HTML =
+  '<!DOCTYPE html><html lang="en"><head><meta charset="utf8"><title>One moment, please...</title></head><body><div id="outer-container"><div id="container"><div class="throbber"><svg class="spinner"></svg></div><div id="text"> Please wait while your request is being verified... </div></div></div><script>var a0Z={webdriverCheck:function(){},zeroOuterDimensions:function(){}}</script></body></html>'
+
+test('imunify360 (splash screen on a 200)', t => {
+  const result = isAntibot({
+    html: IMUNIFY360_SPLASH_HTML,
+    statusCode: 200,
+    headers: { server: 'openresty/1.31.1.1' },
+    url: 'https://cmmns.com/communities/'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'imunify360')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'javascript')
+})
+
+test('imunify360 (splash screen behind cloudflare on a 429)', t => {
+  const result = isAntibot({
+    html: IMUNIFY360_SPLASH_HTML,
+    statusCode: 429,
+    headers: { server: 'cloudflare' }
+  })
+  t.is(result.provider, 'imunify360')
+})
+
+test('imunify360 (an article quoting the splash screen is not a challenge)', t => {
+  const html =
+    '<html><head><title>Splash Screen loops until an IP is whitelisted</title></head><body><article><p>Customers see the message <q>Please wait while your request is being verified...</q> on every visit.</p></article></body></html>'
+  t.is(
+    isAntibot({
+      html,
+      statusCode: 200,
+      url: 'https://cloudlinux.zendesk.com/hc/en-us/articles/18915715479580'
+    }).detected,
+    false
+  )
+})
+
+test('myra (security check on a 503)', t => {
+  const html =
+    '<!DOCTYPE html><html><head><title>Security Check</title></head><body><p>Our systems have detected unusual traffic from your computer network.</p><script type="text/javascript" src="https://www.myrasecurity.com/x-myracloud-73890d4b0f9c46e5feec832967babf01/" async="async"></script></body></html>'
+  const result = isAntibot({
+    html,
+    statusCode: 503,
+    headers: { server: 'myracloud' }
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'myra')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'javascript')
+})
+
+test('myra (the fingerprint script on a page myra fronts is not a challenge)', t => {
+  const html =
+    '<html><head><title>Myra Security</title><script type="text/javascript" src="https://www.myrasecurity.com/x-myracloud/myrafp.min.js" async=""></script></head><body><main>Protect your web applications</main></body></html>'
+  t.is(
+    isAntibot({ html, statusCode: 200, headers: { server: 'myracloud' } })
+      .detected,
+    false
+  )
+})
+
+test('ddos-guard (browser check page on a 403)', t => {
+  const html =
+    '<!doctype html><html><head><title>DDoS-Guard</title><link rel="stylesheet" href="/.well-known/ddos-guard/js-challenge/index.css"><script defer="defer" src="/.well-known/ddos-guard/js-challenge/index.js"></script><script src="https://check.ddos-guard.net/check.js"></script></head><body data-ddg-origin="true"><h1 id="ddg-l10n-title">Checking your browser before accessing <span class="ddg-origin"></span></h1></body></html>'
+  const result = isAntibot({ html, statusCode: 403 })
+  t.is(result.detected, true)
+  t.is(result.provider, 'ddos-guard')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'javascript')
+})
+
+test('ddos-guard (server header on a blocking status with no body)', t => {
+  for (const statusCode of [403, 429, 503]) {
+    const result = isAntibot({ statusCode, headers: { server: 'ddos-guard' } })
+    t.is(result.provider, 'ddos-guard', String(statusCode))
+    t.is(result.detection, 'headers', String(statusCode))
+  }
+})
+
+test('ddos-guard (a page ddos-guard fronts is not a challenge)', t => {
+  for (const statusCode of [200, 302, 404]) {
+    t.is(
+      isAntibot({
+        html: '<html><head><title>DDoS-Guard | Reliable DDoS Protection &amp; Mitigation</title></head><body><main>Protection</main></body></html>',
+        statusCode,
+        headers: { server: 'ddos-guard' }
+      }).detected,
+      false,
+      String(statusCode)
+    )
+  }
+})
