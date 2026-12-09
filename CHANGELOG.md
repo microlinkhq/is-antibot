@@ -1,3 +1,9 @@
+## 2.6.6 (2026-12-09)
+
+### Bug Fixes
+
+* detect Imunify360, Myra and DDoS-Guard challenges ([#100](https://github.com/microlinkhq/is-antibot/issues/100)) ([6573738](https://github.com/microlinkhq/is-antibot/commit/657373818aa07e2934b6a4a022b3d96a3ec449f7))
+
 ## 2.6.5 (2026-12-06)
 
 ## 2.6.4 (2026-12-04)
