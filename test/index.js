@@ -2406,6 +2406,17 @@ test('ddos-guard (server header on a blocking status with no body)', t => {
   }
 })
 
+test('ddos-guard (a challenge from another provider behind ddos-guard keeps its provider)', t => {
+  const html =
+    '<html><head><script src="https://js.hcaptcha.com/1/api.js" async defer></script></head><body><div class="h-captcha" data-sitekey="10000000-ffff-ffff-ffff-000000000001"></div></body></html>'
+  const result = isAntibot({
+    html,
+    statusCode: 403,
+    headers: { server: 'ddos-guard' }
+  })
+  t.is(result.provider, 'hcaptcha')
+})
+
 test('ddos-guard (a page ddos-guard fronts is not a challenge)', t => {
   for (const statusCode of [200, 302, 404]) {
     t.is(
