@@ -2423,7 +2423,14 @@ test('myra (the challenge script with any src quoting)', t => {
     `<script src="<p>${src}"></script>`,
     `<script src='<p>${src}'></script>`,
     `<script data-note="a<b"src="${src}"></script>`,
-    `<script data-note='a<b'src="${src}"></script>`
+    `<script data-note='a<b'src="${src}"></script>`,
+    `<script data-note="a<b" src="${src}"></script>`,
+    `<script data-note='<b>x</b>' src="${src}"></script>`,
+    `<script data-note="</p>" src="${src}"></script>`,
+    `<script a<b src="${src}"></script>`,
+    `<script data-note=a<b src="${src}"></script>`,
+    `<script data-note=<b src="${src}"></script>`,
+    `<script src=a<b${src}></script>`
   ]) {
     t.is(
       isAntibot({
@@ -2492,7 +2499,12 @@ test('myra (the challenge regex stays linear on adversarial html)', t => {
     "<script a='x' c='".repeat(10000),
     `${'<script a='.repeat(10000)} `,
     `${'<script a=x'.repeat(10000)} `,
-    '<script/src=x'.repeat(10000)
+    '<script/src=x'.repeat(10000),
+    '<script a<b'.repeat(10000),
+    '<script a="<b" c="<b'.repeat(10000),
+    "<script a='<b' c='<b".repeat(10000),
+    `${'<script a=<b<b'.repeat(10000)} `,
+    '<script src=<b<b'.repeat(10000)
   ]) {
     t.is(isAntibot({ html, statusCode: 200 }).detected, false)
   }
