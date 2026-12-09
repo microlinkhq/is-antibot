@@ -2385,10 +2385,41 @@ test('myra (the fingerprint script on a page myra fronts is not a challenge)', t
   )
 })
 
-test('myra (a link to a myracloud path is not a challenge)', t => {
-  const html =
-    '<html><head><title>Myra integration guide</title></head><body><a href="/x-myracloud-explained/">Myra integration guide</a></body></html>'
-  t.is(isAntibot({ html, statusCode: 200 }).detected, false)
+test('myra (the challenge script with any src quoting)', t => {
+  const src =
+    'https://www.myrasecurity.com/x-myracloud-73890d4b0f9c46e5feec832967babf01/'
+  for (const script of [
+    `<script src='${src}' async></script>`,
+    `<script async src=${src}></script>`
+  ]) {
+    t.is(
+      isAntibot({
+        html: `<html><body>${script}</body></html>`,
+        statusCode: 503
+      }).provider,
+      'myra',
+      script
+    )
+  }
+})
+
+test('myra (a myracloud path outside a script src is not a challenge)', t => {
+  const hashed = '/x-myracloud-73890d4b0f9c46e5feec832967babf01/'
+  for (const body of [
+    '<a href="/x-myracloud-explained/">Myra integration guide</a>',
+    `<a href="${hashed}">Challenge URL</a>`,
+    `<script src="/app.js"></script><img src="${hashed}">`,
+    `<script src=/app.js>${hashed}</script>`,
+    '<script src="/x-myracloud-explained/"></script>',
+    `<script>var challenge = "${hashed}"</script>`
+  ]) {
+    t.is(
+      isAntibot({ html: `<html><body>${body}</body></html>`, statusCode: 200 })
+        .detected,
+      false,
+      body
+    )
+  }
 })
 
 test('ddos-guard (browser check page on a 403)', t => {
