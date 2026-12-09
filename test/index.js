@@ -2465,6 +2465,7 @@ test('myra (a myracloud path outside a script src is not a challenge)', t => {
     `<script src=\u00a0"a ${hashed}"></script>`,
     `<script src="a"${hashed}></script>`,
     `<script src="/x-myracloud-${'g'.repeat(32)}/"></script>`,
+    `<script src="/x-myracloud-${'a'.repeat(33)}/"></script>`,
     '<script src="/x-myracloud-explained/"></script>',
     `<script>var challenge = "${hashed}"</script>`
   ]) {
