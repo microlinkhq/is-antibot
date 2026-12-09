@@ -2457,6 +2457,22 @@ test('myra (a myracloud path outside a script src is not a challenge)', t => {
   }
 })
 
+test('myra (the challenge regex stays linear on adversarial html)', t => {
+  const src =
+    'https://www.myrasecurity.com/x-myracloud-73890d4b0f9c46e5feec832967babf01/'
+  const start = performance.now()
+  for (const html of [
+    `<p>${`a${src}`.repeat(5000)}</p>`,
+    `<p ${` src=${src}`.repeat(3000)}></p>`,
+    `<p ${` src="${src}"`.repeat(3000)}></p>`,
+    `<script ${'a b c '.repeat(50)}`.repeat(3000),
+    `<script ${' src=x'.repeat(100000)}`
+  ]) {
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false)
+  }
+  t.true(performance.now() - start < 500)
+})
+
 test('ddos-guard (browser check page on a 403)', t => {
   const html =
     '<!doctype html><html><head><title>DDoS-Guard</title><link rel="stylesheet" href="/.well-known/ddos-guard/js-challenge/index.css"><script defer="defer" src="/.well-known/ddos-guard/js-challenge/index.js"></script><script src="https://check.ddos-guard.net/check.js"></script></head><body data-ddg-origin="true"><h1 id="ddg-l10n-title">Checking your browser before accessing <span class="ddg-origin"></span></h1></body></html>'
