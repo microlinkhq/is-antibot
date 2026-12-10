@@ -2603,6 +2603,7 @@ test('f5 (text quoting the block page is not a challenge)', t => {
     `<html><body><p>I get: The requested URL was rejected. Please consult with your administrator. Your support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
     '<html><body><pre>Request Rejected<br>Your support ID is: &lt;%TS.request.ID()%&gt;</pre></body></html>',
     `<html><body>${F5_REJECTED}Your support ID is: 4521</body></html>`,
+    `<html><body><p>The requested URL was rejected. Please consult with your administrator.<br>Your support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
     `<html><head><title>Request Rejected · Issue #362 · NatLabRockies/developer.nlr.gov · GitHub</title></head><body><p>The requested URL was rejected. Please consult with your administrator.<br>\nYour support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
     `<html><head><title>Request Rejected · Issue #2 · CARA-ch/ikit-docs · GitHub</title></head><body><p>The requested URL was rejected. Please consult with your administrator.<br>\n  <br>Your support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
     '<html><body><b>What code is in the image?</b><p>A quiz about QR codes.</p></body></html>',
