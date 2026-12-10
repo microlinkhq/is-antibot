@@ -1,3 +1,9 @@
+## 2.6.11 (2026-12-10)
+
+### Bug Fixes
+
+* detect F5 BIG-IP block, JavaScript challenge and CAPTCHA pages ([#104](https://github.com/microlinkhq/is-antibot/issues/104)) ([88377e0](https://github.com/microlinkhq/is-antibot/commit/88377e05848e5d2052edad12536b55839f41c2aa))
+
 ## 2.6.10 (2026-12-10)
 
 ## 2.6.9 (2026-12-10)
