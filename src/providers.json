@@ -607,14 +607,14 @@
       "name": "f5",
       "label": "F5 BIG-IP",
       "category": "antibot",
-      "description": "F5 BIG-IP Advanced WAF pages, served as a 200 in place of the requested page: the Bot Defense JavaScript challenge and CAPTCHA, and the ASM “Request Rejected” block page. Each prints a numeric support ID, which a user pasting the message into an issue tracker also does, so the rule is tied to the template text before it, in one case-sensitive scan that starts at the support ID. The block page is matched by its title or by the sentence right before the support ID, since a prerendered page can carry 78KB of injected style between the title and the body. Every page F5 fronts sets TS cookies, so those are not a block.",
+      "description": "F5 BIG-IP Advanced WAF pages, served as a 200 in place of the requested page: the Bot Defense JavaScript challenge and CAPTCHA, and the ASM “Request Rejected” block page. Each prints a numeric support ID, which a user pasting the message into an issue tracker also does, so the rule is tied to the template text before it, in one case-sensitive scan that starts at the support ID. The block page is matched by its title, or by the sentence that opens its body right before the support ID, since a prerendered page can carry 78KB of injected style between the title and the body. Every page F5 fronts sets TS cookies, so those are not a block.",
       "detections": [
         {
           "type": "html",
           "technique": "waf",
           "rules": [
             {
-              "regex": "(?<=What code is in the image\\?</b>[\\s\\S]{0,400}|Please enable JavaScript to view the page content\\.<[Bb][Rr]\\s*/?>|<title>Request Rejected</title>[\\s\\S]{0,400}|The requested URL was rejected\\. Please consult with your administrator\\.(?:<[Bb][Rr]\\s*/?>){2})Your support ID is:\\s*(?:<|&lt;)?\\d{8,}",
+              "regex": "(?<=What code is in the image\\?</b>[\\s\\S]{0,400}|Please enable JavaScript to view the page content\\.<[Bb][Rr]\\s*/?>|<title>Request Rejected</title>[\\s\\S]{0,400}|<body[^>]*>The requested URL was rejected\\. Please consult with your administrator\\.(?:<[Bb][Rr]\\s*/?>){2})Your support ID is:\\s*(?:<|&lt;)?\\d{8,}",
               "flags": ""
             }
           ]
