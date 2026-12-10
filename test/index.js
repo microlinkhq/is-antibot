@@ -2556,6 +2556,11 @@ test('ddos-guard (a page ddos-guard fronts is not a challenge)', t => {
 
 const F5_SUPPORT_ID = '16553738617634932359'
 
+test('f5 (asm request rejected page, html-escaped support id)', t => {
+  const html = `<html><head><title>Request Rejected</title></head><body>The requested URL was rejected. Please consult with your administrator.<br><br>Your support ID is: &lt;${F5_SUPPORT_ID}&gt;</body></html>`
+  t.is(isAntibot({ html, statusCode: 200 }).provider, 'f5')
+})
+
 test('f5 (asm request rejected page)', t => {
   const html = `<html><head><title>Request Rejected</title></head><body>The requested URL was rejected. Please consult with your administrator.<br><br>Your support ID is: <${F5_SUPPORT_ID}><br><br><a href='javascript:history.back();'>[Go Back]</body></html>`
   const result = isAntibot({
@@ -2570,10 +2575,12 @@ test('f5 (asm request rejected page)', t => {
 })
 
 test('f5 (bot defense javascript challenge)', t => {
-  const html = `<!DOCTYPE html><html><head><script type="text/javascript">window["bobcmn"] = "10111011111010200000006";</script><script type="text/javascript" src="/TSPD/0830e4f322ab2000?type=11"></script>\n<noscript>Please enable JavaScript to view the page content.<br/>Your support ID is: ${F5_SUPPORT_ID}.<link rel="stylesheet" href="/TSPD/?type=25" ></noscript></head><body></body></html>`
-  const result = isAntibot({ html, statusCode: 200 })
-  t.is(result.provider, 'f5')
-  t.is(result.technique, 'waf')
+  for (const br of ['<br/>', '<br>', '<br />']) {
+    const html = `<!DOCTYPE html><html><head><script type="text/javascript">window["bobcmn"] = "10111011111010200000006";</script><script type="text/javascript" src="/TSPD/0830e4f322ab2000?type=11"></script>\n<noscript>Please enable JavaScript to view the page content.${br}Your support ID is: ${F5_SUPPORT_ID}.<link rel="stylesheet" href="/TSPD/?type=25" ></noscript></head><body></body></html>`
+    const result = isAntibot({ html, statusCode: 200 })
+    t.is(result.provider, 'f5', br)
+    t.is(result.technique, 'waf', br)
+  }
 })
 
 test('f5 (bot defense captcha)', t => {
@@ -2589,7 +2596,9 @@ test('f5 (text quoting the block page is not a challenge)', t => {
     '<html><body><pre>Request Rejected<br>Your support ID is: &lt;%TS.request.ID()%&gt;</pre></body></html>',
     '<html><body><p>Contact us.<br>Your support ID is: 4521</p></body></html>',
     `<html><head><title>Request Rejected · Issue #362 · NatLabRockies/developer.nlr.gov · GitHub</title></head><body><p>The requested URL was rejected. Please consult with your administrator.<br>\nYour support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
-    '<html><body><b>What code is in the image?</b><p>A quiz about QR codes.</p></body></html>'
+    '<html><body><b>What code is in the image?</b><p>A quiz about QR codes.</p></body></html>',
+    `<html><head><title>request rejected</title></head><body>your support id is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><head><title>Request Rejected</title></head><body>Your support ID is ${F5_SUPPORT_ID}</body></html>`
   ]) {
     t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
   }
@@ -2607,10 +2616,13 @@ test('f5 (a page f5 fronts is not a challenge)', t => {
   t.is(result.detected, false)
 })
 
-test('f5 (the regexes stay linear on adversarial html)', t => {
+test('f5 (the regex stays linear and bounded on adversarial html)', t => {
   const start = performance.now()
   for (const html of [
     'What code is in the image?</b>'.repeat(20000),
+    `What code is in the image?</b>${' '.repeat(
+      401
+    )}Your support ID is: 12345678`,
     `What code is in the image?</b>${'<br>'.repeat(20000)}`,
     '<br>'.repeat(50000),
     '<title>Request Rejected</title>'.repeat(20000),

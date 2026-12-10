@@ -614,7 +614,7 @@
           "technique": "waf",
           "rules": [
             {
-              "regex": "(?<=What code is in the image\\?</b>[\\s\\S]{0,400}|Please enable JavaScript to view the page content\\.<br\\s*/?>\\s*|<title>\\s*Request Rejected\\s*</title>[\\s\\S]{0,400})Your support ID is:?\\s*(?:<|&lt;)?\\d{8,}",
+              "regex": "(?<=What code is in the image\\?</b>[\\s\\S]{0,400}|Please enable JavaScript to view the page content\\.<br\\s*/?>|<title>Request Rejected</title>[\\s\\S]{0,400})Your support ID is:\\s*(?:<|&lt;)?\\d{8,}",
               "flags": ""
             }
           ]
