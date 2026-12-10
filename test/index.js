@@ -2555,24 +2555,47 @@ test('ddos-guard (a page ddos-guard fronts is not a challenge)', t => {
 })
 
 const F5_SUPPORT_ID = '16553738617634932359'
+const F5_REJECTED_TEXT =
+  'The requested URL was rejected. Please consult with your administrator.'
+const F5_REJECTED = `${F5_REJECTED_TEXT}<br><br>`
+const F5_BREAKS = ['<br>', '<br/>', '<br />', '<BR>', '<Br>']
 
 test('f5 (asm request rejected page)', t => {
-  for (const supportId of [`<${F5_SUPPORT_ID}>`, `&lt;${F5_SUPPORT_ID}&gt;`]) {
-    const html = `<html><head><title>Request Rejected</title></head><body>The requested URL was rejected. Please consult with your administrator.<br><br>Your support ID is: ${supportId}<br><br><a href='javascript:history.back();'>[Go Back]</body></html>`
+  const injectedStyle = `<style>${'[data-ad-wrapper],\n'.repeat(
+    4000
+  )}{display:none!important}</style>`
+  const cases = {
+    'support ID in angle brackets': `<html><head><title>Request Rejected</title></head><body>${F5_REJECTED}Your support ID is: <${F5_SUPPORT_ID}><br><br><a href='javascript:history.back();'>[Go Back]</body></html>`,
+    'support ID in escaped angle brackets': `<html><head><title>Request Rejected</title></head><body>${F5_REJECTED}Your support ID is: &lt;${F5_SUPPORT_ID}&gt;<br><br><a href='javascript:history.back();'>[Go Back]</body></html>`,
+    'prerendered, with injected style between the title and the body': `<!DOCTYPE html><html><head><title>Request Rejected</title>${injectedStyle}</head><body>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}<br><br><a href="javascript:history.back();">[Go Back]</a></body></html>`,
+    'body with attributes and no title': `<html><body class="ready" data-theme="dark">${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    'customized body, anchored on the title': `<html><head><title>Request Rejected</title></head><body>Access denied by the security policy.<br>Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    ...Object.fromEntries(
+      F5_BREAKS.map(br => [
+        `${br} line breaks and no title`,
+        `<html><body>${F5_REJECTED_TEXT}${br}${br}Your support ID is: ${F5_SUPPORT_ID}</body></html>`
+      ])
+    )
+  }
+  t.true(
+    cases['prerendered, with injected style between the title and the body']
+      .length > 70000
+  )
+  for (const [label, html] of Object.entries(cases)) {
     const result = isAntibot({
       html,
       statusCode: 200,
       url: 'https://editions.flammarion.com/apprendre-a-guider-les-ia/9782290405376'
     })
-    t.is(result.detected, true, supportId)
-    t.is(result.provider, 'f5', supportId)
-    t.is(result.detection, 'html', supportId)
-    t.is(result.technique, 'waf', supportId)
+    t.is(result.detected, true, label)
+    t.is(result.provider, 'f5', label)
+    t.is(result.detection, 'html', label)
+    t.is(result.technique, 'waf', label)
   }
 })
 
 test('f5 (bot defense javascript challenge)', t => {
-  for (const br of ['<br/>', '<br>', '<br />']) {
+  for (const br of F5_BREAKS) {
     const html = `<!DOCTYPE html><html><head><script type="text/javascript">window["bobcmn"] = "10111011111010200000006";</script><script type="text/javascript" src="/TSPD/0830e4f322ab2000?type=11"></script>\n<noscript>Please enable JavaScript to view the page content.${br}Your support ID is: ${F5_SUPPORT_ID}.<link rel="stylesheet" href="/TSPD/?type=25" ></noscript></head><body></body></html>`
     const result = isAntibot({ html, statusCode: 200 })
     t.is(result.provider, 'f5', br)
@@ -2591,10 +2614,20 @@ test('f5 (text quoting the block page is not a challenge)', t => {
   for (const html of [
     `<html><body><p>I get: The requested URL was rejected. Please consult with your administrator. Your support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
     '<html><body><pre>Request Rejected<br>Your support ID is: &lt;%TS.request.ID()%&gt;</pre></body></html>',
-    '<html><head><title>Request Rejected</title></head><body>Contact us.<br>Your support ID is: 4521</body></html>',
+    `<html><body>${F5_REJECTED}Your support ID is: 4521</body></html>`,
+    `<html><body>${F5_REJECTED_TEXT}<br>Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><body>${F5_REJECTED_TEXT}<br>\n  <br>Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
     `<html><head><title>Request Rejected · Issue #362 · NatLabRockies/developer.nlr.gov · GitHub</title></head><body><p>The requested URL was rejected. Please consult with your administrator.<br>\nYour support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
+    `<html><head><title>Request Rejected · Issue #2 · CARA-ch/ikit-docs · GitHub</title></head><body><p>The requested URL was rejected. Please consult with your administrator.<br>\n  <br>Your support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
     '<html><body><b>What code is in the image?</b><p>A quiz about QR codes.</p></body></html>',
+    `<html><body>${F5_REJECTED.toLowerCase()}your support id is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><body>${F5_REJECTED}Your support ID is ${F5_SUPPORT_ID}</body></html>`,
+    `<html><body><blockquote>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</blockquote></body></html>`,
+    `<html><body><p>The F5 page said:</p>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><body><bodyguard>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</bodyguard></body></html>`,
+    '<html><head><title>Request Rejected</title></head><body>Contact us.<br>Your support ID is: 4521</body></html>',
     `<html><head><title>request rejected</title></head><body>your support id is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><head><title>request rejected</title></head><body>Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
     `<html><head><title>Request Rejected</title></head><body>Your support ID is ${F5_SUPPORT_ID}</body></html>`
   ]) {
     t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
@@ -2624,8 +2657,16 @@ test('f5 (the regex stays linear and bounded on adversarial html)', t => {
     '<br>'.repeat(50000),
     '<title>Request Rejected</title>'.repeat(20000),
     `<title>Request Rejected</title>${' '.repeat(
+      401
+    )}Your support ID is: 12345678`,
+    `<title>Request Rejected</title>${' '.repeat(
       100000
     )}Your support ID is: 12345678`,
+    F5_REJECTED.repeat(5000),
+    `${F5_REJECTED_TEXT}${'<br/>'.repeat(20000)}Your support ID is: 12345678`,
+    `${F5_REJECTED}${' '.repeat(100000)}Your support ID is: 12345678`,
+    `<bodx${' a'.repeat(50000)}>${F5_REJECTED}Your support ID is: 12345678`,
+    `<body>${F5_REJECTED}`.repeat(5000),
     '<br/> \n'.repeat(50000),
     'Your support ID is: '.repeat(20000),
     `<br>${' '.repeat(100000)}Your support ID is: x`,
