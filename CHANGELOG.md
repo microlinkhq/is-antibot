@@ -1,3 +1,9 @@
+## 2.6.12 (2026-12-10)
+
+### Bug Fixes
+
+* **f5:** detect a prerendered Request Rejected page ([#106](https://github.com/microlinkhq/is-antibot/issues/106)) ([6d1296e](https://github.com/microlinkhq/is-antibot/commit/6d1296e18275c8c1349199b6b43a9d093c68f33b))
+
 ## 2.6.11 (2026-12-10)
 
 ### Bug Fixes
