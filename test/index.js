@@ -2625,6 +2625,7 @@ test('f5 (text quoting the block page is not a challenge)', t => {
     `<html><body>${F5_REJECTED}Your support ID is ${F5_SUPPORT_ID}</body></html>`,
     '<html><head><title>Request Rejected</title></head><body>Contact us.<br>Your support ID is: 4521</body></html>',
     `<html><head><title>request rejected</title></head><body>your support id is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><head><title>request rejected</title></head><body>Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
     `<html><head><title>Request Rejected</title></head><body>Your support ID is ${F5_SUPPORT_ID}</body></html>`
   ]) {
     t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
