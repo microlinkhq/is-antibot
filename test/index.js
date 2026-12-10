@@ -2657,6 +2657,9 @@ test('f5 (the regex stays linear and bounded on adversarial html)', t => {
     `<title>Request Rejected</title>${' '.repeat(
       401
     )}Your support ID is: 12345678`,
+    `<title>Request Rejected</title>${' '.repeat(
+      100000
+    )}Your support ID is: 12345678`,
     F5_REJECTED.repeat(5000),
     `${F5_REJECTED_TEXT}${'<br/>'.repeat(20000)}Your support ID is: 12345678`,
     `${F5_REJECTED}${' '.repeat(100000)}Your support ID is: 12345678`,
