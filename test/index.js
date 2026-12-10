@@ -2555,6 +2555,8 @@ test('ddos-guard (a page ddos-guard fronts is not a challenge)', t => {
 })
 
 const F5_SUPPORT_ID = '16553738617634932359'
+const F5_REJECTED =
+  'The requested URL was rejected. Please consult with your administrator.<br><br>'
 
 test('f5 (asm request rejected page)', t => {
   for (const supportId of [`<${F5_SUPPORT_ID}>`, `&lt;${F5_SUPPORT_ID}&gt;`]) {
@@ -2569,6 +2571,15 @@ test('f5 (asm request rejected page)', t => {
     t.is(result.detection, 'html', supportId)
     t.is(result.technique, 'waf', supportId)
   }
+})
+
+test('f5 (prerendered asm page, with injected style between the title and the body)', t => {
+  const style = `<style>${'[data-ad-wrapper],\n'.repeat(
+    4000
+  )}{display:none!important}</style>`
+  const html = `<!DOCTYPE html><html><head><title>Request Rejected</title>${style}</head><body>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}<br><br><a href="javascript:history.back();">[Go Back]</a></body></html>`
+  t.true(html.length > 70000)
+  t.is(isAntibot({ html, statusCode: 200 }).provider, 'f5')
 })
 
 test('f5 (bot defense javascript challenge)', t => {
@@ -2591,11 +2602,12 @@ test('f5 (text quoting the block page is not a challenge)', t => {
   for (const html of [
     `<html><body><p>I get: The requested URL was rejected. Please consult with your administrator. Your support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
     '<html><body><pre>Request Rejected<br>Your support ID is: &lt;%TS.request.ID()%&gt;</pre></body></html>',
-    '<html><head><title>Request Rejected</title></head><body>Contact us.<br>Your support ID is: 4521</body></html>',
+    `<html><body>${F5_REJECTED}Your support ID is: 4521</body></html>`,
     `<html><head><title>Request Rejected · Issue #362 · NatLabRockies/developer.nlr.gov · GitHub</title></head><body><p>The requested URL was rejected. Please consult with your administrator.<br>\nYour support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
+    `<html><head><title>Request Rejected · Issue #2 · CARA-ch/ikit-docs · GitHub</title></head><body><p>The requested URL was rejected. Please consult with your administrator.<br>\n  <br>Your support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
     '<html><body><b>What code is in the image?</b><p>A quiz about QR codes.</p></body></html>',
-    `<html><head><title>request rejected</title></head><body>your support id is: ${F5_SUPPORT_ID}</body></html>`,
-    `<html><head><title>Request Rejected</title></head><body>Your support ID is ${F5_SUPPORT_ID}</body></html>`
+    `<html><body>${F5_REJECTED.toLowerCase()}your support id is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><body>${F5_REJECTED}Your support ID is ${F5_SUPPORT_ID}</body></html>`
   ]) {
     t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
   }
@@ -2622,10 +2634,8 @@ test('f5 (the regex stays linear and bounded on adversarial html)', t => {
     )}Your support ID is: 12345678`,
     `What code is in the image?</b>${'<br>'.repeat(20000)}`,
     '<br>'.repeat(50000),
-    '<title>Request Rejected</title>'.repeat(20000),
-    `<title>Request Rejected</title>${' '.repeat(
-      100000
-    )}Your support ID is: 12345678`,
+    F5_REJECTED.repeat(5000),
+    `${F5_REJECTED}${' '.repeat(100000)}Your support ID is: 12345678`,
     '<br/> \n'.repeat(50000),
     'Your support ID is: '.repeat(20000),
     `<br>${' '.repeat(100000)}Your support ID is: x`,
