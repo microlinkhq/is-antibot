@@ -2553,3 +2553,85 @@ test('ddos-guard (a page ddos-guard fronts is not a challenge)', t => {
     )
   }
 })
+
+const F5_SUPPORT_ID = '16553738617634932359'
+
+test('f5 (asm request rejected page)', t => {
+  for (const supportId of [`<${F5_SUPPORT_ID}>`, `&lt;${F5_SUPPORT_ID}&gt;`]) {
+    const html = `<html><head><title>Request Rejected</title></head><body>The requested URL was rejected. Please consult with your administrator.<br><br>Your support ID is: ${supportId}<br><br><a href='javascript:history.back();'>[Go Back]</body></html>`
+    const result = isAntibot({
+      html,
+      statusCode: 200,
+      url: 'https://editions.flammarion.com/apprendre-a-guider-les-ia/9782290405376'
+    })
+    t.is(result.detected, true, supportId)
+    t.is(result.provider, 'f5', supportId)
+    t.is(result.detection, 'html', supportId)
+    t.is(result.technique, 'waf', supportId)
+  }
+})
+
+test('f5 (bot defense javascript challenge)', t => {
+  for (const br of ['<br/>', '<br>', '<br />']) {
+    const html = `<!DOCTYPE html><html><head><script type="text/javascript">window["bobcmn"] = "10111011111010200000006";</script><script type="text/javascript" src="/TSPD/0830e4f322ab2000?type=11"></script>\n<noscript>Please enable JavaScript to view the page content.${br}Your support ID is: ${F5_SUPPORT_ID}.<link rel="stylesheet" href="/TSPD/?type=25" ></noscript></head><body></body></html>`
+    const result = isAntibot({ html, statusCode: 200 })
+    t.is(result.provider, 'f5', br)
+    t.is(result.technique, 'waf', br)
+  }
+})
+
+test('f5 (bot defense captcha)', t => {
+  const html = `<html><body><b>What code is in the image?</b>\n<input type="text" id="ans" name="answer" value="">\n\n<br>\n<button id="jar" type="button">submit</button>\n\n<br>\n<br>\nYour support ID is: ${F5_SUPPORT_ID}  .</body></html>`
+  const result = isAntibot({ html, statusCode: 200 })
+  t.is(result.provider, 'f5')
+  t.is(result.technique, 'waf')
+})
+
+test('f5 (text quoting the block page is not a challenge)', t => {
+  for (const html of [
+    `<html><body><p>I get: The requested URL was rejected. Please consult with your administrator. Your support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
+    '<html><body><pre>Request Rejected<br>Your support ID is: &lt;%TS.request.ID()%&gt;</pre></body></html>',
+    '<html><head><title>Request Rejected</title></head><body>Contact us.<br>Your support ID is: 4521</body></html>',
+    `<html><head><title>Request Rejected · Issue #362 · NatLabRockies/developer.nlr.gov · GitHub</title></head><body><p>The requested URL was rejected. Please consult with your administrator.<br>\nYour support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
+    '<html><body><b>What code is in the image?</b><p>A quiz about QR codes.</p></body></html>',
+    `<html><head><title>request rejected</title></head><body>your support id is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><head><title>Request Rejected</title></head><body>Your support ID is ${F5_SUPPORT_ID}</body></html>`
+  ]) {
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
+  }
+})
+
+test('f5 (a page f5 fronts is not a challenge)', t => {
+  const result = isAntibot({
+    html: '<html><head><title>Justel databank</title></head><body><main>Wet van 17 juni 2016</main></body></html>',
+    statusCode: 200,
+    headers: {
+      'set-cookie':
+        'TS01a91abd=010e209861885022341358a7fab52ea0e195d0f153b7c73dd867d155d; Path=/'
+    }
+  })
+  t.is(result.detected, false)
+})
+
+test('f5 (the regex stays linear and bounded on adversarial html)', t => {
+  const start = performance.now()
+  for (const html of [
+    'What code is in the image?</b>'.repeat(20000),
+    `What code is in the image?</b>${' '.repeat(
+      401
+    )}Your support ID is: 12345678`,
+    `What code is in the image?</b>${'<br>'.repeat(20000)}`,
+    '<br>'.repeat(50000),
+    '<title>Request Rejected</title>'.repeat(20000),
+    `<title>Request Rejected</title>${' '.repeat(
+      100000
+    )}Your support ID is: 12345678`,
+    '<br/> \n'.repeat(50000),
+    'Your support ID is: '.repeat(20000),
+    `<br>${' '.repeat(100000)}Your support ID is: x`,
+    'Please enable JavaScript to view the page content.<br/>'.repeat(10000)
+  ]) {
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false)
+  }
+  t.true(performance.now() - start < 500)
+})

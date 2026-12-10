@@ -30,6 +30,7 @@ declare namespace isAntibot {
     | 'imunify360'
     | 'myra'
     | 'ddos-guard'
+    | 'f5'
     | 'recaptcha'
     | 'hcaptcha'
     | 'funcaptcha'
