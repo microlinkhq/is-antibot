@@ -2556,22 +2556,19 @@ test('ddos-guard (a page ddos-guard fronts is not a challenge)', t => {
 
 const F5_SUPPORT_ID = '16553738617634932359'
 
-test('f5 (asm request rejected page, html-escaped support id)', t => {
-  const html = `<html><head><title>Request Rejected</title></head><body>The requested URL was rejected. Please consult with your administrator.<br><br>Your support ID is: &lt;${F5_SUPPORT_ID}&gt;</body></html>`
-  t.is(isAntibot({ html, statusCode: 200 }).provider, 'f5')
-})
-
 test('f5 (asm request rejected page)', t => {
-  const html = `<html><head><title>Request Rejected</title></head><body>The requested URL was rejected. Please consult with your administrator.<br><br>Your support ID is: <${F5_SUPPORT_ID}><br><br><a href='javascript:history.back();'>[Go Back]</body></html>`
-  const result = isAntibot({
-    html,
-    statusCode: 200,
-    url: 'https://editions.flammarion.com/apprendre-a-guider-les-ia/9782290405376'
-  })
-  t.is(result.detected, true)
-  t.is(result.provider, 'f5')
-  t.is(result.detection, 'html')
-  t.is(result.technique, 'waf')
+  for (const supportId of [`<${F5_SUPPORT_ID}>`, `&lt;${F5_SUPPORT_ID}&gt;`]) {
+    const html = `<html><head><title>Request Rejected</title></head><body>The requested URL was rejected. Please consult with your administrator.<br><br>Your support ID is: ${supportId}<br><br><a href='javascript:history.back();'>[Go Back]</body></html>`
+    const result = isAntibot({
+      html,
+      statusCode: 200,
+      url: 'https://editions.flammarion.com/apprendre-a-guider-les-ia/9782290405376'
+    })
+    t.is(result.detected, true, supportId)
+    t.is(result.provider, 'f5', supportId)
+    t.is(result.detection, 'html', supportId)
+    t.is(result.technique, 'waf', supportId)
+  }
 })
 
 test('f5 (bot defense javascript challenge)', t => {
