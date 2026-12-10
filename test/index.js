@@ -2573,14 +2573,14 @@ test('f5 (bot defense javascript challenge)', t => {
   const html = `<!DOCTYPE html><html><head><script type="text/javascript">window["bobcmn"] = "10111011111010200000006";</script><script type="text/javascript" src="/TSPD/0830e4f322ab2000?type=11"></script>\n<noscript>Please enable JavaScript to view the page content.<br/>Your support ID is: ${F5_SUPPORT_ID}.<link rel="stylesheet" href="/TSPD/?type=25" ></noscript></head><body></body></html>`
   const result = isAntibot({ html, statusCode: 200 })
   t.is(result.provider, 'f5')
-  t.is(result.technique, 'javascript')
+  t.is(result.technique, 'waf')
 })
 
 test('f5 (bot defense captcha)', t => {
   const html = `<html><body><b>What code is in the image?</b>\n<input type="text" id="ans" name="answer" value="">\n\n<br>\n<button id="jar" type="button">submit</button>\n\n<br>\n<br>\nYour support ID is: ${F5_SUPPORT_ID}  .</body></html>`
   const result = isAntibot({ html, statusCode: 200 })
   t.is(result.provider, 'f5')
-  t.is(result.technique, 'captcha')
+  t.is(result.technique, 'waf')
 })
 
 test('f5 (text quoting the block page is not a challenge)', t => {

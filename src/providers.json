@@ -607,32 +607,15 @@
       "name": "f5",
       "label": "F5 BIG-IP",
       "category": "antibot",
-      "description": "F5 BIG-IP Advanced WAF pages, served as a 200 in place of the requested page: the Bot Defense JavaScript challenge and CAPTCHA, and the ASM “Request Rejected” block page. Each prints a numeric support ID, which a user pasting the message into an issue tracker also does, so each rule is tied to the page template around it. Every page F5 fronts sets TS cookies, so those are not a block.",
+      "description": "F5 BIG-IP Advanced WAF pages, served as a 200 in place of the requested page: the Bot Defense JavaScript challenge and CAPTCHA, and the ASM “Request Rejected” block page. Each prints a numeric support ID, which a user pasting the message into an issue tracker also does, so the rule is tied to the template text before it, in one case-sensitive scan that starts at the support ID. Every page F5 fronts sets TS cookies, so those are not a block.",
       "detections": [
-        {
-          "type": "html",
-          "technique": "captcha",
-          "rules": [
-            {
-              "regex": "What code is in the image\\?</b>[\\s\\S]{0,400}?<br\\s*/?>\\s*Your support ID is:?\\s*\\d{8,}"
-            }
-          ]
-        },
-        {
-          "type": "html",
-          "technique": "javascript",
-          "rules": [
-            {
-              "regex": "Please enable JavaScript to view the page content\\.<br\\s*/?>\\s*Your support ID is:?\\s*\\d{8,}"
-            }
-          ]
-        },
         {
           "type": "html",
           "technique": "waf",
           "rules": [
             {
-              "regex": "<title>\\s*Request Rejected\\s*</title>[\\s\\S]{0,400}?Your support ID is:?\\s*(?:<|&lt;)?\\d{8,}"
+              "regex": "(?<=What code is in the image\\?</b>[\\s\\S]{0,400}|Please enable JavaScript to view the page content\\.<br\\s*/?>\\s*|<title>\\s*Request Rejected\\s*</title>[\\s\\S]{0,400})Your support ID is:?\\s*(?:<|&lt;)?\\d{8,}",
+              "flags": ""
             }
           ]
         }
