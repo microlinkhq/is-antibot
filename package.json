@@ -48,7 +48,7 @@
     "waf"
   ],
   "dependencies": {
-    "@metascraper/helpers": "~5.60.4",
+    "@metascraper/helpers": "~5.61.0",
     "cookie-es": "~3.1.1",
     "debug-logfmt": "~1.4.7"
   },
