@@ -2719,3 +2719,13 @@ test('oneshield (an article about oneshield is not a challenge)', t => {
     false
   )
 })
+
+test('oneshield (an article quoting the challenge path and its noscript notice is not a challenge)', t => {
+  const html =
+    '<html><head><title>How OneShield challenges bots</title></head><body><article><p>Blocked visitors are routed to /__oneshield_waf_challenge__ and read: JavaScript is required to complete this automatic security check.</p><pre><code>&lt;!-- OnePanel Security Check | Path: /__oneshield_waf_challenge__ --&gt;</code></pre></article></body></html>'
+  t.is(
+    isAntibot({ html, statusCode: 200, url: 'https://example.com/oneshield' })
+      .detected,
+    false
+  )
+})
