@@ -2708,6 +2708,25 @@ test('oneshield (a prerendered challenge without the leading comment is still a 
   t.is(result.provider, 'oneshield')
 })
 
+test('oneshield (comments a proxy adds around the challenge head keep it a challenge)', t => {
+  for (const html of [
+    ONESHIELD_CHALLENGE_HEAD.replace('<head>', '<head><!-- proxy -->'),
+    ONESHIELD_CHALLENGE_HEAD.replace('<html', '<!-- proxy --><html'),
+    ONESHIELD_CHALLENGE_HEAD.replace('<title>', '<!-- proxy --><title>')
+  ]) {
+    t.is(isAntibot({ html, ...ONESHIELD_FRONTED }).provider, 'oneshield', html)
+  }
+})
+
+test('oneshield (a challenge head quoted inside an attribute or a head comment is not a challenge)', t => {
+  const quoted =
+    '<meta name="description" content="An automatic security check is running."><title>Security check</title>'
+  for (const head of [`<meta content='${quoted}'>`, `<!-- ${quoted} -->`]) {
+    const html = `<!DOCTYPE html><html><head>${head}<title>Article</title></head><body></body></html>`
+    t.is(isAntibot({ html, ...ONESHIELD_FRONTED }).detected, false, head)
+  }
+})
+
 test('oneshield (a page oneshield fronts loads its collector and is not a challenge)', t => {
   const html = `<!DOCTYPE html><html lang="vi"><head><title>Túi Nilon Đựng Lịch Tết</title>${ONESHIELD_COLLECTOR}</head><body><h1>Túi Nilon Đựng Lịch Tết</h1><p>Security check of every bag before shipping. JavaScript is required to view the gallery.</p></body></html>`
   t.is(isAntibot({ html, ...ONESHIELD_FRONTED }).detected, false)
@@ -2760,6 +2779,10 @@ test('oneshield (the regexes stay linear on adversarial html)', t => {
       20000
     )}`,
     `<html><head>${'<meta a>'.repeat(50000)}`,
+    `<html><head>${'<!--'.repeat(50000)}`,
+    `<html><head>${'<!-- a -->'.repeat(50000)}`,
+    `<html><head><meta ${'"a" '.repeat(50000)}`,
+    '<!-- a -->'.repeat(50000),
     `<html><head>${'<meta name="description" content="An automatic security check is running.">'.repeat(
       50000
     )}`
@@ -2773,7 +2796,9 @@ test('oneshield (a 12 MiB body does not make the regexes throw)', t => {
   const body = 'a'.repeat(12 * 2 ** 20)
   for (const html of [
     `<!-- OnePanel Security Check ${body}`,
-    `<html><head><meta name="description" content="An automatic security check is running.${body}`
+    `<html><head><meta name="description" content="An automatic security check is running.${body}`,
+    `<html><head><meta content='${body}`,
+    `<html><head><!--${body}`
   ]) {
     t.is(isAntibot({ html }).detected, false)
   }
