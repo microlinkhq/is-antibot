@@ -625,17 +625,19 @@
       "name": "oneshield",
       "label": "OnePanel OneShield",
       "category": "antibot",
-      "description": "OneShield, the WAF of the OnePanel hosting panel: a JavaScript challenge titled “Security check”, served as a 200 to datacenter IPs. Every page OneShield fronts answers with x-injected-by:oneshield-bot-protection and loads /_osh/collect.js, so those are not a block; only the challenge closes its leading HTML comment on its /__oneshield_waf_challenge__ path and carries the noscript notice asking for JavaScript to complete the check, so an article quoting either one is not a block.",
+      "description": "OneShield, the WAF of the OnePanel hosting panel: a JavaScript challenge titled “Security check”, served as a 200 to datacenter IPs. Every page OneShield fronts answers with x-injected-by:oneshield-bot-protection and loads /_osh/collect.js, so those are not a block; only the challenge opens the document with a “OnePanel Security Check” comment naming its /__oneshield_waf_challenge__ path, and asks for JavaScript to complete the check inside a noscript element, so an article quoting either one, even as raw markup, is not a block.",
       "detections": [
         {
           "type": "html",
           "technique": "javascript",
           "rules": [
             {
-              "contains": "/__oneshield_waf_challenge__ -->"
+              "regex": "^\\s*<!--\\s*OnePanel Security Check\\b[^>]*/__oneshield_waf_challenge__\\s*-->",
+              "flags": "i"
             },
             {
-              "contains": "<p class=\"noscript\">JavaScript is required to complete this automatic security check."
+              "regex": "<noscript\\b[^<>]*>(?:[^<]|<(?!/?noscript))*?JavaScript is required to complete this automatic security check\\.",
+              "flags": "i"
             }
           ]
         }
