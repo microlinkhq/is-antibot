@@ -2676,3 +2676,131 @@ test('f5 (the regex stays linear and bounded on adversarial html)', t => {
   }
   t.true(performance.now() - start < 500)
 })
+
+const ONESHIELD_COLLECTOR =
+  '<script src="/_osh/collect.js" integrity="sha256-LYxVmGK2qXpYtySe2Jy/9l8Du1FVYkG3EQVXxv6FrxU=" async></script>'
+
+const ONESHIELD_CHALLENGE_HEAD =
+  '<!DOCTYPE html><html lang="en"><head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="color-scheme" content="light dark">\n<meta name="description" content="An automatic security check is running. You will be redirected when it is complete.">\n<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">\n<title>Security check</title></head>'
+
+const ONESHIELD_FRONTED = {
+  statusCode: 200,
+  headers: {
+    'x-injected-by':
+      'oneshield-bot-protection; ref=/.well-known/oneshield.json; script=/_osh/collect.js'
+  },
+  url: 'https://baobimangghep.vn/tui-nilon-dung-lich-tet'
+}
+
+test('oneshield (the challenge names its path in the comment before the doctype)', t => {
+  const html = `<!-- OnePanel Security Check | IP: 203.0.113.1 | RID: 01M9J34KTEFP75EP9JRD00Y9ME | Host: baobimangghep.vn | Path: /__oneshield_waf_challenge__ --><!DOCTYPE html><html lang="en"><head><title>Security check</title></head><body><article></article>${ONESHIELD_COLLECTOR}</body></html>`
+  const result = isAntibot({ html, ...ONESHIELD_FRONTED })
+  t.is(result.detected, true)
+  t.is(result.provider, 'oneshield')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'javascript')
+})
+
+test('oneshield (a prerendered challenge without the leading comment is still a challenge)', t => {
+  const html = `${ONESHIELD_CHALLENGE_HEAD}<body><article><noscript><p class="noscript">JavaScript is required to complete this automatic security check. Enable JavaScript, then reload this page.</p></noscript></article>${ONESHIELD_COLLECTOR}</body></html>`
+  const result = isAntibot({ html, ...ONESHIELD_FRONTED })
+  t.is(result.detected, true)
+  t.is(result.provider, 'oneshield')
+})
+
+test('oneshield (comments a proxy adds around the challenge head keep it a challenge)', t => {
+  for (const html of [
+    ONESHIELD_CHALLENGE_HEAD.replace('<head>', '<head><!-- proxy -->'),
+    ONESHIELD_CHALLENGE_HEAD.replace('<html', '<!-- proxy --><html'),
+    ONESHIELD_CHALLENGE_HEAD.replace('<title>', '<!-- proxy --><title>')
+  ]) {
+    t.is(isAntibot({ html, ...ONESHIELD_FRONTED }).provider, 'oneshield', html)
+  }
+})
+
+test('oneshield (a challenge head quoted inside an attribute or a head comment is not a challenge)', t => {
+  const quoted =
+    '<meta name="description" content="An automatic security check is running."><title>Security check</title>'
+  for (const head of [`<meta content='>${quoted}'>`, `<!-- ${quoted} -->`]) {
+    const html = `<!DOCTYPE html><html><head>${head}<title>Article</title></head><body></body></html>`
+    t.is(isAntibot({ html, ...ONESHIELD_FRONTED }).detected, false, head)
+  }
+})
+
+test('oneshield (a page oneshield fronts loads its collector and is not a challenge)', t => {
+  const html = `<!DOCTYPE html><html lang="vi"><head><title>Túi Nilon Đựng Lịch Tết</title>${ONESHIELD_COLLECTOR}</head><body><h1>Túi Nilon Đựng Lịch Tết</h1><p>Security check of every bag before shipping. JavaScript is required to view the gallery.</p></body></html>`
+  t.is(isAntibot({ html, ...ONESHIELD_FRONTED }).detected, false)
+})
+
+test('oneshield (a byte-order mark before the leading comment is still a challenge)', t => {
+  const html =
+    '\ufeff\n<!-- OnePanel Security Check | Host: baobimangghep.vn | Path: /__oneshield_waf_challenge__ --><!DOCTYPE html><html><head><title>Security check</title></head><body></body></html>'
+  t.is(isAntibot({ html, ...ONESHIELD_FRONTED }).provider, 'oneshield')
+})
+
+test('oneshield (an article quoting the challenge comment and noscript notice is not a challenge)', t => {
+  for (const quote of [
+    '<p>Blocked visitors are routed to /__oneshield_waf_challenge__ and read: JavaScript is required to complete this automatic security check.</p>',
+    '<pre><code>&lt;!-- OnePanel Security Check | Path: /__oneshield_waf_challenge__ --&gt;</code></pre>',
+    '<pre>/__oneshield_waf_challenge__ --></pre>',
+    '<!-- OnePanel Security Check | Path: /__oneshield_waf_challenge__ -->',
+    '<p class="noscript">JavaScript is required to complete this automatic security check.</p>',
+    '<!-- <noscript>JavaScript is required to complete this automatic security check.</noscript> -->',
+    '<script>const notice = "<noscript>JavaScript is required to complete this automatic security check.</noscript>"</script>',
+    `<!-- ${ONESHIELD_CHALLENGE_HEAD} -->`
+  ]) {
+    const html = `<!DOCTYPE html><html><head><title>How OneShield challenges bots</title></head><body><article>${quote}</article></body></html>`
+    t.is(
+      isAntibot({ html, statusCode: 200, url: 'https://example.com/oneshield' })
+        .detected,
+      false,
+      quote
+    )
+  }
+})
+
+test('oneshield (a page titled Security check quoting the notice is not a challenge)', t => {
+  for (const notice of [
+    '<p>JavaScript is required to complete this automatic security check.</p>',
+    '<noscript>JavaScript is required to complete this automatic security check.</noscript>',
+    '<!-- <noscript>JavaScript is required to complete this automatic security check.</noscript> -->',
+    '<script>const notice = "JavaScript is required to complete this automatic security check."</script>'
+  ]) {
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Security check</title></head><body>${notice}</body></html>`
+    t.is(isAntibot({ html, ...ONESHIELD_FRONTED }).detected, false, notice)
+  }
+})
+
+test('oneshield (the regexes stay linear on adversarial html)', t => {
+  const start = performance.now()
+  for (const html of [
+    `<!-- OnePanel Security Check ${'a'.repeat(200000)}`,
+    `<!-- OnePanel Security Check ${'/__oneshield_waf_challenge__ '.repeat(
+      20000
+    )}`,
+    `<html><head>${'<meta a>'.repeat(50000)}`,
+    `<html><head>${'<!--'.repeat(50000)}`,
+    `<html><head>${'<!-- a -->'.repeat(50000)}`,
+    `<html><head><meta ${'"a" '.repeat(50000)}`,
+    '<!-- a -->'.repeat(50000),
+    `<html><head>${'<meta name="description" content="An automatic security check is running.">'.repeat(
+      50000
+    )}`
+  ]) {
+    t.is(isAntibot({ html }).detected, false)
+  }
+  t.true(performance.now() - start < 500)
+})
+
+test('oneshield (a 12 MiB body does not make the regexes throw)', t => {
+  const body = 'a'.repeat(12 * 2 ** 20)
+  for (const html of [
+    `<!-- OnePanel Security Check ${body}`,
+    `<html><head><meta name="description" content="An automatic security check is running.${body}`,
+    `<html><head><meta content='${body}`,
+    `<html><head><meta ${'""'.repeat(6 * 2 ** 20)}`,
+    `<html><head><!--${body}`
+  ]) {
+    t.is(isAntibot({ html }).detected, false)
+  }
+})

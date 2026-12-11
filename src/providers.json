@@ -622,6 +622,28 @@
       ]
     },
     {
+      "name": "oneshield",
+      "label": "OnePanel OneShield",
+      "category": "antibot",
+      "description": "OneShield, the WAF of the OnePanel hosting panel: a JavaScript challenge titled “Security check”, served as a 200 to datacenter IPs. Every page OneShield fronts answers with x-injected-by:oneshield-bot-protection and loads /_osh/collect.js, so those are not a block; only the challenge opens the document with a “OnePanel Security Check” comment naming its /__oneshield_waf_challenge__ path, or, once a browser drops that comment, opens its head with the description “An automatic security check is running.” before the title “Security check”, with only meta tags and comments around them, so a page quoting either one in its body, even as raw markup in a comment or script, is not a block.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "rules": [
+            {
+              "regex": "^\\s*<!--\\s*OnePanel Security Check\\b[^>]*/__oneshield_waf_challenge__\\s*-->",
+              "flags": "i"
+            },
+            {
+              "regex": "^\\s*(?:<!--(?:(?!-->)[\\s\\S]){0,4000}-->\\s*){0,5}(?:<!doctype[^>]*>\\s*(?:<!--(?:(?!-->)[\\s\\S]){0,4000}-->\\s*){0,5})?<html\\b[^>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^>\"']*){0,20}>\\s*(?:<!--(?:(?!-->)[\\s\\S]){0,4000}-->\\s*){0,5}<head\\b[^>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^>\"']*){0,20}>(?:\\s*(?:<meta\\b[^>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^>\"']*){0,20}>|<!--(?:(?!-->)[\\s\\S]){0,4000}-->)){0,20}?\\s*<meta name=\"description\" content=\"An automatic security check is running\\.[^\"]*\">(?:\\s*(?:<meta\\b[^>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^>\"']*){0,20}>|<!--(?:(?!-->)[\\s\\S]){0,4000}-->)){0,20}\\s*<title>\\s*Security check\\s*</title>",
+              "flags": "i"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "recaptcha",
       "label": "reCAPTCHA",
       "category": "captcha",
