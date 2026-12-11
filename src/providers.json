@@ -622,6 +622,26 @@
       ]
     },
     {
+      "name": "oneshield",
+      "label": "OnePanel OneShield",
+      "category": "antibot",
+      "description": "OneShield, the WAF of the OnePanel hosting panel: a JavaScript challenge titled “Security check”, served as a 200 to datacenter IPs. Every page OneShield fronts answers with x-injected-by:oneshield-bot-protection and loads /_osh/collect.js, so those are not a block; only the challenge names its /__oneshield_waf_challenge__ path and asks for JavaScript to complete the check.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "rules": [
+            {
+              "contains": "/__oneshield_waf_challenge__"
+            },
+            {
+              "contains": "JavaScript is required to complete this automatic security check."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "recaptcha",
       "label": "reCAPTCHA",
       "category": "captcha",
