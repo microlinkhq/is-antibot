@@ -2723,7 +2723,9 @@ test('oneshield (an article quoting the challenge comment and noscript notice is
     '<pre>/__oneshield_waf_challenge__ --></pre>',
     '<!-- OnePanel Security Check | Path: /__oneshield_waf_challenge__ -->',
     '<p class="noscript">JavaScript is required to complete this automatic security check.</p>',
-    '<noscript><img src="/pixel.gif"></noscript><p>JavaScript is required to complete this automatic security check.</p>'
+    '<noscript><img src="/pixel.gif"></noscript><p>JavaScript is required to complete this automatic security check.</p>',
+    '<!-- <noscript>JavaScript is required to complete this automatic security check.</noscript> -->',
+    '<script>const notice = "<noscript>JavaScript is required to complete this automatic security check.</noscript>"</script>'
   ]) {
     const html = `<!DOCTYPE html><html><head><title>How OneShield challenges bots</title></head><body><article>${quote}</article></body></html>`
     t.is(
@@ -2733,6 +2735,18 @@ test('oneshield (an article quoting the challenge comment and noscript notice is
       quote
     )
   }
+})
+
+test('oneshield (a page titled Security check without the notice is not a challenge)', t => {
+  const html =
+    '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Security check</title></head><body><p>Check your account security settings.</p></body></html>'
+  t.is(isAntibot({ html, ...ONESHIELD_FRONTED }).detected, false)
+})
+
+test('oneshield (the prerendered challenge head keeps its meta tags before the title)', t => {
+  const html =
+    '<!DOCTYPE html><html lang="en"><head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="color-scheme" content="light dark">\n<meta name="description" content="An automatic security check is running. You will be redirected when it is complete.">\n<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">\n<title>Security check</title></head><body><noscript><p class="noscript">JavaScript is required to complete this automatic security check. Enable JavaScript, then reload this page.</p></noscript></body></html>'
+  t.is(isAntibot({ html, ...ONESHIELD_FRONTED }).provider, 'oneshield')
 })
 
 test('oneshield (the regexes stay linear on adversarial html)', t => {
@@ -2745,9 +2759,24 @@ test('oneshield (the regexes stay linear on adversarial html)', t => {
     '<noscript>'.repeat(50000),
     `<noscript${' a'.repeat(50000)}`,
     `<noscript>${'<a>'.repeat(50000)}`,
-    '<noscript <noscript '.repeat(25000)
+    '<noscript <noscript '.repeat(25000),
+    `<html><head>${'<meta a>'.repeat(50000)}`,
+    `<html><head><title>Security check</title>${'JavaScript is required '.repeat(
+      20000
+    )}`
   ]) {
     t.is(isAntibot({ html }).detected, false)
   }
   t.true(performance.now() - start < 500)
+})
+
+test('oneshield (a 12 MiB body does not make the regexes throw)', t => {
+  const body = 'a'.repeat(12 * 2 ** 20)
+  for (const html of [
+    `<!-- OnePanel Security Check ${body}`,
+    `<!DOCTYPE html><html><head><title>Security check</title></head><body><noscript>${body}`,
+    `<noscript>${body}`
+  ]) {
+    t.is(isAntibot({ html }).detected, false)
+  }
 })
