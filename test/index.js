@@ -2721,7 +2721,7 @@ test('oneshield (comments a proxy adds around the challenge head keep it a chall
 test('oneshield (a challenge head quoted inside an attribute or a head comment is not a challenge)', t => {
   const quoted =
     '<meta name="description" content="An automatic security check is running."><title>Security check</title>'
-  for (const head of [`<meta content='${quoted}'>`, `<!-- ${quoted} -->`]) {
+  for (const head of [`<meta content='>${quoted}'>`, `<!-- ${quoted} -->`]) {
     const html = `<!DOCTYPE html><html><head>${head}<title>Article</title></head><body></body></html>`
     t.is(isAntibot({ html, ...ONESHIELD_FRONTED }).detected, false, head)
   }
@@ -2798,6 +2798,7 @@ test('oneshield (a 12 MiB body does not make the regexes throw)', t => {
     `<!-- OnePanel Security Check ${body}`,
     `<html><head><meta name="description" content="An automatic security check is running.${body}`,
     `<html><head><meta content='${body}`,
+    `<html><head><meta ${'""'.repeat(6 * 2 ** 20)}`,
     `<html><head><!--${body}`
   ]) {
     t.is(isAntibot({ html }).detected, false)
