@@ -636,7 +636,7 @@
               "flags": "i"
             },
             {
-              "regex": "^\\s*(?:<!doctype[^>]*>\\s*)?<html\\b[^>]*>\\s*<head\\b[^>]*>(?:\\s*<(?:meta|link)\\b[^>]*>){0,20}\\s*<title>\\s*Security check\\s*</title>(?=[\\s\\S]*?JavaScript is required to complete this automatic security check\\.)",
+              "regex": "^\\s*(?:<!doctype[^>]*>\\s*)?<html\\b[^>]*>\\s*<head\\b[^>]*>(?:\\s*<meta\\b[^>]*>){0,20}\\s*<title>\\s*Security check\\s*</title>(?=[\\s\\S]*?JavaScript is required to complete this automatic security check\\.)",
               "flags": "i"
             }
           ]

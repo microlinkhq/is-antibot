@@ -2725,7 +2725,8 @@ test('oneshield (an article quoting the challenge comment and noscript notice is
     '<p class="noscript">JavaScript is required to complete this automatic security check.</p>',
     '<noscript><img src="/pixel.gif"></noscript><p>JavaScript is required to complete this automatic security check.</p>',
     '<!-- <noscript>JavaScript is required to complete this automatic security check.</noscript> -->',
-    '<script>const notice = "<noscript>JavaScript is required to complete this automatic security check.</noscript>"</script>'
+    '<script>const notice = "<noscript>JavaScript is required to complete this automatic security check.</noscript>"</script>',
+    '<!-- <html><head><title>Security check</title></head><body><noscript>JavaScript is required to complete this automatic security check.</noscript></body></html> -->'
   ]) {
     const html = `<!DOCTYPE html><html><head><title>How OneShield challenges bots</title></head><body><article>${quote}</article></body></html>`
     t.is(
