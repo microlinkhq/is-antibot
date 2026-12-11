@@ -1,3 +1,9 @@
+## 2.7.0 (2026-12-11)
+
+### Features
+
+* detect the OnePanel OneShield security check ([#107](https://github.com/microlinkhq/is-antibot/issues/107)) ([18ec38e](https://github.com/microlinkhq/is-antibot/commit/18ec38e8b7dc6af928d6dd9fca4362330e324a64))
+
 ## 2.6.12 (2026-12-10)
 
 ### Bug Fixes
