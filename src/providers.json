@@ -625,7 +625,7 @@
       "name": "oneshield",
       "label": "OnePanel OneShield",
       "category": "antibot",
-      "description": "OneShield, the WAF of the OnePanel hosting panel: a JavaScript challenge titled “Security check”, served as a 200 to datacenter IPs. Every page OneShield fronts answers with x-injected-by:oneshield-bot-protection and loads /_osh/collect.js, so those are not a block; only the challenge opens the document with a “OnePanel Security Check” comment naming its /__oneshield_waf_challenge__ path, or, once a browser drops that comment, opens its head with the title “Security check” and asks for JavaScript to complete the check, so an article quoting either one, even as raw markup in a comment or script, is not a block.",
+      "description": "OneShield, the WAF of the OnePanel hosting panel: a JavaScript challenge titled “Security check”, served as a 200 to datacenter IPs. Every page OneShield fronts answers with x-injected-by:oneshield-bot-protection and loads /_osh/collect.js, so those are not a block; only the challenge opens the document with a “OnePanel Security Check” comment naming its /__oneshield_waf_challenge__ path, or, once a browser drops that comment, opens its head with the description “An automatic security check is running.” before the title “Security check”, so a page quoting either one in its body, even as raw markup in a comment or script, is not a block.",
       "detections": [
         {
           "type": "html",
@@ -636,7 +636,7 @@
               "flags": "i"
             },
             {
-              "regex": "^\\s*(?:<!doctype[^>]*>\\s*)?<html\\b[^>]*>\\s*<head\\b[^>]*>(?:\\s*<meta\\b[^>]*>){0,20}\\s*<title>\\s*Security check\\s*</title>(?=[\\s\\S]*?JavaScript is required to complete this automatic security check\\.)",
+              "regex": "^\\s*(?:<!doctype[^>]*>\\s*)?<html\\b[^>]*>\\s*<head\\b[^>]*>(?:\\s*<meta\\b[^>]*>){0,20}?\\s*<meta name=\"description\" content=\"An automatic security check is running\\.[^\"]*\">(?:\\s*<meta\\b[^>]*>){0,20}\\s*<title>\\s*Security check\\s*</title>",
               "flags": "i"
             }
           ]
