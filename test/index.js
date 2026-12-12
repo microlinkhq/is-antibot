@@ -2568,6 +2568,13 @@ test('f5 (asm request rejected page)', t => {
     'support ID in angle brackets': `<html><head><title>Request Rejected</title></head><body>${F5_REJECTED}Your support ID is: <${F5_SUPPORT_ID}><br><br><a href='javascript:history.back();'>[Go Back]</body></html>`,
     'support ID in escaped angle brackets': `<html><head><title>Request Rejected</title></head><body>${F5_REJECTED}Your support ID is: &lt;${F5_SUPPORT_ID}&gt;<br><br><a href='javascript:history.back();'>[Go Back]</body></html>`,
     'prerendered, with injected style between the title and the body': `<!DOCTYPE html><html><head><title>Request Rejected</title>${injectedStyle}</head><body>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}<br><br><a href="javascript:history.back();">[Go Back]</a></body></html>`,
+    'prerendered, with an injected iframe and styles opening the body': `<!DOCTYPE html><html><head><title>Request Rejected</title><script>${'window.BOOMR_mq=window.BOOMR_mq||[];\n'.repeat(
+      1000
+    )}</script></head><body><iframe src="about:blank" title="" role="presentation" loading="eager" style="width: 0px; height: 0px; border: 0px; display: none;"></iframe><style>${'.\\[\\&_\\.gdprAdTransparencyCogWheelButton\\]\\:\\!pe-none{pointer-events:none!important}\n'.repeat(
+      200
+    )}</style><style>*, ::before, ::after { animation-delay: 0s !important; transition-duration: 0s !important; }</style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}<br><br><a href="javascript:history.back();">[Go Back]</a></body></html>`,
+    'injected style with attributes, CSS holding a less-than sign and a non-closing </styles, and an iframe after it': `<html><body><style id="injected" type="text/css">a::before{content:"<"} a::after{content:"</styles>"} a>b{}</style><iframe></iframe>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    'injected empty style': `<html><body><style></style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
     'body with attributes and no title': `<html><body class="ready" data-theme="dark">${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
     'customized body, anchored on the title': `<html><head><title>Request Rejected</title></head><body>Access denied by the security policy.<br>Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
     ...Object.fromEntries(
@@ -2625,6 +2632,17 @@ test('f5 (text quoting the block page is not a challenge)', t => {
     `<html><body><blockquote>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</blockquote></body></html>`,
     `<html><body><p>The F5 page said:</p>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
     `<html><body><bodyguard>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</bodyguard></body></html>`,
+    `<html><body><style>p{margin:0}</style><p>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</p></body></html>`,
+    `<html><body><iframe src="/embed">the F5 page</iframe>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><body><style>p{margin:0}</style><div></div>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><body><style>p{margin:0}</style>${F5_REJECTED}Your support ID is: 4521</body></html>`,
+    `<html><body><style-guide>p{margin:0}</style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><body><iframe-embed></iframe>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><body><style>p{margin:0}</style></style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><body><style>a{}</style ><div>ordinary content</div><style></style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><body><style>a{}</STYLE><div>ordinary content</div><style></style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><body><style>a{}</style\n><div>ordinary content</div><style></style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><body><style>a{}</style/><div>ordinary content</div><style></style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
     '<html><head><title>Request Rejected</title></head><body>Contact us.<br>Your support ID is: 4521</body></html>',
     `<html><head><title>request rejected</title></head><body>your support id is: ${F5_SUPPORT_ID}</body></html>`,
     `<html><head><title>request rejected</title></head><body>Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
@@ -2667,6 +2685,26 @@ test('f5 (the regex stays linear and bounded on adversarial html)', t => {
     `${F5_REJECTED}${' '.repeat(100000)}Your support ID is: 12345678`,
     `<bodx${' a'.repeat(50000)}>${F5_REJECTED}Your support ID is: 12345678`,
     `<body>${F5_REJECTED}`.repeat(5000),
+    `<body>${'<style>a</style>'.repeat(20000)}`,
+    `<body>${'<style></style><iframe></iframe>'.repeat(
+      20000
+    )}${F5_REJECTED}Your support ID is: 1234`,
+    `<body><style>${'a'.repeat(
+      100000
+    )}${F5_REJECTED}Your support ID is: 12345678`,
+    `<body>${'<iframe '.repeat(
+      20000
+    )}${F5_REJECTED}Your support ID is: 12345678`,
+    `${'<body><style>'.repeat(20000)}Your support ID is: 12345678`,
+    `<body><style>${'<'.repeat(
+      100000
+    )}</style>${F5_REJECTED}Your support ID is: 1234`,
+    `<body>${'<style><</style>'.repeat(
+      20000
+    )}${F5_REJECTED}Your support ID is: 1234`,
+    `<body><style ${'<style '.repeat(
+      20000
+    )}></style>${F5_REJECTED}Your support ID is: 1234`,
     '<br/> \n'.repeat(50000),
     'Your support ID is: '.repeat(20000),
     `<br>${' '.repeat(100000)}Your support ID is: x`,
