@@ -2573,7 +2573,7 @@ test('f5 (asm request rejected page)', t => {
     )}</script></head><body><iframe src="about:blank" title="" role="presentation" loading="eager" style="width: 0px; height: 0px; border: 0px; display: none;"></iframe><style>${'.\\[\\&_\\.gdprAdTransparencyCogWheelButton\\]\\:\\!pe-none{pointer-events:none!important}\n'.repeat(
       200
     )}</style><style>*, ::before, ::after { animation-delay: 0s !important; transition-duration: 0s !important; }</style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}<br><br><a href="javascript:history.back();">[Go Back]</a></body></html>`,
-    'injected style with attributes, CSS holding a less-than sign, and an iframe after it': `<html><body><style id="injected" type="text/css">a::before{content:"<"} a>b{}</style><iframe></iframe>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
+    'injected style with attributes, CSS holding a less-than sign and a non-closing </styles, and an iframe after it': `<html><body><style id="injected" type="text/css">a::before{content:"<"} a::after{content:"</styles>"} a>b{}</style><iframe></iframe>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
     'injected empty style': `<html><body><style></style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
     'body with attributes and no title': `<html><body class="ready" data-theme="dark">${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
     'customized body, anchored on the title': `<html><head><title>Request Rejected</title></head><body>Access denied by the security policy.<br>Your support ID is: ${F5_SUPPORT_ID}</body></html>`,
