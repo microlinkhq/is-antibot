@@ -1,3 +1,9 @@
+## 2.7.1 (2026-12-12)
+
+### Bug Fixes
+
+* detect the F5 Request Rejected page when the browser opens its body with injected elements ([#108](https://github.com/microlinkhq/is-antibot/issues/108)) ([ae48cd1](https://github.com/microlinkhq/is-antibot/commit/ae48cd1d0e1a8ebe782b35ac5428f30581a5179d))
+
 ## 2.7.0 (2026-12-11)
 
 ### Features
