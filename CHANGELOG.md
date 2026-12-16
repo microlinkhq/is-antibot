@@ -1,3 +1,9 @@
+## 2.7.2 (2026-12-16)
+
+### Bug Fixes
+
+* **kinsta:** detect the edge 403 that refuses non-browser clients ([#109](https://github.com/microlinkhq/is-antibot/issues/109)) ([aca66c9](https://github.com/microlinkhq/is-antibot/commit/aca66c9e79285632e4e5fff432a30444d6533197))
+
 ## 2.7.1 (2026-12-12)
 
 ### Bug Fixes
