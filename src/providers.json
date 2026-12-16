@@ -51,6 +51,25 @@
       ]
     },
     {
+      "name": "kinsta",
+      "label": "Kinsta",
+      "category": "antibot",
+      "detections": [
+        {
+          "type": "headers",
+          "technique": "waf",
+          "fallback": true,
+          "statusCodes": [403],
+          "rules": [
+            {
+              "header": "ki-edge",
+              "exists": true
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "vercel",
       "label": "Vercel",
       "category": "antibot",

@@ -13,6 +13,7 @@ declare namespace isAntibot {
   type Technique = 'javascript' | 'captcha' | 'waf' | 'cookie'
   type ProviderName =
     | 'cloudflare'
+    | 'kinsta'
     | 'vercel'
     | 'akamai'
     | 'datadome'

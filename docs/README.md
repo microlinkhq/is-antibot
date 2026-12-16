@@ -168,6 +168,7 @@ Each provider has unique fingerprints across one or more of these signals. The l
       <tr><td>Imunify360</td><td>Antibot</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
       <tr><td>Instagram</td><td>Platform-specific</td><td>3</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span><span class="provider-chip">Status Code</span></td></tr>
       <tr><td>Kasada</td><td>Antibot</td><td>2</td><td><span class="provider-chip">Headers</span><span class="provider-chip">HTML</span></td></tr>
+      <tr><td>Kinsta</td><td>Antibot</td><td>1</td><td><span class="provider-chip">Headers</span></td></tr>
       <tr><td>LinkedIn</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">Status Code</span></td></tr>
       <tr><td>LiteSpeed</td><td>Antibot</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
       <tr><td>Meetrics</td><td>Antibot</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
