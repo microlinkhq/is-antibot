@@ -127,6 +127,77 @@ test('akamai (edge Access Denied 403)', t => {
   t.is(result.technique, 'waf')
 })
 
+const KINSTA_EDGE_HEADERS = {
+  server: 'cloudflare',
+  'ki-edge': 'v=28.7.0;mv=99.9.9',
+  'x-edge-location-klb': '1',
+  'content-type': 'text/html',
+  'set-cookie': '__cf_bm=abc; HttpOnly; Secure; Path=/; Domain=hcss.nl'
+}
+
+const KINSTA_BLOCK_HTML =
+  '<html>\n<head>\n<title>Error 403 Forbidden</title>\n</head>\n<body>\n<h1>403 Forbidden</h1>\n</body>\n</html>\n'
+
+test('kinsta (edge 403 refusal)', t => {
+  const result = isAntibot({
+    headers: KINSTA_EDGE_HEADERS,
+    statusCode: 403,
+    url: 'https://hcss.nl/wp-content/uploads/2011/04/WFF02_Issue_Brief_The_Beijing_Consensus02.pdf'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'kinsta')
+  t.is(result.detection, 'headers')
+  t.is(result.technique, 'waf')
+})
+
+test('kinsta (edge 403 is detected with its body too)', t => {
+  const result = isAntibot({
+    headers: KINSTA_EDGE_HEADERS,
+    statusCode: 403,
+    html: KINSTA_BLOCK_HTML
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'kinsta')
+})
+
+test('kinsta (the ki-edge header alone marks the edge refusal)', t => {
+  const result = isAntibot({
+    headers: { 'ki-edge': 'v=28.7.0;mv=99.9.9' },
+    statusCode: 403
+  })
+  t.is(result.provider, 'kinsta')
+})
+
+test('kinsta (a captcha served on the edge 403 names the captcha provider)', t => {
+  const result = isAntibot({
+    headers: KINSTA_EDGE_HEADERS,
+    statusCode: 403,
+    html: '<script src="https://www.google.com/recaptcha/api.js"></script><div class="g-recaptcha"></div>'
+  })
+  t.is(result.provider, 'recaptcha')
+  t.is(result.technique, 'captcha')
+})
+
+test('kinsta (a page served through the edge is not a challenge)', t => {
+  t.is(
+    isAntibot({ headers: KINSTA_EDGE_HEADERS, statusCode: 200 }).detected,
+    false
+  )
+  t.is(
+    isAntibot({ headers: KINSTA_EDGE_HEADERS, statusCode: 404 }).detected,
+    false
+  )
+})
+
+test('kinsta (a Cloudflare challenge on a Kinsta site stays Cloudflare)', t => {
+  const result = isAntibot({
+    headers: { ...KINSTA_EDGE_HEADERS, 'cf-mitigated': 'challenge' },
+    statusCode: 403
+  })
+  t.is(result.provider, 'cloudflare')
+  t.is(result.technique, 'javascript')
+})
+
 test('akamai (WAF failover page served from NetStorage)', t => {
   const headers = { server: 'AkamaiNetStorage', 'content-type': 'text/html' }
   const result = isAntibot({ headers, statusCode: 403 })

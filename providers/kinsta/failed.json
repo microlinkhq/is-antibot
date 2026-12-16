@@ -1,0 +1,131 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "curl+node",
+      "version": "26.13.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "https://hcss.nl/wp-content/uploads/2011/04/WFF02_Issue_Brief_The_Beijing_Consensus02.pdf",
+        "startedDateTime": "2026-12-16T17:02:00.832Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 112.618
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-16T17:02:00.832Z",
+        "time": 112.618,
+        "serverIPAddress": "162.159.134.42",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://hcss.nl/wp-content/uploads/2011/04/WFF02_Issue_Brief_The_Beijing_Consensus02.pdf",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": ":authority",
+              "value": "hcss.nl"
+            },
+            {
+              "name": ":method",
+              "value": "GET"
+            },
+            {
+              "name": ":path",
+              "value": "/wp-content/uploads/2011/04/WFF02_Issue_Brief_The_Beijing_Consensus02.pdf"
+            },
+            {
+              "name": ":scheme",
+              "value": "https"
+            },
+            {
+              "name": "host",
+              "value": "hcss.nl"
+            },
+            {
+              "name": "user-agent",
+              "value": "curl/8.7.1"
+            },
+            {
+              "name": "accept",
+              "value": "*/*"
+            }
+          ],
+          "queryString": [],
+          "cookies": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 403,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "date",
+              "value": "Wed, 16 Dec 2026 17:02:00 GMT"
+            },
+            {
+              "name": "content-type",
+              "value": "text/html"
+            },
+            {
+              "name": "content-length",
+              "value": "103"
+            },
+            {
+              "name": "x-content-type-options",
+              "value": "nosniff"
+            },
+            {
+              "name": "x-edge-location-klb",
+              "value": "1"
+            },
+            {
+              "name": "ki-edge",
+              "value": "v=28.7.0;mv=99.9.9"
+            },
+            {
+              "name": "set-cookie",
+              "value": "__cf_bm=v_pcXNTuY4WV0ntfgQuj2aDNVB_JAJgh7YZa281.36U-1797440520.815294-1.0.1.1-qnOSoYQwXCO8_4ZrQwPCmxoK8FY6Zs9CYI6ZUSwgSkSjnR6MMaCUnYJgfa0KuG.30l3fZ1VJm7P.cExUc2Bs6H7XTCTbwsEivbfGn5S9UYJOpTFiQfEZrKyWH7KEccdC; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=hcss.nl; Expires=Wed, 16 Dec 2026 17:32:00 GMT"
+            },
+            {
+              "name": "report-to",
+              "value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=RHNabVDGoribl13Q%2Bl3y6gR2as027bd%2BIfe9sIbCm9IXWDsbyb9gchYVzN8nvjiYhMcT%2BwqlUdGHzXpnaA%2FCiP2RQBV3RZY3Uva9rybjThZ28Nn3EsL8uk0%3D\"}]}"
+            },
+            {
+              "name": "nel",
+              "value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.01,\"max_age\":604800}"
+            },
+            {
+              "name": "server",
+              "value": "cloudflare"
+            },
+            {
+              "name": "cf-ray",
+              "value": "a6af40d71dcb34c7-MAD"
+            },
+            {
+              "name": "alt-svc",
+              "value": "h3=\":443\"; ma=86400"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 103,
+            "mimeType": "text/html"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": -1
+        }
+      }
+    ]
+  }
+}
