@@ -358,6 +358,33 @@ test('elsevier (a commented run of link tags is not the placeholder)', t => {
   t.true(elapsedMs < 200, `commented link tags took ${elapsedMs.toFixed(0)}ms`)
 })
 
+test('elsevier (a canonical link after an unclosed quote still matches)', t => {
+  const html = `<div data-note="<!--\n<link rel=canonical href=${ELSEVIER_COOKIE_ABSENT_URL}>`
+  const result = isAntibot({
+    statusCode: 200,
+    html,
+    url: ELSEVIER_ARTICLE_URL
+  })
+  t.is(result.provider, 'elsevier')
+  t.is(result.detection, 'html')
+})
+
+test('elsevier (the earlier quote owns the comment marker)', t => {
+  const links = [
+    `<link data-note='say "hi" <!--' rel=canonical href=${ELSEVIER_COOKIE_ABSENT_URL}>`,
+    `<link data-note="say 'hi' <!--" rel=canonical href=${ELSEVIER_COOKIE_ABSENT_URL}>`
+  ]
+  for (const link of links) {
+    const result = isAntibot({
+      statusCode: 200,
+      html: link,
+      url: ELSEVIER_ARTICLE_URL
+    })
+    t.is(result.provider, 'elsevier', link)
+    t.is(result.detection, 'html', link)
+  }
+})
+
 test('elsevier (an http canonical link is not the placeholder)', t => {
   const result = isAntibot({
     statusCode: 200,
@@ -2399,6 +2426,16 @@ test('fallback body string to html', t => {
     statusCode: 403
   })
   t.is(result.detected, true)
+  t.is(result.provider, 'hcaptcha')
+})
+
+test('a non-string html is ignored and a string body is kept', t => {
+  t.is(isAntibot({ statusCode: 200, html: 1 }).detected, false)
+  const result = isAntibot({
+    html: 1,
+    body: '<script src="https://hcaptcha.com/1/api.js"></script>',
+    statusCode: 403
+  })
   t.is(result.provider, 'hcaptcha')
 })
 

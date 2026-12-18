@@ -87,7 +87,7 @@ const earliestIndex = indexes => {
 }
 
 const htmlOutsideComments = html => {
-  if (typeof html !== 'string' || !html.includes(COMMENT_OPEN)) return html
+  if (!html.includes(COMMENT_OPEN)) return html
   const parts = []
   let mark = 0
   let cursor = 0
@@ -514,6 +514,8 @@ const toAsn = asn => {
   return Number(body)
 }
 
+const asString = value => (typeof value === 'string' ? value : undefined)
+
 const withoutByteOrderMark = value => {
   if (typeof value !== 'string') return undefined
   return value.startsWith(BYTE_ORDER_MARK)
@@ -525,7 +527,7 @@ const normalizeInput = input => {
   const { headers, html, body, url, statusCode, status, asn } = input || {}
   return {
     headers,
-    html: html || body,
+    html: asString(html) || asString(body),
     url: withoutByteOrderMark(url),
     statusCode: statusCode ?? status,
     asn: toAsn(asn)
