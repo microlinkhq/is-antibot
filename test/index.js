@@ -347,6 +347,40 @@ test('elsevier (other attributes around the canonical link still match)', t => {
   }
 })
 
+test('elsevier (brackets inside a quoted attribute still match)', t => {
+  const links = [
+    `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}" data-note="a>b">`,
+    `<link data-note="a<b" rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
+    `<link data-note='a>b' rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
+    `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}?a>b">`,
+    `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}?a<b">`
+  ]
+  for (const link of links) {
+    const result = isAntibot({
+      statusCode: 200,
+      html: link,
+      url: ELSEVIER_ARTICLE_URL
+    })
+    t.is(result.provider, 'elsevier', link)
+    t.is(result.detection, 'html', link)
+  }
+})
+
+test('elsevier (a bracket in an unquoted attribute ends the tag)', t => {
+  const links = [
+    `<link id=a> rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
+    `<link id=a< rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  ]
+  for (const link of links) {
+    t.is(
+      isAntibot({ statusCode: 200, html: link, url: ELSEVIER_ARTICLE_URL })
+        .detected,
+      false,
+      link
+    )
+  }
+})
+
 test('elsevier (canonical text inside another attribute is not the placeholder)', t => {
   const links = [
     '<link rel="stylesheet" data-note=" rel=\'canonical\' href=\'https://secure.jbs.elsevierhealth.com/action/cookieAbsent\'">',
