@@ -255,13 +255,15 @@ test('elsevier (another action page on the same host is not a challenge)', t => 
   t.is(result.detected, false)
 })
 
-test('elsevier (cookieAbsent url keeps its query, hash, slash, scheme, and case)', t => {
+test('elsevier (cookieAbsent url keeps its query, hash, slash, scheme, case, and host)', t => {
   const urls = [
     'https://secure.jbs.elsevierhealth.com/action/cookieAbsent?redirect=1',
     'https://secure.jbs.elsevierhealth.com/action/cookieAbsent#top',
     'https://secure.jbs.elsevierhealth.com/action/cookieAbsent/',
     'http://secure.jbs.elsevierhealth.com/action/cookieAbsent',
-    'https://secure.jbs.elsevierhealth.com/action/cookieabsent'
+    'https://secure.jbs.elsevierhealth.com/action/cookieabsent',
+    'https://journals.elsevierhealth.com/action/cookieAbsent',
+    `\uFEFF${ELSEVIER_COOKIE_ABSENT_URL}`
   ]
   for (const url of urls) {
     const result = isAntibot({ statusCode: 200, url })
@@ -281,6 +283,15 @@ test('elsevier (cookieAbsent outside the pathname is not a challenge)', t => {
   }
 })
 
+test('elsevier (an http canonical link is not the placeholder)', t => {
+  const result = isAntibot({
+    statusCode: 200,
+    html: '<html><head><link rel="canonical" href="http://secure.jbs.elsevierhealth.com/action/cookieAbsent"></head></html>',
+    url: ELSEVIER_ARTICLE_URL
+  })
+  t.is(result.detected, false)
+})
+
 test('elsevier (canonical link matches in either order, quote, or query)', t => {
   const links = [
     '<link href="https://secure.jbs.elsevierhealth.com/action/cookieAbsent" rel="canonical">',
@@ -289,7 +300,9 @@ test('elsevier (canonical link matches in either order, quote, or query)', t => 
     '<link rel="canonical" href="https://secure.jbs.elsevierhealth.com/action/cookieAbsent?x=1">',
     '<link rel="canonical" href="https://secure.jbs.elsevierhealth.com/action/cookieAbsent/">',
     '<link rel="canonical" href="https://secure.jbs.elsevierhealth.com/action/cookieAbsent#top">',
-    '<LINK REL="canonical" HREF="https://secure.jbs.elsevierhealth.com/action/cookieAbsent">'
+    '<LINK REL="canonical" HREF="https://secure.jbs.elsevierhealth.com/action/cookieAbsent">',
+    '<link rel = "canonical" href = "https://secure.jbs.elsevierhealth.com/action/cookieAbsent">',
+    '<link href=https://secure.jbs.elsevierhealth.com/action/cookieAbsent rel=canonical>'
   ]
   for (const link of links) {
     const result = isAntibot({

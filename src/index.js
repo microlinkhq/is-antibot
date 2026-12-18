@@ -16,6 +16,7 @@ const DETECTION = {
 }
 
 const OPEN_GRAPH = 'openGraph'
+const BYTE_ORDER_MARK = '\uFEFF'
 const META_KEY = /\b(?:property|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const META_CONTENT = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const SHELL_OG_TITLE = /^(?:login\s*[•·]\s*)?instagram$/i
@@ -362,7 +363,9 @@ const gateByStatusCodes = (compiled, statusCodes) => {
 }
 
 const gateByHeaders = (compiled, unlessHeaders) => {
-  if (!Array.isArray(unlessHeaders) || unlessHeaders.length === 0) { return compiled }
+  if (!Array.isArray(unlessHeaders) || unlessHeaders.length === 0) {
+    return compiled
+  }
   const innerMatches = compiled.matches
   const isVetoed = ({ getHeader }) =>
     unlessHeaders.some(name => getHeader(name) != null)
@@ -468,12 +471,17 @@ const toAsn = asn => {
   return Number(body)
 }
 
+const withoutByteOrderMark = value =>
+  typeof value === 'string' && value.startsWith(BYTE_ORDER_MARK)
+    ? value.slice(BYTE_ORDER_MARK.length)
+    : value
+
 const normalizeInput = input => {
   const { headers, html, body, url, statusCode, status, asn } = input || {}
   return {
     headers,
     html: html || body,
-    url,
+    url: withoutByteOrderMark(url),
     statusCode: statusCode ?? status,
     asn: toAsn(asn)
   }
