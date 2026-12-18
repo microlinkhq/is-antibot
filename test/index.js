@@ -276,6 +276,10 @@ test('elsevier (cookieAbsent outside the pathname is not a challenge)', t => {
   const urls = [
     'https://secure.jbs.elsevierhealth.com/action/showLogin?next=/action/cookieAbsent',
     'https://secure.jbs.elsevierhealth.com/action/cookieAbsentExtra',
+    'https://secure.jbs.elsevierhealth.com/help/action/cookieAbsent',
+    'https://secure.jbs.elsevierhealth.com?next=/action/cookieAbsent',
+    'https://secure.jbs.elsevierhealth.com#/action/cookieAbsent',
+    `https://secure.jbs.elsevierhealth.com/action/showLogin?next=${ELSEVIER_COOKIE_ABSENT_URL}`,
     'https://www.jaad.org/action/cookieAbsent'
   ]
   for (const url of urls) {
@@ -2195,8 +2199,9 @@ test('fallback body string to html', t => {
   t.is(result.provider, 'hcaptcha')
 })
 
-test('a non-string html is ignored and a string body is kept', t => {
+test('a non-string html or body is ignored and a string body is kept', t => {
   t.is(isAntibot({ statusCode: 200, html: 1 }).detected, false)
+  t.is(isAntibot({ statusCode: 200, body: 1 }).detected, false)
   const result = isAntibot({
     html: 1,
     body: '<script src="https://hcaptcha.com/1/api.js"></script>',
