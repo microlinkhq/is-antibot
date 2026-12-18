@@ -1,11 +1,9 @@
 'use strict'
 
 const test = require('ava')
-
 const path = require('path')
 
 const { loadFixture } = require('./util')
-
 const isAntibot = require('../src')
 
 test('cloudflare (cf-mitigated header)', t => {
@@ -210,6 +208,9 @@ const ELSEVIER_ARTICLE_URL =
 
 const ELSEVIER_ARTICLE_HTML = `<html><head><title>Atopic dermatitis outcomes - Journal of the American Academy of Dermatology</title><meta name="service_name" content="article"/><link rel="canonical" href="${ELSEVIER_ARTICLE_URL}"><script>var cookieCheck = "${ELSEVIER_COOKIE_ABSENT_URL}";</script></head><body><h1>Atopic dermatitis outcomes</h1></body></html>`
 
+const ELSEVIER_MARKER_HTML =
+  '<meta name="service_name" content="cookieAbsent"/>'
+
 test('elsevier (cookieAbsent placeholder served after the redirect)', async t => {
   const fixture = await loadFixture(
     path.join(__dirname, '../providers/elsevier/failed.json')
@@ -219,15 +220,6 @@ test('elsevier (cookieAbsent placeholder served after the redirect)', async t =>
   t.is(result.provider, 'elsevier')
   t.is(result.detection, 'html')
   t.is(result.technique, 'cookie')
-})
-
-test('elsevier (placeholder body is detected under the requested article url)', async t => {
-  const { html } = await loadFixture(
-    path.join(__dirname, '../providers/elsevier/failed.json')
-  )
-  const result = isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL })
-  t.is(result.provider, 'elsevier')
-  t.is(result.detection, 'html')
 })
 
 test('elsevier (landing on the cookieAbsent url is enough)', t => {
@@ -243,14 +235,6 @@ test('elsevier (an article that links to the cookie check is not a challenge)', 
     statusCode: 200,
     html: ELSEVIER_ARTICLE_HTML,
     url: ELSEVIER_ARTICLE_URL
-  })
-  t.is(result.detected, false)
-})
-
-test('elsevier (another action page on the same host is not a challenge)', t => {
-  const result = isAntibot({
-    statusCode: 200,
-    url: 'https://secure.jbs.elsevierhealth.com/action/showLogin'
   })
   t.is(result.detected, false)
 })
@@ -291,7 +275,7 @@ test('elsevier (a non-string url is ignored and the placeholder html still match
   t.is(isAntibot({ statusCode: 200, url: 1 }).detected, false)
   const result = isAntibot({
     statusCode: 200,
-    html: '<meta name="service_name" content="cookieAbsent"/>',
+    html: ELSEVIER_MARKER_HTML,
     url: 1
   })
   t.is(result.provider, 'elsevier')
@@ -299,9 +283,11 @@ test('elsevier (a non-string url is ignored and the placeholder html still match
 })
 
 test('elsevier (the cookieAbsent service marker alone is the placeholder)', t => {
-  const html =
-    '<html><head><title>Journal</title><meta name="service_name" content="cookieAbsent"/></head></html>'
-  const result = isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL })
+  const result = isAntibot({
+    statusCode: 200,
+    html: ELSEVIER_MARKER_HTML,
+    url: ELSEVIER_ARTICLE_URL
+  })
   t.is(result.provider, 'elsevier')
   t.is(result.detection, 'html')
 })

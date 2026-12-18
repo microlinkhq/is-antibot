@@ -16,7 +16,7 @@ const DETECTION = {
 }
 
 const OPEN_GRAPH = 'openGraph'
-const BYTE_ORDER_MARK = '\uFEFF'
+const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
 const META_KEY = /\b(?:property|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const META_CONTENT = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const SHELL_OG_TITLE = /^(?:login\s*[•·]\s*)?instagram$/i
@@ -473,12 +473,8 @@ const toAsn = asn => {
 
 const asString = value => (typeof value === 'string' ? value : undefined)
 
-const withoutByteOrderMark = value => {
-  if (typeof value !== 'string') return undefined
-  return value.startsWith(BYTE_ORDER_MARK)
-    ? value.slice(BYTE_ORDER_MARK.length)
-    : value
-}
+const withoutByteOrderMark = value =>
+  asString(value)?.replace(LEADING_BYTE_ORDER_MARK, '')
 
 const normalizeInput = input => {
   const { headers, html, body, url, statusCode, status, asn } = input || {}
