@@ -80,6 +80,10 @@ const createTestPattern = value => {
 
 const NAME_START = /[a-z]/i
 const NAME_CHAR = /[a-z0-9:-]/i
+const HTML_SPACE = /[\t\n\f\r ]/
+const DOCTYPE_OPEN = '<!doctype'
+const CDATA_OPEN = '<![CDATA['
+const SCRIPT_NAME = 'script'
 const RAW_TEXT_NAMES = new Set([
   'iframe',
   'noembed',
@@ -92,22 +96,104 @@ const RAW_TEXT_NAMES = new Set([
   'title',
   'xmp'
 ])
+const HTML_BREAKOUT = new Set([
+  'b',
+  'big',
+  'blockquote',
+  'body',
+  'br',
+  'center',
+  'code',
+  'dd',
+  'div',
+  'dl',
+  'dt',
+  'em',
+  'embed',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'head',
+  'hr',
+  'i',
+  'img',
+  'li',
+  'listing',
+  'menu',
+  'meta',
+  'nobr',
+  'ol',
+  'p',
+  'pre',
+  'ruby',
+  's',
+  'small',
+  'span',
+  'strong',
+  'strike',
+  'sub',
+  'sup',
+  'table',
+  'tt',
+  'u',
+  'ul',
+  'var'
+])
+const SVG_INTEGRATION = new Set(['desc', 'foreignobject', 'title'])
+
+const isHtmlSpace = char =>
+  char === ' ' ||
+  char === '\n' ||
+  char === '\t' ||
+  char === '\r' ||
+  char === '\f'
+
+const isDelimiter = char => char === '>' || char === '/' || isHtmlSpace(char)
+
+const nameAt = (html, index, name) => {
+  if (index < 0 || index + name.length > html.length) return false
+  for (let offset = 0; offset < name.length; offset++) {
+    let code = html.charCodeAt(index + offset)
+    if (code >= 65 && code <= 90) code += 32
+    if (code !== name.charCodeAt(offset)) return false
+  }
+  return true
+}
+
+const endOfTagFrom = (html, index) => {
+  let quote = ''
+  for (let cursor = index; cursor < html.length; cursor++) {
+    const char = html[cursor]
+    if (quote) {
+      if (char === quote) quote = ''
+      continue
+    }
+    if (char === '"' || char === "'") {
+      quote = char
+      continue
+    }
+    if (char === '>') return cursor + 1
+  }
+  return -1
+}
+
+const readElementName = (html, index) => {
+  let cursor = index + 1
+  const endTag = html[cursor] === '/'
+  if (endTag) cursor++
+  if (!NAME_START.test(html[cursor] || '')) return null
+  const start = cursor
+  while (cursor < html.length && NAME_CHAR.test(html[cursor])) cursor++
+  if (!isDelimiter(html[cursor])) return null
+  return { name: html.slice(start, cursor).toLowerCase(), endTag }
+}
 
 const isTagOpen = (html, index) => {
   const next = html[index + 1]
   return next === '/' || next === '!' || NAME_START.test(next || '')
-}
-
-const rawOpenName = (html, index) => {
-  let cursor = index + 1
-  if (!NAME_CHAR.test(html[cursor] || '')) return ''
-  const start = cursor
-  while (cursor < html.length && NAME_CHAR.test(html[cursor])) cursor++
-  const name = html.slice(start, cursor).toLowerCase()
-  if (!RAW_TEXT_NAMES.has(name)) return ''
-  const next = html[cursor]
-  if (next !== '>' && next !== '/' && !/\s/.test(next || '')) return ''
-  return name
 }
 
 const rawCloseAt = (html, from, name) => {
@@ -115,15 +201,117 @@ const rawCloseAt = (html, from, name) => {
   closer.lastIndex = from
   let match = closer.exec(html)
   while (match) {
-    const next = html[match.index + match[0].length]
-    if (next === '>' || next === '/' || /\s/.test(next || '')) {
-      const end = html.indexOf('>', match.index + match[0].length)
-      return end === -1 ? -1 : end + 1
-    }
+    const after = match.index + match[0].length
+    if (isDelimiter(html[after])) return endOfTagFrom(html, after)
     match = closer.exec(html)
   }
   return -1
 }
+
+const scriptEndAt = (html, from) => {
+  let cursor = from
+  let state = 'data'
+  while (cursor < html.length) {
+    const mark = html.indexOf('<', cursor)
+    if (state !== 'data') {
+      const dash = html.indexOf('-->', cursor)
+      if (dash !== -1 && (mark === -1 || dash < mark)) {
+        cursor = dash + 3
+        state = 'data'
+        continue
+      }
+    }
+    if (mark === -1) return -1
+    const closing = html[mark + 1] === '/'
+    const opened = mark + 1 + SCRIPT_NAME.length
+    const closed = mark + 2 + SCRIPT_NAME.length
+    if (
+      state !== 'double' &&
+      closing &&
+      nameAt(html, mark + 2, SCRIPT_NAME) &&
+      isDelimiter(html[closed])
+    ) {
+      return endOfTagFrom(html, closed)
+    }
+    if (
+      state === 'escaped' &&
+      !closing &&
+      nameAt(html, mark + 1, SCRIPT_NAME) &&
+      isDelimiter(html[opened])
+    ) {
+      state = 'double'
+      cursor = opened + 1
+      continue
+    }
+    if (
+      state === 'double' &&
+      closing &&
+      nameAt(html, mark + 2, SCRIPT_NAME) &&
+      isDelimiter(html[closed])
+    ) {
+      state = 'escaped'
+      cursor = closed + 1
+      continue
+    }
+    if (state === 'data' && html.startsWith(COMMENT_OPEN, mark)) {
+      let after = mark + COMMENT_OPEN.length
+      while (html[after] === '-') after++
+      if (html[after] === '>') {
+        cursor = after + 1
+        continue
+      }
+      state = 'escaped'
+      cursor = after
+      continue
+    }
+    cursor = mark + 1
+  }
+  return -1
+}
+
+const htmlRules = stack => {
+  const parent = stack[stack.length - 1]
+  return parent.ns === 'html' || parent.integration
+}
+
+const pushForeign = (stack, name) => {
+  const parent = stack[stack.length - 1]
+  if (parent.ns === 'html' || parent.integration) {
+    if (name === 'svg' || name === 'math') {
+      stack.push({ name, ns: name, integration: false })
+    }
+    return
+  }
+  stack.push({
+    name,
+    ns: parent.ns,
+    integration: parent.ns === 'svg' && SVG_INTEGRATION.has(name)
+  })
+}
+
+const popForeign = (stack, name) => {
+  for (let index = stack.length - 1; index > 0; index--) {
+    if (stack[index].name !== name) continue
+    stack.length = index
+    return
+  }
+}
+
+const popToHtmlBoundary = stack => {
+  while (stack.length > 1) {
+    const top = stack[stack.length - 1]
+    if (top.ns === 'html' || top.integration) return
+    stack.pop()
+  }
+}
+
+const breaksOut = pending =>
+  pending.endTag
+    ? pending.name === 'br' || pending.name === 'p'
+    : HTML_BREAKOUT.has(pending.name)
+
+const isDoctype = (html, index) =>
+  html.slice(index, index + DOCTYPE_OPEN.length).toLowerCase() === DOCTYPE_OPEN
 
 const cachedIndex = (html, from, needle, slot) => {
   if (slot.index === undefined || (slot.index >= 0 && slot.index < from)) {
@@ -141,15 +329,17 @@ const commentEnd = (html, from, normalSlot, bangSlot) => {
 }
 
 const htmlOutsideComments = html => {
-  if (!html.includes(COMMENT_OPEN)) return html
+  if (!html.includes('<!')) return html
   const parts = []
   let mark = 0
   let cursor = 0
   let state = 'text'
   let quote = ''
   let raw = ''
+  let pending = null
   let afterEquals = false
   let tagEnd = -1
+  const stack = [{ name: '#document', ns: 'html', integration: false }]
   const endOfTag = () => {
     if (tagEnd < cursor) tagEnd = html.indexOf('>', cursor)
     return tagEnd
@@ -159,7 +349,10 @@ const htmlOutsideComments = html => {
   while (cursor < html.length) {
     if (state === 'raw') {
       if (raw === 'plaintext') break
-      const close = rawCloseAt(html, cursor, raw)
+      const close =
+        raw === SCRIPT_NAME
+          ? scriptEndAt(html, cursor)
+          : rawCloseAt(html, cursor, raw)
       if (close === -1) break
       cursor = close
       raw = ''
@@ -193,14 +386,14 @@ const htmlOutsideComments = html => {
           cursor++
           continue
         }
-        if (char && /\s/.test(char)) {
+        if (isHtmlSpace(char)) {
           cursor++
           continue
         }
         if (!char) break
         endOfTag()
         const gap = html.slice(cursor, tagEnd === -1 ? html.length : tagEnd)
-        const space = gap.search(/\s/)
+        const space = gap.search(HTML_SPACE)
         const stop = space === -1 ? tagEnd : cursor + space
         if (stop === -1) break
         cursor = stop
@@ -216,8 +409,10 @@ const htmlOutsideComments = html => {
         continue
       }
       cursor = tagEnd + 1
+      if (pending && pending.endTag) popForeign(stack, pending.name)
+      else if (pending && html[tagEnd - 1] !== '/') { pushForeign(stack, pending.name) }
       state = raw ? 'raw' : 'text'
-      if (state === 'text') raw = ''
+      pending = null
       afterEquals = false
       continue
     }
@@ -243,8 +438,35 @@ const htmlOutsideComments = html => {
       if (cursor >= html.length) return parts.join('')
       continue
     }
+    if (html[cursor + 1] === '!' && !isDoctype(html, cursor)) {
+      if (
+        stack[stack.length - 1].ns !== 'html' &&
+        html.startsWith(CDATA_OPEN, cursor)
+      ) {
+        const end = html.indexOf(']]>', cursor + CDATA_OPEN.length)
+        cursor = end === -1 ? html.length : end + 3
+        continue
+      }
+      const end = html.indexOf('>', cursor + 2)
+      parts.push(html.slice(mark, cursor))
+      parts.push(' ')
+      if (end === -1) return parts.join('')
+      mark = end + 1
+      cursor = mark
+      continue
+    }
     if (isTagOpen(html, cursor)) {
-      raw = rawOpenName(html, cursor)
+      pending = readElementName(html, cursor)
+      if (pending && !htmlRules(stack) && breaksOut(pending)) {
+        popToHtmlBoundary(stack)
+      }
+      raw =
+        pending &&
+        !pending.endTag &&
+        htmlRules(stack) &&
+        RAW_TEXT_NAMES.has(pending.name)
+          ? pending.name
+          : ''
       state = 'tag'
       afterEquals = false
     }

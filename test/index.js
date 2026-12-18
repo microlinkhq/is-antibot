@@ -422,6 +422,126 @@ test('elsevier (plaintext has no end tag)', t => {
   t.is(result.detection, 'html')
 })
 
+test('elsevier (svg title comments follow the element namespace)', t => {
+  const link = `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  const commented = `<!-- ${link} -->`
+  const hidden = [
+    `<svg><title>${commented}</title></svg>`,
+    `<svg><g><title>${commented}</title></g></svg>`
+  ]
+  const visible = [
+    `<svg><foreignObject><title>${commented}</title></foreignObject></svg>`,
+    `<svg><desc><title>${commented}</title></desc></svg>`,
+    `<svg><title><textarea>${commented}</textarea></title></svg>`,
+    `<svg><desc><textarea>${commented}</textarea></desc></svg>`,
+    `<svg><div><title>${commented}</title></div></svg>`,
+    `<svg><foreignObject><svg><div><title>${commented}</title></div></svg></foreignObject></svg>`,
+    `<svg><foreignObject><svg><div></div><![CDATA[> <!--]]>${link}</svg></foreignObject></svg>`
+  ]
+  for (const html of hidden) {
+    t.is(
+      isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL }).detected,
+      false,
+      html
+    )
+  }
+  for (const html of visible) {
+    const result = isAntibot({
+      statusCode: 200,
+      html,
+      url: ELSEVIER_ARTICLE_URL
+    })
+    t.is(result.provider, 'elsevier', html)
+    t.is(result.detection, 'html', html)
+  }
+})
+
+test('elsevier (a double-escaped script does not hide the link)', t => {
+  const link = `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  const pages = [
+    `<script><!--<script></script><!--</script>${link}`,
+    `<script><!--<script>--></script><!-- ${link} -->`,
+    `<script><!---> <script></script><!--</script>${link}`,
+    `<style><!--<style></style><!--</style>${link}`
+  ]
+  const detected = [true, false, false, false]
+  pages.forEach((html, index) => {
+    t.is(
+      isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL }).detected,
+      detected[index],
+      html.slice(0, 24)
+    )
+  })
+})
+
+test('elsevier (a quote on a raw end tag does not hide the link)', t => {
+  const link = `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  const pages = [
+    `<textarea>x</textarea data-note="> <!--">${link}`,
+    `<script></script data-note="> <!--">${link}`
+  ]
+  for (const html of pages) {
+    const result = isAntibot({
+      statusCode: 200,
+      html,
+      url: ELSEVIER_ARTICLE_URL
+    })
+    t.is(result.provider, 'elsevier', html.slice(0, 20))
+    t.is(result.detection, 'html', html.slice(0, 20))
+  }
+})
+
+test('elsevier (a bogus comment hides the canonical link)', t => {
+  const link = `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  const hidden = [`<!bad ${link}>`, `<![CDATA[${link}>`]
+  const visible = [
+    `<div title="<!bad">${link}`,
+    `<svg><![CDATA[> <!--]]>${link}</svg>`,
+    `<math><![CDATA[> <!--]]>${link}</math>`
+  ]
+  for (const html of hidden) {
+    t.is(
+      isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL }).detected,
+      false,
+      html.slice(0, 24)
+    )
+  }
+  for (const html of visible) {
+    const result = isAntibot({
+      statusCode: 200,
+      html,
+      url: ELSEVIER_ARTICLE_URL
+    })
+    t.is(result.provider, 'elsevier', html.slice(0, 24))
+    t.is(result.detection, 'html', html.slice(0, 24))
+  }
+})
+
+test('elsevier (html whitespace is the only attribute break)', t => {
+  const link = `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  const commented = `<!-- ${link} -->`
+  const hidden = [
+    `<div data-value=x\u00A0y='z></div>${commented}`,
+    `<div data-value=\u00A0'z></div>${commented}`,
+    `<script\u00A0>${commented}</script>`
+  ]
+  for (const html of hidden) {
+    t.is(
+      isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL }).detected,
+      false,
+      html.slice(0, 24)
+    )
+  }
+  const kept = `<script></script\u00A0><!-- ${link}`
+  const result = isAntibot({
+    statusCode: 200,
+    html: kept,
+    url: ELSEVIER_ARTICLE_URL
+  })
+  t.is(result.provider, 'elsevier')
+  t.is(result.detection, 'html')
+})
+
 test('elsevier (a comment inside raw text still leaves the link)', t => {
   const links = RAW_TEXT_TAGS.map(
     tag =>
