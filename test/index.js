@@ -1,7 +1,9 @@
 'use strict'
 
 const test = require('ava')
+const path = require('path')
 
+const { loadFixture } = require('./util')
 const isAntibot = require('../src')
 
 test('cloudflare (cf-mitigated header)', t => {
@@ -196,6 +198,98 @@ test('kinsta (a Cloudflare challenge on a Kinsta site stays Cloudflare)', t => {
   })
   t.is(result.provider, 'cloudflare')
   t.is(result.technique, 'javascript')
+})
+
+const ELSEVIER_COOKIE_ABSENT_URL =
+  'https://secure.jbs.elsevierhealth.com/action/cookieAbsent'
+
+const ELSEVIER_ARTICLE_URL =
+  'https://www.jaad.org/article/S0190-9622(23)01107-6/abstract'
+
+const ELSEVIER_ARTICLE_HTML = `<html><head><title>Atopic dermatitis outcomes - Journal of the American Academy of Dermatology</title><meta name="service_name" content="article"/><link rel="canonical" href="${ELSEVIER_ARTICLE_URL}"><script>var cookieCheck = "${ELSEVIER_COOKIE_ABSENT_URL}";</script></head><body><h1>Atopic dermatitis outcomes</h1></body></html>`
+
+const ELSEVIER_MARKER_HTML =
+  '<meta name="service_name" content="cookieAbsent"/>'
+
+test('elsevier (cookieAbsent placeholder served after the redirect)', async t => {
+  const fixture = await loadFixture(
+    path.join(__dirname, '../providers/elsevier/failed.json')
+  )
+  const result = isAntibot(fixture)
+  t.is(result.detected, true)
+  t.is(result.provider, 'elsevier')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'cookie')
+})
+
+test('elsevier (landing on the cookieAbsent url is enough)', t => {
+  const result = isAntibot({ statusCode: 200, url: ELSEVIER_COOKIE_ABSENT_URL })
+  t.is(result.detected, true)
+  t.is(result.provider, 'elsevier')
+  t.is(result.detection, 'url')
+  t.is(result.technique, 'cookie')
+})
+
+test('elsevier (an article that links to the cookie check is not a challenge)', t => {
+  const result = isAntibot({
+    statusCode: 200,
+    html: ELSEVIER_ARTICLE_HTML,
+    url: ELSEVIER_ARTICLE_URL
+  })
+  t.is(result.detected, false)
+})
+
+test('elsevier (cookieAbsent url keeps its query, hash, slash, scheme, case, and host)', t => {
+  const urls = [
+    'https://secure.jbs.elsevierhealth.com/action/cookieAbsent?redirect=1',
+    'https://secure.jbs.elsevierhealth.com/action/cookieAbsent#top',
+    'https://secure.jbs.elsevierhealth.com/action/cookieAbsent/',
+    'http://secure.jbs.elsevierhealth.com/action/cookieAbsent',
+    'https://secure.jbs.elsevierhealth.com/action/cookieabsent',
+    'https://journals.elsevierhealth.com/action/cookieAbsent',
+    `\uFEFF${ELSEVIER_COOKIE_ABSENT_URL}`
+  ]
+  for (const url of urls) {
+    const result = isAntibot({ statusCode: 200, url })
+    t.is(result.provider, 'elsevier', url)
+    t.is(result.detection, 'url', url)
+  }
+})
+
+test('elsevier (cookieAbsent outside the pathname is not a challenge)', t => {
+  const urls = [
+    'https://secure.jbs.elsevierhealth.com/action/showLogin?next=/action/cookieAbsent',
+    'https://secure.jbs.elsevierhealth.com/action/cookieAbsentExtra',
+    'https://secure.jbs.elsevierhealth.com/help/action/cookieAbsent',
+    'https://secure.jbs.elsevierhealth.com?next=/action/cookieAbsent',
+    'https://secure.jbs.elsevierhealth.com#/action/cookieAbsent',
+    `https://secure.jbs.elsevierhealth.com/action/showLogin?next=${ELSEVIER_COOKIE_ABSENT_URL}`,
+    'https://www.jaad.org/action/cookieAbsent'
+  ]
+  for (const url of urls) {
+    t.is(isAntibot({ statusCode: 200, url }).detected, false, url)
+  }
+})
+
+test('elsevier (a non-string url is ignored and the placeholder html still matches)', t => {
+  t.is(isAntibot({ statusCode: 200, url: 1 }).detected, false)
+  const result = isAntibot({
+    statusCode: 200,
+    html: ELSEVIER_MARKER_HTML,
+    url: 1
+  })
+  t.is(result.provider, 'elsevier')
+  t.is(result.detection, 'html')
+})
+
+test('elsevier (the cookieAbsent service marker alone is the placeholder)', t => {
+  const result = isAntibot({
+    statusCode: 200,
+    html: ELSEVIER_MARKER_HTML,
+    url: ELSEVIER_ARTICLE_URL
+  })
+  t.is(result.provider, 'elsevier')
+  t.is(result.detection, 'html')
 })
 
 test('akamai (WAF failover page served from NetStorage)', t => {
@@ -2088,6 +2182,17 @@ test('fallback body string to html', t => {
     statusCode: 403
   })
   t.is(result.detected, true)
+  t.is(result.provider, 'hcaptcha')
+})
+
+test('a non-string html or body is ignored and a string body is kept', t => {
+  t.is(isAntibot({ statusCode: 200, html: 1 }).detected, false)
+  t.is(isAntibot({ statusCode: 200, body: 1 }).detected, false)
+  const result = isAntibot({
+    html: 1,
+    body: '<script src="https://hcaptcha.com/1/api.js"></script>',
+    statusCode: 403
+  })
   t.is(result.provider, 'hcaptcha')
 })
 

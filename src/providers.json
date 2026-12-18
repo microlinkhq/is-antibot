@@ -1375,6 +1375,34 @@
       ]
     },
     {
+      "name": "elsevier",
+      "label": "Elsevier",
+      "category": "platform",
+      "description": "Elsevier journals send a client that did not keep their cookie across a redirect to a cookieAbsent placeholder titled DEFINE_ME.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "cookie",
+          "rules": [
+            {
+              "contains": "content=\"cookieAbsent\""
+            }
+          ]
+        },
+        {
+          "type": "url",
+          "technique": "cookie",
+          "domain": "elsevierhealth.com",
+          "rules": [
+            {
+              "regex": "^https?://[^/?#]+/action/cookieAbsent/?(?:[?#]|$)",
+              "flags": "i"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "cloudfront",
       "label": "CloudFront",
       "category": "antibot",

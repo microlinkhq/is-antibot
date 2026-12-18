@@ -1,0 +1,57 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "scrape.do datacenter tier",
+      "version": "1"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "https://secure.jbs.elsevierhealth.com/action/cookieAbsent",
+        "startedDateTime": "2026-12-17T11:49:00.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": -1
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-17T11:49:00.000Z",
+        "time": -1,
+        "request": {
+          "method": "GET",
+          "url": "https://secure.jbs.elsevierhealth.com/action/cookieAbsent",
+          "httpVersion": "http/2.0",
+          "headers": [],
+          "queryString": [],
+          "cookies": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 200,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "content-type",
+              "value": "text/html;charset=UTF-8"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 391,
+            "mimeType": "text/html;charset=UTF-8",
+            "text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<title>DEFINE_ME</title>\n<meta name=\"service_name\" content=\"cookieAbsent\"/>\n<link rel=\"canonical\" href=\"https://secure.jbs.elsevierhealth.com/action/cookieAbsent\">\n</head>\n<body>\n<p>This site requires Cookies to be enabled to function. Please ensure Cookies are turned on and then re-visit the desired page.</p>\n</body>\n</html>\n"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": -1
+        }
+      }
+    ]
+  }
+}
