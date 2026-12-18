@@ -16,7 +16,10 @@ const DETECTION = {
 }
 
 const OPEN_GRAPH = 'openGraph'
+const OUTSIDE_COMMENTS = 'outsideComments'
 const BYTE_ORDER_MARK = '\uFEFF'
+const COMMENT_OPEN = '<!--'
+const COMMENT_CLOSE = '-->'
 const META_KEY = /\b(?:property|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const META_CONTENT = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const SHELL_OG_TITLE = /^(?:login\s*[•·]\s*)?instagram$/i
@@ -75,6 +78,40 @@ const createTestPattern = value => {
   }
 }
 
+const earliestIndex = indexes => {
+  let earliest = -1
+  for (const index of indexes) {
+    if (index !== -1 && (earliest === -1 || index < earliest)) earliest = index
+  }
+  return earliest
+}
+
+const htmlOutsideComments = html => {
+  if (typeof html !== 'string' || !html.includes(COMMENT_OPEN)) return html
+  const parts = []
+  let mark = 0
+  let cursor = 0
+  while (cursor < html.length) {
+    const comment = html.indexOf(COMMENT_OPEN, cursor)
+    if (comment === -1) break
+    const between = html.slice(cursor, comment)
+    const quoted = earliestIndex([between.indexOf('"'), between.indexOf("'")])
+    if (quoted !== -1) {
+      const end = html.indexOf(between[quoted], cursor + quoted + 1)
+      if (end === -1) break
+      cursor = end + 1
+      continue
+    }
+    parts.push(html.slice(mark, comment))
+    const close = html.indexOf(COMMENT_CLOSE, comment + COMMENT_OPEN.length)
+    if (close === -1) return parts.join('')
+    cursor = close + COMMENT_CLOSE.length
+    mark = cursor
+  }
+  parts.push(html.slice(mark))
+  return parts.join('')
+}
+
 const createCompiledTestPattern = (value, anyLiteral) => {
   if (!value) return () => false
   const lowerValue = value.toLowerCase()
@@ -86,11 +123,16 @@ const createCompiledTestPattern = (value, anyLiteral) => {
     return hasAnyLiteral && lowerValue.indexOf(literal) !== -1
   }
   return pattern => {
-    const inner =
-      pattern && pattern.type === OPEN_GRAPH ? pattern.pattern : pattern
+    let inner = pattern
+    let source = value
+    if (inner && inner.type === OPEN_GRAPH) inner = inner.pattern
+    if (inner && inner.type === OUTSIDE_COMMENTS) {
+      source = htmlOutsideComments(source)
+      inner = inner.pattern
+    }
     let matched = false
     if (inner instanceof RegExp) {
-      matched = inner.test(value)
+      matched = inner.test(source)
     } else if (inner && inner.type === 'contains') {
       matched = containsLiteral(inner.value)
     } else if (inner) {
@@ -287,10 +329,11 @@ const compileAsnRule = rule => {
 }
 
 const compileTextPattern = rule => {
-  const pattern =
+  let pattern =
     rule.contains !== undefined
       ? { type: 'contains', value: rule.contains.toLowerCase() }
       : createRegExp(rule.regex, rule.flags ?? 'i')
+  if (rule.outsideComments) pattern = { type: OUTSIDE_COMMENTS, pattern }
   if (!rule.unlessOpenGraph) return pattern
   return { type: OPEN_GRAPH, pattern }
 }

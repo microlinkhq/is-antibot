@@ -288,6 +288,10 @@
         "unlessOpenGraph": {
           "const": true,
           "description": "Suppress the match when the document already has a non-shell og:title and an absolute og:image."
+        },
+        "outsideComments": {
+          "const": true,
+          "description": "Ignore a match that sits inside an HTML comment. Text inside a quoted attribute is not a comment."
         }
       }
     },

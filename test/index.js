@@ -310,6 +310,54 @@ test('elsevier (a longer canonical target is not the placeholder)', t => {
   }
 })
 
+test('elsevier (a canonical link inside a comment is not the placeholder)', t => {
+  const links = [
+    `<!-- <link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}"> -->`,
+    `<!-- ${'x'.repeat(
+      5000
+    )} <link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}"> -->`,
+    `<!-- <link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  ]
+  for (const link of links) {
+    t.is(
+      isAntibot({
+        statusCode: 200,
+        html: `<html><head>${link}</head></html>`,
+        url: ELSEVIER_ARTICLE_URL
+      }).detected,
+      false,
+      link.slice(0, 40)
+    )
+  }
+})
+
+test('elsevier (a comment around the canonical link still matches)', t => {
+  const links = [
+    `<!-- note --><link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
+    `<link data-note="<!--" rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
+    `<link data-note='<!--' rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
+    `<link data-note="<!-- kept -->" rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  ]
+  for (const link of links) {
+    const result = isAntibot({
+      statusCode: 200,
+      html: link,
+      url: ELSEVIER_ARTICLE_URL
+    })
+    t.is(result.provider, 'elsevier', link)
+    t.is(result.detection, 'html', link)
+  }
+})
+
+test('elsevier (a commented run of link tags is not the placeholder)', t => {
+  const html = `<!--${'<link '.repeat(16000)}`
+  const started = process.hrtime.bigint()
+  const result = isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL })
+  const elapsedMs = Number(process.hrtime.bigint() - started) / 1e6
+  t.is(result.detected, false)
+  t.true(elapsedMs < 200, `commented link tags took ${elapsedMs.toFixed(0)}ms`)
+})
+
 test('elsevier (an http canonical link is not the placeholder)', t => {
   const result = isAntibot({
     statusCode: 200,

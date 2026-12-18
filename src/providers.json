@@ -1386,7 +1386,8 @@
           "rules": [
             {
               "regex": "<link\\b(?:\\s+(?!rel\\b)(?!href\\b)[\\w:-]+(?:\\s*=\\s*(?:\"[^\"]*\"|'[^']*'|(?![\"'])[^\\s<>]+))?)*\\s+rel\\s*=\\s*(?:\"canonical\"|'canonical'|canonical(?=[\\s>]))(?:\\s+(?!rel\\b)(?!href\\b)[\\w:-]+(?:\\s*=\\s*(?:\"[^\"]*\"|'[^']*'|(?![\"'])[^\\s<>]+))?)*\\s+href\\s*=\\s*(?:\"https://secure\\.jbs\\.elsevierhealth\\.com/action/cookieAbsent/?(?:[?#][^\"'\\s]*)?\"|'https://secure\\.jbs\\.elsevierhealth\\.com/action/cookieAbsent/?(?:[?#][^\"'\\s]*)?'|https://secure\\.jbs\\.elsevierhealth\\.com/action/cookieAbsent/?(?:[?#][^\"'\\s]*)?(?=[\\s>]))(?:\\s+(?!rel\\b)(?!href\\b)[\\w:-]+(?:\\s*=\\s*(?:\"[^\"]*\"|'[^']*'|(?![\"'])[^\\s<>]+))?)*\\s*/?>|<link\\b(?:\\s+(?!rel\\b)(?!href\\b)[\\w:-]+(?:\\s*=\\s*(?:\"[^\"]*\"|'[^']*'|(?![\"'])[^\\s<>]+))?)*\\s+href\\s*=\\s*(?:\"https://secure\\.jbs\\.elsevierhealth\\.com/action/cookieAbsent/?(?:[?#][^\"'\\s]*)?\"|'https://secure\\.jbs\\.elsevierhealth\\.com/action/cookieAbsent/?(?:[?#][^\"'\\s]*)?'|https://secure\\.jbs\\.elsevierhealth\\.com/action/cookieAbsent/?(?:[?#][^\"'\\s]*)?(?=[\\s>]))(?:\\s+(?!rel\\b)(?!href\\b)[\\w:-]+(?:\\s*=\\s*(?:\"[^\"]*\"|'[^']*'|(?![\"'])[^\\s<>]+))?)*\\s+rel\\s*=\\s*(?:\"canonical\"|'canonical'|canonical(?=[\\s>]))(?:\\s+(?!rel\\b)(?!href\\b)[\\w:-]+(?:\\s*=\\s*(?:\"[^\"]*\"|'[^']*'|(?![\"'])[^\\s<>]+))?)*\\s*/?>",
-              "flags": "i"
+              "flags": "i",
+              "outsideComments": true
             }
           ]
         },
