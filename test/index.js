@@ -366,19 +366,19 @@ test('elsevier (an apostrophe in text does not hide a commented link)', t => {
   )
 })
 
-test('elsevier (script and style raw text follows the tag name)', t => {
+test('elsevier (raw text follows the tag name)', t => {
   const link = `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
-  const kept = ['script', 'style'].flatMap(tag => [
+  const tags = ['script', 'style', 'title', 'textarea']
+  const kept = tags.flatMap(tag => [
     `<${tag}></${tag}ing><!-- ${link} --></${tag}>`,
     `<${tag}/><!-- ${link} --></${tag}>`,
     `<${tag} type="text/${
       tag === 'script' ? 'javascript' : 'css'
     }"><!--\n</${tag}>${link}`,
-    `<${tag.toUpperCase()}><!--\n</${tag}>${link}`
+    `<${tag.toUpperCase()}><!--\n</${tag}>${link}`,
+    `<${tag}></${tag}-example><!--\n</${tag}>${link}`
   ])
-  const stripped = ['script', 'style'].map(
-    tag => `<${tag}.foo><!-- ${link} --></${tag}.foo>`
-  )
+  const stripped = tags.map(tag => `<${tag}.foo><!-- ${link} --></${tag}.foo>`)
   for (const html of kept) {
     const result = isAntibot({
       statusCode: 200,
@@ -397,8 +397,8 @@ test('elsevier (script and style raw text follows the tag name)', t => {
   }
 })
 
-test('elsevier (a comment inside script or style still leaves the link)', t => {
-  const links = ['script', 'style'].map(
+test('elsevier (a comment inside raw text still leaves the link)', t => {
+  const links = ['script', 'style', 'title', 'textarea'].map(
     tag =>
       `<${tag}><!--\nwindow.x = 1\n</${tag}><link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
   )
@@ -506,6 +506,45 @@ test('elsevier (a comment inside a word is not a canonical link)', t => {
       false,
       html.slice(0, 12)
     )
+  }
+})
+
+test('elsevier (an equals sign inside an unquoted value does not hide a comment)', t => {
+  const html = `<div data-value=x='y></div><!-- <link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}"> -->`
+  t.is(
+    isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL }).detected,
+    false
+  )
+})
+
+test('elsevier (tags without attributes stay fast before a comment)', t => {
+  const html = `${'<p>'.repeat(
+    80000
+  )}<!-- <link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}"> -->`
+  const started = process.hrtime.bigint()
+  const result = isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL })
+  const elapsedMs = Number(process.hrtime.bigint() - started) / 1e6
+  t.is(result.detected, false)
+  t.true(elapsedMs < 200, `attribute-free tags took ${elapsedMs.toFixed(0)}ms`)
+})
+
+test('a comment opener at the end is dropped once', t => {
+  const detect = isAntibot.createDetector({
+    providers: [
+      {
+        name: 'marker',
+        detections: [
+          {
+            type: 'html',
+            technique: 'waf',
+            rules: [{ regex: '^OK ?$', outsideComments: true }]
+          }
+        ]
+      }
+    ]
+  })
+  for (const html of ['OK', 'OK<!--', 'OK<!-- unfinished', 'OK<!-- note -->']) {
+    t.is(detect({ html }).provider, 'marker', html)
   }
 })
 

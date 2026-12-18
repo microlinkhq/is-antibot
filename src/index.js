@@ -80,6 +80,7 @@ const createTestPattern = value => {
 
 const NAME_START = /[a-z]/i
 const NAME_CHAR = /[a-z0-9:-]/i
+const RAW_TEXT_NAMES = new Set(['script', 'style', 'title', 'textarea'])
 
 const isTagOpen = (html, index) => {
   const next = html[index + 1]
@@ -92,19 +93,25 @@ const rawOpenName = (html, index) => {
   const start = cursor
   while (cursor < html.length && NAME_CHAR.test(html[cursor])) cursor++
   const name = html.slice(start, cursor).toLowerCase()
-  if (name !== 'script' && name !== 'style') return ''
+  if (!RAW_TEXT_NAMES.has(name)) return ''
   const next = html[cursor]
   if (next !== '>' && next !== '/' && !/\s/.test(next || '')) return ''
   return name
 }
 
 const rawCloseAt = (html, from, name) => {
-  const closer = new RegExp(`</${name}\\b`, 'gi')
+  const closer = new RegExp(`</${name}`, 'gi')
   closer.lastIndex = from
-  const match = closer.exec(html)
-  if (!match) return -1
-  const end = html.indexOf('>', match.index + match[0].length)
-  return end === -1 ? -1 : end + 1
+  let match = closer.exec(html)
+  while (match) {
+    const next = html[match.index + match[0].length]
+    if (next === '>' || next === '/' || /\s/.test(next || '')) {
+      const end = html.indexOf('>', match.index + match[0].length)
+      return end === -1 ? -1 : end + 1
+    }
+    match = closer.exec(html)
+  }
+  return -1
 }
 
 const cachedIndex = (html, from, needle, slot) => {
@@ -169,25 +176,35 @@ const htmlOutsideComments = html => {
           cursor++
           continue
         }
-        if (char && !/\s/.test(char)) afterEquals = false
-        else {
+        if (char && /\s/.test(char)) {
           cursor++
           continue
         }
-      }
-      const equals = html.indexOf('=', cursor)
-      const end = html.indexOf('>', cursor)
-      const next =
-        equals === -1 ? end : end === -1 ? equals : Math.min(equals, end)
-      if (next === -1) break
-      cursor = next
-      if (html[cursor] === '=') afterEquals = true
-      else {
-        state = raw ? 'raw' : 'text'
-        if (state === 'text') raw = ''
+        if (!char) break
+        const valueEnd = html.indexOf('>', cursor)
+        const valueGap = html.slice(
+          cursor,
+          valueEnd === -1 ? html.length : valueEnd
+        )
+        const space = valueGap.search(/\s/)
+        const stop = space === -1 ? valueEnd : cursor + space
+        if (stop === -1) break
+        cursor = stop
         afterEquals = false
+        if (html[cursor] !== '>') continue
       }
-      cursor++
+      const end = html.indexOf('>', cursor)
+      if (end === -1) break
+      const rel = html.slice(cursor, end).indexOf('=')
+      if (rel !== -1) {
+        cursor += rel + 1
+        afterEquals = true
+        continue
+      }
+      cursor = end + 1
+      state = raw ? 'raw' : 'text'
+      if (state === 'text') raw = ''
+      afterEquals = false
       continue
     }
     const open = html.indexOf('<', cursor)
@@ -209,6 +226,7 @@ const htmlOutsideComments = html => {
       }
       state = 'comment'
       cursor += COMMENT_OPEN.length
+      if (cursor >= html.length) return parts.join('')
       continue
     }
     if (isTagOpen(html, cursor)) {
