@@ -397,6 +397,27 @@ test('elsevier (canonical text inside another attribute is not the placeholder)'
   }
 })
 
+test('elsevier (repeated canonical attributes are not the placeholder)', t => {
+  const pages = [
+    '<link' + ' rel="canonical"'.repeat(4000) + '>',
+    '<link' + ` href="${ELSEVIER_COOKIE_ABSENT_URL}"`.repeat(4000) + '>'
+  ]
+  for (const html of pages) {
+    const started = process.hrtime.bigint()
+    const result = isAntibot({
+      statusCode: 200,
+      html,
+      url: ELSEVIER_ARTICLE_URL
+    })
+    const elapsedMs = Number(process.hrtime.bigint() - started) / 1e6
+    t.is(result.detected, false)
+    t.true(
+      elapsedMs < 200,
+      `repeated attributes took ${elapsedMs.toFixed(0)}ms`
+    )
+  }
+})
+
 test('elsevier (a run of unfinished link tags is not the placeholder)', t => {
   const html = '<link '.repeat(16000)
   const started = process.hrtime.bigint()
