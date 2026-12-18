@@ -315,6 +315,24 @@ test('elsevier (canonical link matches in either order, quote, or query)', t => 
   }
 })
 
+test('elsevier (prefixed link attributes are not the canonical)', t => {
+  const result = isAntibot({
+    statusCode: 200,
+    html: '<link rel="stylesheet" href="/article.css" data-rel="canonical" data-href="https://secure.jbs.elsevierhealth.com/action/cookieAbsent">',
+    url: ELSEVIER_ARTICLE_URL
+  })
+  t.is(result.detected, false)
+})
+
+test('elsevier (a run of unfinished link tags is not the placeholder)', t => {
+  const html = '<link '.repeat(16000)
+  const started = process.hrtime.bigint()
+  const result = isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL })
+  const elapsedMs = Number(process.hrtime.bigint() - started) / 1e6
+  t.is(result.detected, false)
+  t.true(elapsedMs < 200, `unfinished link tags took ${elapsedMs.toFixed(0)}ms`)
+})
+
 test('akamai (WAF failover page served from NetStorage)', t => {
   const headers = { server: 'AkamaiNetStorage', 'content-type': 'text/html' }
   const result = isAntibot({ headers, statusCode: 403 })

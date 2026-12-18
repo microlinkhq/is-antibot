@@ -1385,7 +1385,7 @@
           "technique": "cookie",
           "rules": [
             {
-              "regex": "<link\\b(?=[^>]*\\brel\\s*=\\s*(?:([\"'])canonical\\1|canonical(?=[\\s>])))(?=[^>]*\\bhref\\s*=\\s*(?:([\"'])https://secure\\.jbs\\.elsevierhealth\\.com/action/cookieAbsent/?(?:[?#][^\"']*)?\\2|https://secure\\.jbs\\.elsevierhealth\\.com/action/cookieAbsent/?(?:[?#][^\\s>]*)?(?=[\\s>])))[^>]*>",
+              "regex": "<link\\b(?=[^<>]*(?<=\\s)rel\\s*=\\s*(?:([\"'])canonical\\1|canonical(?=[\\s>])))(?=[^<>]*(?<=\\s)href\\s*=\\s*(?:([\"'])https://secure\\.jbs\\.elsevierhealth\\.com/action/cookieAbsent/?(?:[?#][^\"']*)?\\2|https://secure\\.jbs\\.elsevierhealth\\.com/action/cookieAbsent/?(?:[?#][^\\s>]*)?(?=[\\s>])))[^<>]*>",
               "flags": "i"
             }
           ]
