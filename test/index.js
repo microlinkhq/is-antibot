@@ -358,6 +358,38 @@ test('elsevier (a commented run of link tags is not the placeholder)', t => {
   t.true(elapsedMs < 200, `commented link tags took ${elapsedMs.toFixed(0)}ms`)
 })
 
+test('elsevier (an apostrophe in text does not hide a commented link)', t => {
+  const html = `<p>don't</p><!-- <link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}"> -->`
+  t.is(
+    isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL }).detected,
+    false
+  )
+})
+
+test('elsevier (a comment inside script or style still leaves the link)', t => {
+  const links = ['script', 'style'].map(
+    tag =>
+      `<${tag}><!--\nwindow.x = 1\n</${tag}><link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  )
+  for (const html of links) {
+    const result = isAntibot({
+      statusCode: 200,
+      html,
+      url: ELSEVIER_ARTICLE_URL
+    })
+    t.is(result.provider, 'elsevier', html)
+    t.is(result.detection, 'html', html)
+  }
+})
+
+test('elsevier (a comment inside a word is not a canonical link)', t => {
+  const html = `<li<!-- note -->nk rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  t.is(
+    isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL }).detected,
+    false
+  )
+})
+
 test('elsevier (quotes before a late comment stay fast)', t => {
   const html = `${'"x" '.repeat(
     80000

@@ -85,7 +85,7 @@ declare namespace isAntibot {
     | { headerNamePattern: string; flags?: string }
     | { cookie: string }
     | { contains: string }
-    | { regex: string; flags?: string }
+    | { regex: string; flags?: string; outsideComments?: true }
     | { status: number }
     | { asn: number }
 
