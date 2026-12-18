@@ -76,7 +76,7 @@
         },
         "technique": {
           "enum": ["javascript", "captcha", "waf", "cookie"],
-          "description": "Challenge kind on the matching detection. javascript: JS interstitial that needs a browser. captcha: interactive widget. waf: network/status/IP block. cookie: vendor cookie (may be leftover on success)."
+          "description": "Challenge kind on the matching detection. javascript: JS interstitial that needs a browser. captcha: interactive widget. waf: network/status/IP block. cookie: vendor cookie (may be leftover on success), or a cookie wall served to a client that did not keep a cookie."
         },
         "domain": {
           "type": "string",
