@@ -283,6 +283,33 @@ test('elsevier (cookieAbsent outside the pathname is not a challenge)', t => {
   }
 })
 
+test('elsevier (a non-string url is ignored and the placeholder html still matches)', t => {
+  t.is(isAntibot({ statusCode: 200, url: 1 }).detected, false)
+  const result = isAntibot({
+    statusCode: 200,
+    html: `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
+    url: 1
+  })
+  t.is(result.provider, 'elsevier')
+  t.is(result.detection, 'html')
+})
+
+test('elsevier (a longer canonical target is not the placeholder)', t => {
+  const links = [
+    `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}Extra">`,
+    `<link rel='canonical' href='${ELSEVIER_COOKIE_ABSENT_URL}Extra'>`,
+    `<link rel=canonical href=${ELSEVIER_COOKIE_ABSENT_URL}Extra>`
+  ]
+  for (const link of links) {
+    t.is(
+      isAntibot({ statusCode: 200, html: link, url: ELSEVIER_ARTICLE_URL })
+        .detected,
+      false,
+      link
+    )
+  }
+})
+
 test('elsevier (an http canonical link is not the placeholder)', t => {
   const result = isAntibot({
     statusCode: 200,
@@ -300,6 +327,12 @@ test('elsevier (canonical link matches in either order, quote, or query)', t => 
     '<link rel="canonical" href="https://secure.jbs.elsevierhealth.com/action/cookieAbsent?x=1">',
     '<link rel="canonical" href="https://secure.jbs.elsevierhealth.com/action/cookieAbsent/">',
     '<link rel="canonical" href="https://secure.jbs.elsevierhealth.com/action/cookieAbsent#top">',
+    "<link rel='canonical' href='https://secure.jbs.elsevierhealth.com/action/cookieAbsent?x=1'>",
+    "<link rel='canonical' href='https://secure.jbs.elsevierhealth.com/action/cookieAbsent#top'>",
+    "<link rel='canonical' href='https://secure.jbs.elsevierhealth.com/action/cookieAbsent/'>",
+    '<link rel=canonical href=https://secure.jbs.elsevierhealth.com/action/cookieAbsent?x=1>',
+    '<link rel=canonical href=https://secure.jbs.elsevierhealth.com/action/cookieAbsent#top>',
+    '<link rel=canonical href=https://secure.jbs.elsevierhealth.com/action/cookieAbsent/>',
     '<LINK REL="canonical" HREF="https://secure.jbs.elsevierhealth.com/action/cookieAbsent">',
     '<link rel = "canonical" href = "https://secure.jbs.elsevierhealth.com/action/cookieAbsent">',
     '<link href=https://secure.jbs.elsevierhealth.com/action/cookieAbsent rel=canonical>'
@@ -334,6 +367,7 @@ test('elsevier (other attributes around the canonical link still match)', t => {
     `<link href="${ELSEVIER_COOKIE_ABSENT_URL}" rel="canonical" id="x">`,
     `<link id='x' rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
     `<link id=x rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
+    `<link hreflang="en" relationship="x" rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
     `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}"/>`
   ]
   for (const link of links) {

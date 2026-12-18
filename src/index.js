@@ -471,10 +471,12 @@ const toAsn = asn => {
   return Number(body)
 }
 
-const withoutByteOrderMark = value =>
-  typeof value === 'string' && value.startsWith(BYTE_ORDER_MARK)
+const withoutByteOrderMark = value => {
+  if (typeof value !== 'string') return undefined
+  return value.startsWith(BYTE_ORDER_MARK)
     ? value.slice(BYTE_ORDER_MARK.length)
     : value
+}
 
 const normalizeInput = input => {
   const { headers, html, body, url, statusCode, status, asn } = input || {}
