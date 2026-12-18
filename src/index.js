@@ -78,20 +78,28 @@ const createTestPattern = value => {
   }
 }
 
-const RAW_TEXT = new Set(['script', 'style'])
-const TAG_NAME = /[a-z]/i
+const NAME_START = /[a-z]/i
+const NAME_CHAR = /[a-z0-9:-]/i
+
+const isTagOpen = (html, index) => {
+  const next = html[index + 1]
+  return next === '/' || next === '!' || NAME_START.test(next || '')
+}
 
 const rawOpenName = (html, index) => {
   let cursor = index + 1
-  if (html[cursor] === '/' || html[cursor] === '!') return ''
+  if (!NAME_CHAR.test(html[cursor] || '')) return ''
   const start = cursor
-  while (cursor < html.length && TAG_NAME.test(html[cursor])) cursor++
+  while (cursor < html.length && NAME_CHAR.test(html[cursor])) cursor++
   const name = html.slice(start, cursor).toLowerCase()
-  return RAW_TEXT.has(name) ? name : ''
+  if (name !== 'script' && name !== 'style') return ''
+  const next = html[cursor]
+  if (next !== '>' && next !== '/' && !/\s/.test(next || '')) return ''
+  return name
 }
 
 const rawCloseAt = (html, from, name) => {
-  const closer = new RegExp(`</${name}`, 'gi')
+  const closer = new RegExp(`</${name}\\b`, 'gi')
   closer.lastIndex = from
   const match = closer.exec(html)
   if (!match) return -1
@@ -99,48 +107,19 @@ const rawCloseAt = (html, from, name) => {
   return end === -1 ? -1 : end + 1
 }
 
-const gateComment = (html, from, comment) => {
-  let cursor = from
-  let inTag = false
-  let quote = ''
-  let raw = ''
-  while (cursor < comment) {
-    if (quote) {
-      const end = html.indexOf(quote, cursor)
-      if (end === -1 || end >= comment) {
-        return end === -1 ? -1 : end + 1
-      }
-      quote = ''
-      cursor = end + 1
-      continue
-    }
-    const char = html[cursor]
-    if (inTag) {
-      if (char === '"' || char === "'") quote = char
-      else if (char === '>') {
-        inTag = false
-        if (raw) {
-          const close = rawCloseAt(html, cursor + 1, raw)
-          if (close === -1 || close > comment) return close === -1 ? -1 : close
-          raw = ''
-          cursor = close
-          continue
-        }
-      }
-      cursor++
-      continue
-    }
-    if (char === '<') {
-      raw = rawOpenName(html, cursor)
-      inTag = true
-    }
-    cursor++
+const cachedIndex = (html, from, needle, slot) => {
+  if (slot.index === undefined || (slot.index >= 0 && slot.index < from)) {
+    slot.index = html.indexOf(needle, from)
   }
-  if (quote) {
-    const end = html.indexOf(quote, comment)
-    return end === -1 ? -1 : end + 1
-  }
-  return comment
+  return slot.index
+}
+
+const commentEnd = (html, from, normalSlot, bangSlot) => {
+  const normal = cachedIndex(html, from, COMMENT_CLOSE, normalSlot)
+  const bang = cachedIndex(html, from, '--!>', bangSlot)
+  if (normal === -1) return bang === -1 ? -1 : bang + 4
+  if (bang === -1 || normal <= bang) return normal + COMMENT_CLOSE.length
+  return bang + 4
 }
 
 const htmlOutsideComments = html => {
@@ -148,20 +127,96 @@ const htmlOutsideComments = html => {
   const parts = []
   let mark = 0
   let cursor = 0
+  let state = 'text'
+  let quote = ''
+  let raw = ''
+  let afterEquals = false
+  const normalCloser = {}
+  const bangCloser = {}
   while (cursor < html.length) {
-    const comment = html.indexOf(COMMENT_OPEN, cursor)
-    if (comment === -1) break
-    const resume = gateComment(html, cursor, comment)
-    if (resume === -1) break
-    if (resume !== comment) {
-      cursor = resume
+    if (state === 'raw') {
+      const close = rawCloseAt(html, cursor, raw)
+      if (close === -1) break
+      cursor = close
+      raw = ''
+      state = 'text'
       continue
     }
-    parts.push(html.slice(mark, comment), ' ')
-    const close = html.indexOf(COMMENT_CLOSE, comment + COMMENT_OPEN.length)
-    if (close === -1) return parts.join('')
-    cursor = close + COMMENT_CLOSE.length
-    mark = cursor
+    if (state === 'comment') {
+      const end = commentEnd(html, cursor, normalCloser, bangCloser)
+      if (end === -1) return parts.join('')
+      parts.push(' ')
+      mark = end
+      cursor = end
+      state = 'text'
+      continue
+    }
+    if (state === 'quote') {
+      const end = html.indexOf(quote, cursor)
+      if (end === -1) break
+      cursor = end + 1
+      state = 'tag'
+      afterEquals = false
+      continue
+    }
+    if (state === 'tag') {
+      if (afterEquals) {
+        const char = html[cursor]
+        if (char === '"' || char === "'") {
+          quote = char
+          state = 'quote'
+          afterEquals = false
+          cursor++
+          continue
+        }
+        if (char && !/\s/.test(char)) afterEquals = false
+        else {
+          cursor++
+          continue
+        }
+      }
+      const equals = html.indexOf('=', cursor)
+      const end = html.indexOf('>', cursor)
+      const next =
+        equals === -1 ? end : end === -1 ? equals : Math.min(equals, end)
+      if (next === -1) break
+      cursor = next
+      if (html[cursor] === '=') afterEquals = true
+      else {
+        state = raw ? 'raw' : 'text'
+        if (state === 'text') raw = ''
+        afterEquals = false
+      }
+      cursor++
+      continue
+    }
+    const open = html.indexOf('<', cursor)
+    if (open === -1) break
+    cursor = open
+    if (html.startsWith(COMMENT_OPEN, cursor)) {
+      parts.push(html.slice(mark, cursor))
+      if (html[cursor + COMMENT_OPEN.length] === '>') {
+        parts.push(' ')
+        cursor += COMMENT_OPEN.length + 1
+        mark = cursor
+        continue
+      }
+      if (html.startsWith('->', cursor + COMMENT_OPEN.length)) {
+        parts.push(' ')
+        cursor += COMMENT_OPEN.length + 2
+        mark = cursor
+        continue
+      }
+      state = 'comment'
+      cursor += COMMENT_OPEN.length
+      continue
+    }
+    if (isTagOpen(html, cursor)) {
+      raw = rawOpenName(html, cursor)
+      state = 'tag'
+      afterEquals = false
+    }
+    cursor++
   }
   parts.push(html.slice(mark))
   return parts.join('')

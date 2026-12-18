@@ -366,6 +366,37 @@ test('elsevier (an apostrophe in text does not hide a commented link)', t => {
   )
 })
 
+test('elsevier (script and style raw text follows the tag name)', t => {
+  const link = `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  const kept = ['script', 'style'].flatMap(tag => [
+    `<${tag}></${tag}ing><!-- ${link} --></${tag}>`,
+    `<${tag}/><!-- ${link} --></${tag}>`,
+    `<${tag} type="text/${
+      tag === 'script' ? 'javascript' : 'css'
+    }"><!--\n</${tag}>${link}`,
+    `<${tag.toUpperCase()}><!--\n</${tag}>${link}`
+  ])
+  const stripped = ['script', 'style'].map(
+    tag => `<${tag}.foo><!-- ${link} --></${tag}.foo>`
+  )
+  for (const html of kept) {
+    const result = isAntibot({
+      statusCode: 200,
+      html,
+      url: ELSEVIER_ARTICLE_URL
+    })
+    t.is(result.provider, 'elsevier', html.slice(0, 32))
+    t.is(result.detection, 'html', html.slice(0, 32))
+  }
+  for (const html of stripped) {
+    t.is(
+      isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL }).detected,
+      false,
+      html.slice(0, 32)
+    )
+  }
+})
+
 test('elsevier (a comment inside script or style still leaves the link)', t => {
   const links = ['script', 'style'].map(
     tag =>
@@ -382,12 +413,100 @@ test('elsevier (a comment inside script or style still leaves the link)', t => {
   }
 })
 
-test('elsevier (a comment inside a word is not a canonical link)', t => {
-  const html = `<li<!-- note -->nk rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+test('elsevier (two quoted comment markers still leave the link)', t => {
+  const html = `<link data-a="<!--" data-b="<!--" rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  const result = isAntibot({
+    statusCode: 200,
+    html,
+    url: ELSEVIER_ARTICLE_URL
+  })
+  t.is(result.provider, 'elsevier')
+  t.is(result.detection, 'html')
+})
+
+test('elsevier (a comparison and an unquoted apostrophe do not hide a comment)', t => {
+  const commented = `<!-- <link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}"> -->`
+  const pages = [
+    `<p>5 < 6 don't</p>${commented}`,
+    `<link title=don't>${commented}`,
+    `<6 don't${commented}`,
+    `<- don't${commented}`,
+    `<: don't${commented}`
+  ]
+  for (const html of pages) {
+    t.is(
+      isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL }).detected,
+      false,
+      html.slice(0, 40)
+    )
+  }
+})
+
+test('elsevier (a custom element named like script is not raw text)', t => {
+  const html = `<script-widget><!-- <link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}"> --></script-widget>`
   t.is(
     isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL }).detected,
     false
   )
+})
+
+test('elsevier (an abruptly closed comment still leaves the link)', t => {
+  const link = `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  const links = ['<!-->', '<!--->', '<!-- --!>', `<!-- --!> ${link} -->`].map(
+    comment => (comment.includes('<link') ? comment : `${comment}${link}`)
+  )
+  for (const html of links) {
+    const result = isAntibot({
+      statusCode: 200,
+      html,
+      url: ELSEVIER_ARTICLE_URL
+    })
+    t.is(result.provider, 'elsevier', html)
+    t.is(result.detection, 'html', html)
+  }
+})
+
+test('elsevier (spaces after an equals sign still quote the comment marker)', t => {
+  const html = `<link rel = "canonical" data-note = "a> <!-- " href = "${ELSEVIER_COOKIE_ABSENT_URL}">`
+  const result = isAntibot({
+    statusCode: 200,
+    html,
+    url: ELSEVIER_ARTICLE_URL
+  })
+  t.is(result.provider, 'elsevier')
+  t.is(result.detection, 'html')
+})
+
+test('elsevier (a comment marker inside a declaration or an end tag is not a comment)', t => {
+  const link = `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  const pages = [`<!DOCTYPE html <!-- ${link} -->`, `</head <!-- ${link} -->`]
+  for (const html of pages) {
+    const result = isAntibot({
+      statusCode: 200,
+      html,
+      url: ELSEVIER_ARTICLE_URL
+    })
+    t.is(result.provider, 'elsevier', html.slice(0, 12))
+    t.is(result.detection, 'html', html.slice(0, 12))
+  }
+})
+
+test('elsevier (a comment inside a word is not a canonical link)', t => {
+  const pages = [
+    `<li<!-- note -->nk rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
+    `<li<!-->nk rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
+    `<li<!--->nk rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
+    `<<!-- note -->link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
+    `<<!-->link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`,
+    `<<!--->link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  ]
+  for (const html of pages) {
+    t.is(
+      isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL }).detected,
+      false,
+      html.slice(0, 12)
+    )
+  }
 })
 
 test('elsevier (quotes before a late comment stay fast)', t => {
@@ -417,8 +536,8 @@ test('elsevier (a canonical link after an unclosed quote still matches)', t => {
 
 test('elsevier (the earlier quote owns the comment marker)', t => {
   const links = [
-    `<link data-note='say "hi" <!--' rel=canonical href=${ELSEVIER_COOKIE_ABSENT_URL}>`,
-    `<link data-note="say 'hi' <!--" rel=canonical href=${ELSEVIER_COOKIE_ABSENT_URL}>`
+    `<link data-note='say "hi" > <!--' rel=canonical href=${ELSEVIER_COOKIE_ABSENT_URL}>`,
+    `<link data-note="say 'hi' > <!--" rel=canonical href=${ELSEVIER_COOKIE_ABSENT_URL}>`
   ]
   for (const link of links) {
     const result = isAntibot({
