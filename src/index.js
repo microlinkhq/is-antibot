@@ -153,6 +153,7 @@ const htmlOutsideComments = html => {
   const bangCloser = {}
   while (cursor < html.length) {
     if (state === 'raw') {
+      if (raw === 'plaintext') break
       const close = rawCloseAt(html, cursor, raw)
       if (close === -1) break
       cursor = close

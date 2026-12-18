@@ -410,6 +410,18 @@ test('elsevier (raw text follows the tag name)', t => {
   }
 })
 
+test('elsevier (plaintext has no end tag)', t => {
+  const link = `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
+  const html = `<plaintext></plaintext><!-- ${link} -->`
+  const result = isAntibot({
+    statusCode: 200,
+    html,
+    url: ELSEVIER_ARTICLE_URL
+  })
+  t.is(result.provider, 'elsevier')
+  t.is(result.detection, 'html')
+})
+
 test('elsevier (a comment inside raw text still leaves the link)', t => {
   const links = RAW_TEXT_TAGS.map(
     tag =>
