@@ -324,6 +324,22 @@ test('elsevier (prefixed link attributes are not the canonical)', t => {
   t.is(result.detected, false)
 })
 
+test('elsevier (canonical text inside another attribute is not the placeholder)', t => {
+  const links = [
+    '<link rel="stylesheet" data-note=" rel=\'canonical\' href=\'https://secure.jbs.elsevierhealth.com/action/cookieAbsent\'">',
+    '<link rel="stylesheet" data-note=\' rel="canonical" href="https://secure.jbs.elsevierhealth.com/action/cookieAbsent"\'>',
+    "<link data-note=\" rel='canonical' href='https://secure.jbs.elsevierhealth.com/action/cookieAbsent'>"
+  ]
+  for (const link of links) {
+    t.is(
+      isAntibot({ statusCode: 200, html: link, url: ELSEVIER_ARTICLE_URL })
+        .detected,
+      false,
+      link
+    )
+  }
+})
+
 test('elsevier (a run of unfinished link tags is not the placeholder)', t => {
   const html = '<link '.repeat(16000)
   const started = process.hrtime.bigint()
