@@ -2,6 +2,10 @@
 
 const test = require('ava')
 
+const path = require('path')
+
+const { loadFixture } = require('./util')
+
 const isAntibot = require('../src')
 
 test('cloudflare (cf-mitigated header)', t => {
@@ -196,6 +200,59 @@ test('kinsta (a Cloudflare challenge on a Kinsta site stays Cloudflare)', t => {
   })
   t.is(result.provider, 'cloudflare')
   t.is(result.technique, 'javascript')
+})
+
+const ELSEVIER_COOKIE_ABSENT_URL =
+  'https://secure.jbs.elsevierhealth.com/action/cookieAbsent'
+
+const ELSEVIER_ARTICLE_URL =
+  'https://www.jaad.org/article/S0190-9622(23)01107-6/abstract'
+
+const ELSEVIER_ARTICLE_HTML = `<html><head><title>Atopic dermatitis outcomes - Journal of the American Academy of Dermatology</title><meta name="service_name" content="article"/><link rel="canonical" href="${ELSEVIER_ARTICLE_URL}"><script>var cookieCheck = "${ELSEVIER_COOKIE_ABSENT_URL}";</script></head><body><h1>Atopic dermatitis outcomes</h1></body></html>`
+
+test('elsevier (cookieAbsent placeholder served after the redirect)', async t => {
+  const fixture = await loadFixture(
+    path.join(__dirname, '../providers/elsevier/failed.json')
+  )
+  const result = isAntibot(fixture)
+  t.is(result.detected, true)
+  t.is(result.provider, 'elsevier')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'cookie')
+})
+
+test('elsevier (placeholder body is detected under the requested article url)', async t => {
+  const { html } = await loadFixture(
+    path.join(__dirname, '../providers/elsevier/failed.json')
+  )
+  const result = isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL })
+  t.is(result.provider, 'elsevier')
+  t.is(result.detection, 'html')
+})
+
+test('elsevier (landing on the cookieAbsent url is enough)', t => {
+  const result = isAntibot({ statusCode: 200, url: ELSEVIER_COOKIE_ABSENT_URL })
+  t.is(result.detected, true)
+  t.is(result.provider, 'elsevier')
+  t.is(result.detection, 'url')
+  t.is(result.technique, 'cookie')
+})
+
+test('elsevier (an article that links to the cookie check is not a challenge)', t => {
+  const result = isAntibot({
+    statusCode: 200,
+    html: ELSEVIER_ARTICLE_HTML,
+    url: ELSEVIER_ARTICLE_URL
+  })
+  t.is(result.detected, false)
+})
+
+test('elsevier (another action page on the same host is not a challenge)', t => {
+  const result = isAntibot({
+    statusCode: 200,
+    url: 'https://secure.jbs.elsevierhealth.com/action/showLogin'
+  })
+  t.is(result.detected, false)
 })
 
 test('akamai (WAF failover page served from NetStorage)', t => {
