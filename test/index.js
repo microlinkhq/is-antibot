@@ -255,6 +255,53 @@ test('elsevier (another action page on the same host is not a challenge)', t => 
   t.is(result.detected, false)
 })
 
+test('elsevier (cookieAbsent url keeps its query, hash, slash, scheme, and case)', t => {
+  const urls = [
+    'https://secure.jbs.elsevierhealth.com/action/cookieAbsent?redirect=1',
+    'https://secure.jbs.elsevierhealth.com/action/cookieAbsent#top',
+    'https://secure.jbs.elsevierhealth.com/action/cookieAbsent/',
+    'http://secure.jbs.elsevierhealth.com/action/cookieAbsent',
+    'https://secure.jbs.elsevierhealth.com/action/cookieabsent'
+  ]
+  for (const url of urls) {
+    const result = isAntibot({ statusCode: 200, url })
+    t.is(result.provider, 'elsevier', url)
+    t.is(result.detection, 'url', url)
+  }
+})
+
+test('elsevier (cookieAbsent outside the pathname is not a challenge)', t => {
+  const urls = [
+    'https://secure.jbs.elsevierhealth.com/action/showLogin?next=/action/cookieAbsent',
+    'https://secure.jbs.elsevierhealth.com/action/cookieAbsentExtra',
+    'https://www.jaad.org/action/cookieAbsent'
+  ]
+  for (const url of urls) {
+    t.is(isAntibot({ statusCode: 200, url }).detected, false, url)
+  }
+})
+
+test('elsevier (canonical link matches in either order, quote, or query)', t => {
+  const links = [
+    '<link href="https://secure.jbs.elsevierhealth.com/action/cookieAbsent" rel="canonical">',
+    "<link rel='canonical' href='https://secure.jbs.elsevierhealth.com/action/cookieAbsent'>",
+    '<link rel=canonical href=https://secure.jbs.elsevierhealth.com/action/cookieAbsent>',
+    '<link rel="canonical" href="https://secure.jbs.elsevierhealth.com/action/cookieAbsent?x=1">',
+    '<link rel="canonical" href="https://secure.jbs.elsevierhealth.com/action/cookieAbsent/">',
+    '<link rel="canonical" href="https://secure.jbs.elsevierhealth.com/action/cookieAbsent#top">',
+    '<LINK REL="canonical" HREF="https://secure.jbs.elsevierhealth.com/action/cookieAbsent">'
+  ]
+  for (const link of links) {
+    const result = isAntibot({
+      statusCode: 200,
+      html: `<html><head>${link}</head></html>`,
+      url: ELSEVIER_ARTICLE_URL
+    })
+    t.is(result.provider, 'elsevier', link)
+    t.is(result.detection, 'html', link)
+  }
+})
+
 test('akamai (WAF failover page served from NetStorage)', t => {
   const headers = { server: 'AkamaiNetStorage', 'content-type': 'text/html' }
   const result = isAntibot({ headers, statusCode: 403 })

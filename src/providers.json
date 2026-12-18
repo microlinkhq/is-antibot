@@ -1385,7 +1385,8 @@
           "technique": "cookie",
           "rules": [
             {
-              "contains": "<link rel=\"canonical\" href=\"https://secure.jbs.elsevierhealth.com/action/cookieAbsent\""
+              "regex": "<link\\b(?=[^>]*\\brel\\s*=\\s*(?:([\"'])canonical\\1|canonical(?=[\\s>])))(?=[^>]*\\bhref\\s*=\\s*(?:([\"'])https://secure\\.jbs\\.elsevierhealth\\.com/action/cookieAbsent/?(?:[?#][^\"']*)?\\2|https://secure\\.jbs\\.elsevierhealth\\.com/action/cookieAbsent/?(?:[?#][^\\s>]*)?(?=[\\s>])))[^>]*>",
+              "flags": "i"
             }
           ]
         },
@@ -1395,7 +1396,8 @@
           "domain": "elsevierhealth.com",
           "rules": [
             {
-              "contains": "/action/cookieAbsent"
+              "regex": "^https?://[^/?#]+/action/cookieAbsent/?(?:[?#]|$)",
+              "flags": "i"
             }
           ]
         }
