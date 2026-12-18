@@ -542,9 +542,20 @@ test('elsevier (an equals sign inside an unquoted value does not hide a comment)
   )
 })
 
+test('elsevier (many attributes in one tag stay fast before a comment)', t => {
+  const html = `<div ${'a=1 '.repeat(
+    60000
+  )}><!-- <link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}"> -->`
+  const started = process.hrtime.bigint()
+  const result = isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL })
+  const elapsedMs = Number(process.hrtime.bigint() - started) / 1e6
+  t.is(result.detected, false)
+  t.true(elapsedMs < 200, `one long tag took ${elapsedMs.toFixed(0)}ms`)
+})
+
 test('elsevier (tags without attributes stay fast before a comment)', t => {
   const html = `${'<p>'.repeat(
-    80000
+    160000
   )}<!-- <link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}"> -->`
   const started = process.hrtime.bigint()
   const result = isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL })

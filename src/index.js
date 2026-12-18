@@ -149,6 +149,11 @@ const htmlOutsideComments = html => {
   let quote = ''
   let raw = ''
   let afterEquals = false
+  let tagEnd = -1
+  const endOfTag = () => {
+    if (tagEnd < cursor) tagEnd = html.indexOf('>', cursor)
+    return tagEnd
+  }
   const normalCloser = {}
   const bangCloser = {}
   while (cursor < html.length) {
@@ -193,27 +198,24 @@ const htmlOutsideComments = html => {
           continue
         }
         if (!char) break
-        const valueEnd = html.indexOf('>', cursor)
-        const valueGap = html.slice(
-          cursor,
-          valueEnd === -1 ? html.length : valueEnd
-        )
-        const space = valueGap.search(/\s/)
-        const stop = space === -1 ? valueEnd : cursor + space
+        endOfTag()
+        const gap = html.slice(cursor, tagEnd === -1 ? html.length : tagEnd)
+        const space = gap.search(/\s/)
+        const stop = space === -1 ? tagEnd : cursor + space
         if (stop === -1) break
         cursor = stop
         afterEquals = false
         if (html[cursor] !== '>') continue
       }
-      const end = html.indexOf('>', cursor)
-      if (end === -1) break
-      const rel = html.slice(cursor, end).indexOf('=')
-      if (rel !== -1) {
-        cursor += rel + 1
+      endOfTag()
+      if (tagEnd === -1) break
+      const eq = html.slice(cursor, tagEnd).indexOf('=')
+      if (eq !== -1) {
+        cursor += eq + 1
         afterEquals = true
         continue
       }
-      cursor = end + 1
+      cursor = tagEnd + 1
       state = raw ? 'raw' : 'text'
       if (state === 'text') raw = ''
       afterEquals = false
