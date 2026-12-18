@@ -80,7 +80,18 @@ const createTestPattern = value => {
 
 const NAME_START = /[a-z]/i
 const NAME_CHAR = /[a-z0-9:-]/i
-const RAW_TEXT_NAMES = new Set(['script', 'style', 'title', 'textarea'])
+const RAW_TEXT_NAMES = new Set([
+  'iframe',
+  'noembed',
+  'noframes',
+  'noscript',
+  'plaintext',
+  'script',
+  'style',
+  'textarea',
+  'title',
+  'xmp'
+])
 
 const isTagOpen = (html, index) => {
   const next = html[index + 1]

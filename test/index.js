@@ -208,6 +208,19 @@ const ELSEVIER_COOKIE_ABSENT_URL =
 const ELSEVIER_ARTICLE_URL =
   'https://www.jaad.org/article/S0190-9622(23)01107-6/abstract'
 
+const RAW_TEXT_TAGS = [
+  'iframe',
+  'noembed',
+  'noframes',
+  'noscript',
+  'plaintext',
+  'script',
+  'style',
+  'textarea',
+  'title',
+  'xmp'
+]
+
 const ELSEVIER_ARTICLE_HTML = `<html><head><title>Atopic dermatitis outcomes - Journal of the American Academy of Dermatology</title><meta name="service_name" content="article"/><link rel="canonical" href="${ELSEVIER_ARTICLE_URL}"><script>var cookieCheck = "${ELSEVIER_COOKIE_ABSENT_URL}";</script></head><body><h1>Atopic dermatitis outcomes</h1></body></html>`
 
 test('elsevier (cookieAbsent placeholder served after the redirect)', async t => {
@@ -368,7 +381,7 @@ test('elsevier (an apostrophe in text does not hide a commented link)', t => {
 
 test('elsevier (raw text follows the tag name)', t => {
   const link = `<link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
-  const tags = ['script', 'style', 'title', 'textarea']
+  const tags = RAW_TEXT_TAGS
   const kept = tags.flatMap(tag => [
     `<${tag}></${tag}ing><!-- ${link} --></${tag}>`,
     `<${tag}/><!-- ${link} --></${tag}>`,
@@ -398,7 +411,7 @@ test('elsevier (raw text follows the tag name)', t => {
 })
 
 test('elsevier (a comment inside raw text still leaves the link)', t => {
-  const links = ['script', 'style', 'title', 'textarea'].map(
+  const links = RAW_TEXT_TAGS.map(
     tag =>
       `<${tag}><!--\nwindow.x = 1\n</${tag}><link rel="canonical" href="${ELSEVIER_COOKIE_ABSENT_URL}">`
   )
