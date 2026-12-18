@@ -1,3 +1,9 @@
+## 2.7.3 (2026-12-18)
+
+### Bug Fixes
+
+* **elsevier:** detect the cookieAbsent placeholder ([#110](https://github.com/microlinkhq/is-antibot/issues/110)) ([83ee702](https://github.com/microlinkhq/is-antibot/commit/83ee702fcbb26a08319bfe93b55fbc2a066024ca))
+
 ## 2.7.2 (2026-12-16)
 
 ### Bug Fixes
