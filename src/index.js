@@ -78,12 +78,18 @@ const createTestPattern = value => {
   }
 }
 
-const earliestIndex = indexes => {
-  let earliest = -1
-  for (const index of indexes) {
-    if (index !== -1 && (earliest === -1 || index < earliest)) earliest = index
+const skipQuotes = (html, from, comment) => {
+  const gap = html.slice(from, comment)
+  const quotes = /["']/g
+  let match = quotes.exec(gap)
+  while (match) {
+    const end = html.indexOf(match[0], from + match.index + 1)
+    if (end === -1) return -1
+    if (end >= comment) return end + 1
+    quotes.lastIndex = end - from + 1
+    match = quotes.exec(gap)
   }
-  return earliest
+  return comment
 }
 
 const htmlOutsideComments = html => {
@@ -94,12 +100,10 @@ const htmlOutsideComments = html => {
   while (cursor < html.length) {
     const comment = html.indexOf(COMMENT_OPEN, cursor)
     if (comment === -1) break
-    const between = html.slice(cursor, comment)
-    const quoted = earliestIndex([between.indexOf('"'), between.indexOf("'")])
-    if (quoted !== -1) {
-      const end = html.indexOf(between[quoted], cursor + quoted + 1)
-      if (end === -1) break
-      cursor = end + 1
+    const resume = skipQuotes(html, cursor, comment)
+    if (resume === -1) break
+    if (resume > comment) {
+      cursor = resume
       continue
     }
     parts.push(html.slice(mark, comment))

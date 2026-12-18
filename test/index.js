@@ -358,6 +358,20 @@ test('elsevier (a commented run of link tags is not the placeholder)', t => {
   t.true(elapsedMs < 200, `commented link tags took ${elapsedMs.toFixed(0)}ms`)
 })
 
+test('elsevier (quotes before a late comment stay fast)', t => {
+  const html = `${'"x" '.repeat(
+    80000
+  )}<!-- <link rel=canonical href=${ELSEVIER_COOKIE_ABSENT_URL}> -->`
+  const started = process.hrtime.bigint()
+  const result = isAntibot({ statusCode: 200, html, url: ELSEVIER_ARTICLE_URL })
+  const elapsedMs = Number(process.hrtime.bigint() - started) / 1e6
+  t.is(result.detected, false)
+  t.true(
+    elapsedMs < 200,
+    `quotes before a comment took ${elapsedMs.toFixed(0)}ms`
+  )
+})
+
 test('elsevier (a canonical link after an unclosed quote still matches)', t => {
   const html = `<div data-note="<!--\n<link rel=canonical href=${ELSEVIER_COOKIE_ABSENT_URL}>`
   const result = isAntibot({
