@@ -1832,6 +1832,20 @@ test('youtube (channel page with an empty title and its open graph is metadata)'
   t.is(result.provider, null)
 })
 
+test('youtube (channel named Instagram with its open graph is metadata)', t => {
+  const html =
+    '<!DOCTYPE html><html><head><title> - YouTube</title>' +
+    '<meta property="og:title" content="Instagram">' +
+    '<meta property="og:image" content="https://yt3.googleusercontent.com/avatar.jpg">' +
+    '</head><body></body></html>'
+  const result = isAntibot({
+    html,
+    url: 'https://www.youtube.com/@instagram'
+  })
+  t.is(result.detected, false)
+  t.is(result.provider, null)
+})
+
 test('youtube (no antibot with normal title)', t => {
   const html =
     '<!DOCTYPE html><html><head><title>My Video - YouTube</title></head><body></body></html>'
