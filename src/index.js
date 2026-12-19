@@ -346,12 +346,14 @@ const compileDetection = detection => {
     throw new TypeError('An asn detection cannot be gated by statusCodes')
   }
   const compiled = DETECTION_COMPILERS[detection.type](detection)
-  return gateByHtml(
-    gateByHeaders(
+  return gateByVeto(
+    gateByVeto(
       gateByStatusCodes(compiled, statusCodes),
-      detection.unlessHeaders
+      detection.unlessHeaders,
+      hasHeader
     ),
-    detection.unlessHtml
+    detection.unlessHtml,
+    htmlIncludes
   )
 }
 
@@ -365,23 +367,14 @@ const gateByStatusCodes = (compiled, statusCodes) => {
   }
 }
 
-const gateByHeaders = (compiled, unlessHeaders) => {
-  if (!Array.isArray(unlessHeaders) || unlessHeaders.length === 0) {
-    return compiled
-  }
-  const innerMatches = compiled.matches
-  const isVetoed = ({ getHeader }) =>
-    unlessHeaders.some(name => getHeader(name) != null)
-  return {
-    ...compiled,
-    matches: context => innerMatches(context) && !isVetoed(context)
-  }
-}
+const hasHeader = ({ getHeader }, name) => getHeader(name) != null
 
-const gateByHtml = (compiled, unlessHtml) => {
-  if (!Array.isArray(unlessHtml) || unlessHtml.length === 0) return compiled
+const htmlIncludes = ({ html }, text) => html.includes(text)
+
+const gateByVeto = (compiled, vetoes, isPresent) => {
+  if (!Array.isArray(vetoes) || vetoes.length === 0) return compiled
   const innerMatches = compiled.matches
-  const isVetoed = ({ html }) => unlessHtml.some(text => html.includes(text))
+  const isVetoed = context => vetoes.some(veto => isPresent(context, veto))
   return {
     ...compiled,
     matches: context => innerMatches(context) && !isVetoed(context)
