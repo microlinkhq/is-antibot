@@ -1732,6 +1732,10 @@ for (const [shape, tags] of [
       '<meta property=og:image content=https://x.test/p.jpg>'
   ],
   [
+    'a no-break space inside an unquoted value',
+    '<meta property=og:title content=Instagram\u00A0post>' + INSTAGRAM_IMAGE_TAG
+  ],
+  [
     'empty value before the tag end',
     '<meta property="og:title" content="A post" data-x= >' + INSTAGRAM_IMAGE_TAG
   ]

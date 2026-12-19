@@ -18,7 +18,7 @@ const DETECTION = {
 const OPEN_GRAPH = 'openGraph'
 const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
 const META_ATTRIBUTE =
-  /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|["'][\s\S]*|([^\s>]+)))?/g
+  /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|["'][\s\S]*|([^\t\n\f\r >]+)))?/g
 const OPEN_GRAPH_KEYS = new Set(['og:title', 'og:image'])
 const ABSOLUTE_HTTP_URL = /^https?:\/\/[^\s/?#]/i
 const SHELL_OG_TITLES = new Map([
