@@ -18,7 +18,7 @@ const DETECTION = {
 const OPEN_GRAPH = 'openGraph'
 const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
 const META_ATTRIBUTE =
-  /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|["'][\s\S]*|[^\s>]+))?/g
+  /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|["'][\s\S]*|([^\s>]+)))?/g
 const OPEN_GRAPH_KEYS = new Set(['og:title', 'og:image'])
 const ABSOLUTE_HTTP_URL = /^https?:\/\/[^\s/?#]/i
 const SHELL_OG_TITLES = new Map([
@@ -40,12 +40,12 @@ const META_TAG_PATTERNS = [
 
 const metaAttributes = tag => {
   const attributes = new Map()
-  for (const [, name, doubleQuoted, singleQuoted] of tag.matchAll(
+  for (const [, name, doubleQuoted, singleQuoted, unquoted] of tag.matchAll(
     META_ATTRIBUTE
   )) {
     const lowerName = name.toLowerCase()
     if (attributes.has(lowerName)) continue
-    attributes.set(lowerName, doubleQuoted ?? singleQuoted ?? '')
+    attributes.set(lowerName, doubleQuoted ?? singleQuoted ?? unquoted ?? '')
   }
   return attributes
 }
@@ -54,6 +54,8 @@ const openGraphKey = attributes =>
   ['property', 'name']
     .map(name => attributes.get(name)?.toLowerCase())
     .find(value => OPEN_GRAPH_KEYS.has(value))
+
+const isHttpUrl = value => ABSOLUTE_HTTP_URL.test(value) && URL.canParse(value)
 
 const isPostTitle = (title, shellTitle) =>
   Boolean(title) && !shellTitle?.test(title.replace(/\s+/g, ' '))
@@ -73,7 +75,7 @@ const hasPostOpenGraph = (html, shellTitle) => {
       const key = openGraphKey(attributes)
       if (!key) continue
       const content = (attributes.get('content') ?? '').trim()
-      if (key === 'og:image') hasImage ||= ABSOLUTE_HTTP_URL.test(content)
+      if (key === 'og:image') hasImage ||= isHttpUrl(content)
       else hasTitle ||= isPostTitle(content, shellTitle)
     }
   }

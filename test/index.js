@@ -1727,6 +1727,11 @@ for (const [shape, tags] of [
     INSTAGRAM_OPEN_GRAPH.replaceAll('property=', 'name=')
   ],
   [
+    'unquoted og values',
+    INSTAGRAM_TITLE_TAG +
+      '<meta property=og:image content=https://x.test/p.jpg>'
+  ],
+  [
     'empty value before the tag end',
     '<meta property="og:title" content="A post" data-x= >' + INSTAGRAM_IMAGE_TAG
   ]
@@ -1800,6 +1805,19 @@ for (const [shape, tags] of [
     'an og key inside a value cut before its closing quote',
     "<meta data-a=\"set property='og:title' content='A post' > x\">" +
       INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'an og:image URL with a port and no host',
+    INSTAGRAM_TITLE_TAG + '<meta property="og:image" content="https://:443">'
+  ],
+  [
+    'an og:image URL with an empty authority',
+    INSTAGRAM_TITLE_TAG +
+      '<meta property="og:image" content="https:///logo.png">'
+  ],
+  [
+    'an unquoted shell og:title',
+    '<meta property=og:title content=Instagram>' + INSTAGRAM_IMAGE_TAG
   ],
   [
     'an empty og:title',
