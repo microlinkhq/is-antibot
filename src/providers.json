@@ -1162,7 +1162,10 @@
           "technique": "waf",
           "unlessHtml": [
             "\"playabilityStatus\":{\"status\":\"ERROR\"",
-            "\"playabilityStatus\":{\"status\":\"LOGIN_REQUIRED\",\"reason\":\"Private video\""
+            "\"playabilityStatus\":{\"status\":\"LOGIN_REQUIRED\",\"reason\":\"Private video\"",
+            "cHJpdmF0ZV92aWRlb",
+            "ByaXZhdGVfdmlkZW",
+            "wcml2YXRlX3ZpZGVv"
           ],
           "rules": [
             {
