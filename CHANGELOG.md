@@ -1,3 +1,9 @@
+## 2.7.6 (2026-12-19)
+
+### Bug Fixes
+
+* **youtube:** pass private videos in any language ([#113](https://github.com/microlinkhq/is-antibot/issues/113)) ([c97ec3c](https://github.com/microlinkhq/is-antibot/commit/c97ec3cde94109b3cdb602af7e4b323ad6155387))
+
 ## 2.7.5 (2026-12-19)
 
 ### Bug Fixes
