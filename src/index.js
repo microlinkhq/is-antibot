@@ -20,8 +20,14 @@ const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
 const META_KEY = /\b(?:property|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const META_CONTENT = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const SHELL_OG_TITLE = /^(?:login\s*[•·]\s*)?instagram$/i
-const META_TAG =
-  /(?=(<meta\b(?:[^<>=]+(?![^<>=])|=\s*(?:"[^"]*"|'[^']*'|[^\s"'>][^\s>]*(?![^\s>])|(?=>))){0,1000}>))/gi
+const PLAIN_RUN = '[^<>=]+(?![^<>=])'
+const UNQUOTED_VALUE = '[^\\s"\'>][^\\s>]*(?![^\\s>])'
+const ATTRIBUTE_VALUE = `=\\s*(?:"[^"]*"|'[^']*'|${UNQUOTED_VALUE}|(?=>))`
+const MAX_META_TAG_SEGMENTS = 1000
+const META_TAG = new RegExp(
+  `(?=(<meta\\b(?:${PLAIN_RUN}|${ATTRIBUTE_VALUE}){0,${MAX_META_TAG_SEGMENTS}}>))`,
+  'gi'
+)
 
 const metaAttr = (tag, pattern) => {
   const match = pattern.exec(tag)
@@ -34,20 +40,19 @@ const metaAttr = (tag, pattern) => {
  * metadata; a shell has the tab title and no post image.
  */
 const hasPostOpenGraph = html => {
-  let title = ''
-  let image = ''
-  for (const tag of html.matchAll(META_TAG)) {
-    const key = metaAttr(tag[1], META_KEY).toLowerCase()
+  let hasTitle = false
+  let hasImage = false
+  for (const [, tag] of html.matchAll(META_TAG)) {
+    const key = metaAttr(tag, META_KEY).toLowerCase()
     if (key !== 'og:title' && key !== 'og:image') continue
-    const content = metaAttr(tag[1], META_CONTENT).trim()
-    if (key === 'og:title') title = content
-    else if (/^https?:\/\//i.test(content)) image = content
+    const content = metaAttr(tag, META_CONTENT).trim()
+    if (key === 'og:image') hasImage ||= /^https?:\/\//i.test(content)
+    else {
+      hasTitle ||=
+        Boolean(content) && !SHELL_OG_TITLE.test(content.replace(/\s+/g, ' '))
+    }
   }
-  return (
-    Boolean(image) &&
-    Boolean(title) &&
-    !SHELL_OG_TITLE.test(title.replace(/\s+/g, ' '))
-  )
+  return hasTitle && hasImage
 }
 
 const createGetHeader = headers => {

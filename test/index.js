@@ -1674,6 +1674,11 @@ for (const [shape, tags] of [
       INSTAGRAM_TITLE_TAG
   ],
   [
+    'a caption that spells a shell og:title tag',
+    '<meta property="og:title" content="A <meta property=\'og:title\' content=\'Instagram\'> post">' +
+      INSTAGRAM_IMAGE_TAG
+  ],
+  [
     'empty value before the tag end',
     '<meta property="og:title" content="A post" data-x= >' + INSTAGRAM_IMAGE_TAG
   ]
