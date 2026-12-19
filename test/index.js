@@ -1613,6 +1613,20 @@ test('instagram (generic title with post open graph is metadata)', t => {
   t.is(result.provider, null)
 })
 
+test('instagram (error page shell is still a wall)', t => {
+  // A logged-out browser asking for a live post gets the same 404 route a
+  // removed post gets, so the route cannot tell them apart.
+  const url = 'https://www.instagram.com/p/Cop84x6u7CP/'
+  const html =
+    '<!DOCTYPE html><html><head><title>Instagram</title></head><body><script>' +
+    '{"props":{"page_logging":{"name":"httpErrorPage","params":{}},"page_type":"MEDIA"},' +
+    '"tracePolicy":"polaris.httpErrorPage"}' +
+    '</script></body></html>'
+  const result = isAntibot({ url, html, statusCode: 200 })
+  t.is(result.detected, true)
+  t.is(result.provider, 'instagram')
+})
+
 test('instagram (post open graph whose caption has < or > is metadata)', t => {
   const url = 'https://www.instagram.com/p/Dg7MHNGGFCW/'
   const html =
@@ -1952,6 +1966,53 @@ test('youtube (no antibot with normal title)', t => {
   const result = isAntibot({ html })
   t.is(result.detected, false)
   t.is(result.provider, null)
+})
+
+const youtubeWatchPage = playabilityStatus =>
+  '<!DOCTYPE html><html><head><title> - YouTube</title></head><body>' +
+  '<script>var ytInitialPlayerResponse = {"responseContext":{},' +
+  `"playabilityStatus":${playabilityStatus}};</script></body></html>`
+
+test('youtube (bot check is a wall)', t => {
+  const html = youtubeWatchPage(
+    '{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm you’re not a bot"}'
+  )
+  const result = isAntibot({
+    html,
+    url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
+    statusCode: 200
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'youtube')
+})
+
+test('youtube (deleted video is not a wall)', t => {
+  for (const reason of [
+    'This video is unavailable',
+    'Video unavailable',
+    "This video has been removed for violating YouTube's Terms of Service",
+    'Este vídeo no está disponible'
+  ]) {
+    const html = youtubeWatchPage(`{"status":"ERROR","reason":"${reason}"}`)
+    const result = isAntibot({
+      html,
+      url: 'https://www.youtube.com/watch?v=oWYKIeC1mEY',
+      statusCode: 200
+    })
+    t.is(result.detected, false, reason)
+  }
+})
+
+test('youtube (private video is not a wall)', t => {
+  const html = youtubeWatchPage(
+    '{"status":"LOGIN_REQUIRED","reason":"Private video","messages":["This is a private video. Please sign in to verify that you may see it."]}'
+  )
+  const result = isAntibot({
+    html,
+    url: 'https://www.youtube.com/watch?v=_DdJyV5vfWU',
+    statusCode: 200
+  })
+  t.is(result.detected, false)
 })
 
 test('anubis (html anubis_challenge script tag)', t => {

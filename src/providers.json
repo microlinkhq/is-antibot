@@ -1160,6 +1160,10 @@
         {
           "type": "html",
           "technique": "waf",
+          "unlessHtml": [
+            "\"playabilityStatus\":{\"status\":\"ERROR\"",
+            "\"playabilityStatus\":{\"status\":\"LOGIN_REQUIRED\",\"reason\":\"Private video\""
+          ],
           "rules": [
             {
               "regex": "<title>\\s*-\\s*YouTube<\\/title>",

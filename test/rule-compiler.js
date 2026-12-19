@@ -235,6 +235,56 @@ test('unlessHeaders keeps a domainWithoutSuffix gate', t => {
   )
 })
 
+test('unlessHtml vetoes a detection when the html holds any listed text', t => {
+  const detect = createDetector({
+    providers: [
+      {
+        name: 'vetoed',
+        detections: [
+          {
+            type: 'html',
+            unlessHtml: ['"status":"ERROR"', 'Page gone'],
+            rules: [{ contains: '<title>Shell</title>' }]
+          }
+        ]
+      }
+    ]
+  })
+
+  t.is(detect({ html: '<title>Shell</title>' }).provider, 'vetoed')
+  t.is(
+    detect({ html: '<title>Shell</title><script>{"status":"ERROR"}</script>' })
+      .detected,
+    false
+  )
+  t.is(detect({ html: '<title>Shell</title><p>Page gone</p>' }).detected, false)
+  t.is(
+    detect({ html: '<title>Shell</title><p>page gone</p>' }).provider,
+    'vetoed'
+  )
+  t.is(detect({ html: '<p>Page gone</p>' }).detected, false)
+})
+
+test('unlessHtml vetoes a non-html detection too', t => {
+  const detect = createDetector({
+    providers: [
+      {
+        name: 'vetoed',
+        detections: [
+          {
+            type: 'status_code',
+            unlessHtml: ['Not found'],
+            rules: [{ status: 429 }]
+          }
+        ]
+      }
+    ]
+  })
+
+  t.is(detect({ statusCode: 429 }).provider, 'vetoed')
+  t.is(detect({ statusCode: 429, html: '<h1>Not found</h1>' }).detected, false)
+})
+
 test('provider and detection order determines precedence', t => {
   const detect = createDetector({
     providers: [

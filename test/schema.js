@@ -281,3 +281,28 @@ test('unlessHeaders lists at least one non-empty header name', t => {
     '$.detections[0].unlessHeaders[0] should be at least 1 characters'
   ])
 })
+
+test('unlessHtml lists at least one non-empty text', t => {
+  const provider = detection =>
+    validateProvider({
+      name: 'acme',
+      label: 'Acme',
+      category: 'antibot',
+      detections: [
+        {
+          type: 'html',
+          technique: 'waf',
+          rules: [{ contains: '<title>Shell</title>' }],
+          ...detection
+        }
+      ]
+    })
+
+  t.deepEqual(provider({ unlessHtml: ['"status":"ERROR"'] }), [])
+  t.deepEqual(provider({ unlessHtml: [] }), [
+    '$.detections[0].unlessHtml should contain at least 1 items'
+  ])
+  t.deepEqual(provider({ unlessHtml: [''] }), [
+    '$.detections[0].unlessHtml[0] should be at least 1 characters'
+  ])
+})
