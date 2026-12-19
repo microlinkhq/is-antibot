@@ -17,9 +17,9 @@ const DETECTION = {
 
 const OPEN_GRAPH = 'openGraph'
 const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
-const META_OG_KEY =
-  /(?<![\w-])(?:property|name)\s*=\s*(?:"(og:title|og:image)"|'(og:title|og:image)')/i
-const META_CONTENT = /(?<![\w-])content\s*=\s*(?:"([^"]*)"|'([^']*)')/i
+const META_ATTRIBUTE =
+  /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|["'][\s\S]*|[^\s>]+))?/g
+const OPEN_GRAPH_KEYS = new Set(['og:title', 'og:image'])
 const ABSOLUTE_HTTP_URL = /^https?:\/\/[^\s/?#]/i
 const SHELL_OG_TITLES = new Map([
   ['instagram', /^(?:login\s*[•·]\s*)?instagram$/i]
@@ -38,10 +38,22 @@ const META_TAG_PATTERNS = [
   META_TAG_PAST_QUOTED_ANGLES
 ]
 
-const metaAttr = (tag, pattern) => {
-  const match = pattern.exec(tag)
-  return match ? match[1] ?? match[2] ?? '' : ''
+const metaAttributes = tag => {
+  const attributes = new Map()
+  for (const [, name, doubleQuoted, singleQuoted] of tag.matchAll(
+    META_ATTRIBUTE
+  )) {
+    const lowerName = name.toLowerCase()
+    if (attributes.has(lowerName)) continue
+    attributes.set(lowerName, doubleQuoted ?? singleQuoted ?? '')
+  }
+  return attributes
 }
+
+const openGraphKey = attributes =>
+  ['property', 'name']
+    .map(name => attributes.get(name)?.toLowerCase())
+    .find(value => OPEN_GRAPH_KEYS.has(value))
 
 const isPostTitle = (title, shellTitle) =>
   Boolean(title) && !shellTitle?.test(title.replace(/\s+/g, ' '))
@@ -57,9 +69,10 @@ const hasPostOpenGraph = (html, shellTitle) => {
   const closedMarkup = html.slice(0, html.lastIndexOf('>') + 1)
   for (const pattern of META_TAG_PATTERNS) {
     for (const [tag] of closedMarkup.matchAll(pattern)) {
-      const key = metaAttr(tag, META_OG_KEY).toLowerCase()
+      const attributes = metaAttributes(tag)
+      const key = openGraphKey(attributes)
       if (!key) continue
-      const content = metaAttr(tag, META_CONTENT).trim()
+      const content = (attributes.get('content') ?? '').trim()
       if (key === 'og:image') hasImage ||= ABSOLUTE_HTTP_URL.test(content)
       else hasTitle ||= isPostTitle(content, shellTitle)
     }

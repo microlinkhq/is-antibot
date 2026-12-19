@@ -1710,6 +1710,23 @@ for (const [shape, tags] of [
       '<meta property="og:image" data-content="x" content="https://x.test/p.jpg">'
   ],
   [
+    'uppercase attribute names and keys',
+    '<meta PROPERTY="OG:TITLE" CONTENT="A post">' + INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'a repeated content attribute',
+    '<meta property="og:title" content="A post" content="">' +
+      INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'an unfinished value holding an angle before the post tags',
+    '<meta name="d" content="a > property=\'og:title\'">' + INSTAGRAM_OPEN_GRAPH
+  ],
+  [
+    'open graph keys held by name',
+    INSTAGRAM_OPEN_GRAPH.replaceAll('property=', 'name=')
+  ],
+  [
     'empty value before the tag end',
     '<meta property="og:title" content="A post" data-x= >' + INSTAGRAM_IMAGE_TAG
   ]
@@ -1764,6 +1781,26 @@ for (const [shape, tags] of [
   [
     'only another named meta tag beside the image',
     '<meta name="author" content="A post">' + INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'an og key spelled inside another value',
+    '<meta name="description" content="set property=\'og:title\' here">' +
+      INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'an og key spelled inside an unfinished value',
+    '<meta name="description" content="a > property=\'og:title\' b">' +
+      INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'an og key spelled inside an unquoted value',
+    '<meta name=description content=x/property="og:title">' +
+      INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'an og key inside a value cut before its closing quote',
+    '<meta name="description" content="set property=\'og:title\' > x">' +
+      INSTAGRAM_IMAGE_TAG
   ],
   [
     'an empty og:title',
