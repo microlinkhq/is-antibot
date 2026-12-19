@@ -1167,7 +1167,8 @@
           "rules": [
             {
               "regex": "<title>\\s*-\\s*YouTube<\\/title>",
-              "flags": "i"
+              "flags": "i",
+              "unlessOpenGraph": true
             }
           ]
         }

@@ -1,3 +1,9 @@
+## 2.7.4 (2026-12-19)
+
+### Bug Fixes
+
+* read open graph tags whose content holds > and pass YouTube pages that carry one ([#111](https://github.com/microlinkhq/is-antibot/issues/111)) ([f1a8cd1](https://github.com/microlinkhq/is-antibot/commit/f1a8cd18308a18ef6cf220f24f9af1189ca787a3))
+
 ## 2.7.3 (2026-12-18)
 
 ### Bug Fixes

@@ -17,35 +17,69 @@ const DETECTION = {
 
 const OPEN_GRAPH = 'openGraph'
 const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
-const META_KEY = /\b(?:property|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i
-const META_CONTENT = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
-const SHELL_OG_TITLE = /^(?:login\s*[•·]\s*)?instagram$/i
+const META_ATTRIBUTE =
+  /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|["'][\s\S]*|([^\t\n\f\r >]+)))?/g
+const OPEN_GRAPH_KEYS = new Set(['og:title', 'og:image'])
+const ABSOLUTE_HTTP_URL = /^https?:\/\/[^\s/?#]/i
+const SHELL_OG_TITLES = new Map([
+  ['instagram', /^(?:login\s*[•·]\s*)?instagram$/i]
+])
+const META_TAG_UP_TO_FIRST_ANGLE = /<meta\b[^>]*>/gi
+const PLAIN_RUN = /[^<>=]+(?![^<>=])/.source
+const QUOTED_VALUE = /=\s*(?:"[^"]*"|'[^']*')/.source
+const BARE_EQUALS = /=(?!\s*["'])/.source
+const MAX_META_TAG_SEGMENTS = 1000
+const META_TAG_PAST_QUOTED_ANGLES = new RegExp(
+  `<meta\\b(?:${PLAIN_RUN}|${QUOTED_VALUE}|${BARE_EQUALS}){0,${MAX_META_TAG_SEGMENTS}}>`,
+  'gi'
+)
+const META_TAG_PATTERNS = [
+  META_TAG_UP_TO_FIRST_ANGLE,
+  META_TAG_PAST_QUOTED_ANGLES
+]
 
-const metaAttr = (tag, pattern) => {
-  const match = pattern.exec(tag)
-  return match ? match[1] ?? match[2] ?? '' : ''
+const metaAttributes = tag => {
+  const attributes = new Map()
+  for (const [, name, doubleQuoted, singleQuoted, unquoted] of tag.matchAll(
+    META_ATTRIBUTE
+  )) {
+    const lowerName = name.toLowerCase()
+    if (attributes.has(lowerName)) continue
+    attributes.set(lowerName, doubleQuoted ?? singleQuoted ?? unquoted ?? '')
+  }
+  return attributes
 }
+
+const openGraphKey = attributes =>
+  ['property', 'name']
+    .map(name => attributes.get(name)?.toLowerCase())
+    .find(value => OPEN_GRAPH_KEYS.has(value))
+
+const isHttpUrl = value => ABSOLUTE_HTTP_URL.test(value) && URL.canParse(value)
+
+const isPostTitle = (title, shellTitle) =>
+  Boolean(title) && !shellTitle?.test(title.replace(/\s+/g, ' '))
 
 /**
  * A logged-out Instagram document can keep `<title>Instagram</title>` while
  * `og:title` and `og:image` already describe the post. That document is the
  * metadata; a shell has the tab title and no post image.
  */
-const hasPostOpenGraph = html => {
-  let title = ''
-  let image = ''
-  for (const tag of html.matchAll(/<meta\b[^>]*>/gi)) {
-    const key = metaAttr(tag[0], META_KEY).toLowerCase()
-    if (key !== 'og:title' && key !== 'og:image') continue
-    const content = metaAttr(tag[0], META_CONTENT).trim()
-    if (key === 'og:title') title = content
-    else if (/^https?:\/\//i.test(content)) image = content
+const hasPostOpenGraph = (html, shellTitle) => {
+  let hasTitle = false
+  let hasImage = false
+  const closedMarkup = html.slice(0, html.lastIndexOf('>') + 1)
+  for (const pattern of META_TAG_PATTERNS) {
+    for (const [tag] of closedMarkup.matchAll(pattern)) {
+      const attributes = metaAttributes(tag)
+      const key = openGraphKey(attributes)
+      if (!key) continue
+      const content = (attributes.get('content') ?? '').trim()
+      if (key === 'og:image') hasImage ||= isHttpUrl(content)
+      else hasTitle ||= isPostTitle(content, shellTitle)
+    }
   }
-  return (
-    Boolean(image) &&
-    Boolean(title) &&
-    !SHELL_OG_TITLE.test(title.replace(/\s+/g, ' '))
-  )
+  return hasTitle && hasImage
 }
 
 const createGetHeader = headers => {
@@ -97,7 +131,11 @@ const createCompiledTestPattern = (value, anyLiteral) => {
       matched = lowerValue.indexOf(String(inner).toLowerCase()) !== -1
     }
     if (!matched) return false
-    if (pattern && pattern.type === OPEN_GRAPH && hasPostOpenGraph(value)) {
+    if (
+      pattern &&
+      pattern.type === OPEN_GRAPH &&
+      hasPostOpenGraph(value, pattern.shellTitle)
+    ) {
       return false
     }
     return true
@@ -286,17 +324,19 @@ const compileAsnRule = rule => {
   return rule.asn
 }
 
-const compileTextPattern = rule => {
+const compileTextPattern = (rule, shellTitle) => {
   const pattern =
     rule.contains !== undefined
       ? { type: 'contains', value: rule.contains.toLowerCase() }
       : createRegExp(rule.regex, rule.flags ?? 'i')
   if (!rule.unlessOpenGraph) return pattern
-  return { type: OPEN_GRAPH, pattern }
+  return { type: OPEN_GRAPH, pattern, shellTitle }
 }
 
-const compileTextDetection = (detection, getPatternTester) => {
-  const patterns = detection.rules.map(compileTextPattern)
+const compileTextDetection = (detection, getPatternTester, shellTitle) => {
+  const patterns = detection.rules.map(rule =>
+    compileTextPattern(rule, shellTitle)
+  )
   return createCompiledDetection(detection, context => {
     const testPattern = getPatternTester(context)
     for (const pattern of patterns) {
@@ -314,8 +354,10 @@ const DETECTION_COMPILERS = {
       hasCookie(cookieMatcher)
     )
   },
-  html: detection => compileTextDetection(detection, ({ htmlHas }) => htmlHas),
-  url: detection => compileTextDetection(detection, ({ urlHas }) => urlHas),
+  html: (detection, shellTitle) =>
+    compileTextDetection(detection, ({ htmlHas }) => htmlHas, shellTitle),
+  url: (detection, shellTitle) =>
+    compileTextDetection(detection, ({ urlHas }) => urlHas, shellTitle),
   headers: detection => {
     const headerRules = detection.rules.map(compileHeaderRule)
     return createCompiledDetection(detection, context => {
@@ -340,12 +382,12 @@ const DETECTION_COMPILERS = {
   }
 }
 
-const compileDetection = detection => {
+const compileDetection = (detection, shellTitle) => {
   const statusCodes = detection.statusCodes
   if (detection.type === 'asn' && statusCodes !== undefined) {
     throw new TypeError('An asn detection cannot be gated by statusCodes')
   }
-  const compiled = DETECTION_COMPILERS[detection.type](detection)
+  const compiled = DETECTION_COMPILERS[detection.type](detection, shellTitle)
   return gateByVeto(
     gateByVeto(
       gateByStatusCodes(compiled, statusCodes),
@@ -399,7 +441,7 @@ const compileProviders = ({ providers = [] } = {}) => {
     provider.detections.map(detection => ({
       provider: provider.name,
       fallback: detection.fallback === true,
-      detection: compileDetection(detection)
+      detection: compileDetection(detection, SHELL_OG_TITLES.get(provider.name))
     }))
   )
   return {
