@@ -1658,6 +1658,10 @@ for (const [shape, tags] of [
       '<meta name=b content=x?q="y>'
   ],
   [
+    'unquoted attribute on an open graph tag',
+    '<meta property="og:title" content="A post" data-x=1>' + INSTAGRAM_IMAGE_TAG
+  ],
+  [
     'empty value before the tag end',
     '<meta property="og:title" content="A post" data-x= >' + INSTAGRAM_IMAGE_TAG
   ]
@@ -1671,7 +1675,7 @@ for (const [shape, tags] of [
 
 test('instagram (an unterminated meta tag with many quoted values is read without backtracking)', t => {
   const url = 'https://www.instagram.com/p/Dg7MHNGGFCW/'
-  const html = `<title>Instagram</title><meta ${'a="b" '.repeat(40)}`
+  const html = `<title>Instagram</title><meta ${'a="b" c=dd '.repeat(40)}`
   t.is(isAntibot({ url, html, statusCode: 200 }).detected, true)
 })
 
