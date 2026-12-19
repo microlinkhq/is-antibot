@@ -1846,6 +1846,26 @@ test('youtube (channel named Instagram with its open graph is metadata)', t => {
   t.is(result.provider, null)
 })
 
+test('custom provider named like an object member reads its open graph', t => {
+  const detect = isAntibot.createDetector({
+    providers: [
+      {
+        name: 'constructor',
+        detections: [
+          {
+            type: 'html',
+            rules: [{ contains: 'wall', unlessOpenGraph: true }]
+          }
+        ]
+      }
+    ]
+  })
+  const html =
+    'wall<meta property="og:title" content="A post">' +
+    '<meta property="og:image" content="https://x.test/p.jpg">'
+  t.is(detect({ html }).detected, false)
+})
+
 test('youtube (no antibot with normal title)', t => {
   const html =
     '<!DOCTYPE html><html><head><title>My Video - YouTube</title></head><body></body></html>'

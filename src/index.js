@@ -19,9 +19,9 @@ const OPEN_GRAPH = 'openGraph'
 const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
 const META_KEY = /\b(?:property|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const META_CONTENT = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
-const SHELL_OG_TITLES = {
-  instagram: /^(?:login\s*[•·]\s*)?instagram$/i
-}
+const SHELL_OG_TITLES = new Map([
+  ['instagram', /^(?:login\s*[•·]\s*)?instagram$/i]
+])
 const META_TAG_UP_TO_FIRST_ANGLE = /<meta\b[^>]*>/gi
 const PLAIN_RUN = /[^<>=]+(?![^<>=])/.source
 const QUOTED_VALUE = /=\s*(?:"[^"]*"|'[^']*')/.source
@@ -418,7 +418,7 @@ const compileProviders = ({ providers = [] } = {}) => {
     provider.detections.map(detection => ({
       provider: provider.name,
       fallback: detection.fallback === true,
-      detection: compileDetection(detection, SHELL_OG_TITLES[provider.name])
+      detection: compileDetection(detection, SHELL_OG_TITLES.get(provider.name))
     }))
   )
   return {
