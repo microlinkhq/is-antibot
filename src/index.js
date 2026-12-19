@@ -20,6 +20,7 @@ const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
 const META_KEY = /\b(?:property|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const META_CONTENT = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const SHELL_OG_TITLE = /^(?:login\s*[•·]\s*)?instagram$/i
+const META_TAG = /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi
 
 const metaAttr = (tag, pattern) => {
   const match = pattern.exec(tag)
@@ -34,7 +35,7 @@ const metaAttr = (tag, pattern) => {
 const hasPostOpenGraph = html => {
   let title = ''
   let image = ''
-  for (const tag of html.matchAll(/<meta\b[^>]*>/gi)) {
+  for (const tag of html.matchAll(META_TAG)) {
     const key = metaAttr(tag[0], META_KEY).toLowerCase()
     if (key !== 'og:title' && key !== 'og:image') continue
     const content = metaAttr(tag[0], META_CONTENT).trim()

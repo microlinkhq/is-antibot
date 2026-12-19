@@ -1613,6 +1613,18 @@ test('instagram (generic title with post open graph is metadata)', t => {
   t.is(result.provider, null)
 })
 
+test('instagram (post open graph whose caption has < or > is metadata)', t => {
+  const url = 'https://www.instagram.com/p/Dg7MHNGGFCW/'
+  const html =
+    '<!DOCTYPE html><html><head><title>Instagram</title>' +
+    '<meta property="og:title" content="또아리 on Instagram: &quot;제82회 정기공연 <나사와 시계추> 본예매 티켓 오픈 -> 링크&quot;">' +
+    '<meta property="og:image" content="https://scontent.cdninstagram.com/photo.jpg">' +
+    '</head></html>'
+  const result = isAntibot({ url, html, statusCode: 200 })
+  t.is(result.detected, false)
+  t.is(result.provider, null)
+})
+
 test('instagram (generic title with a shell og:title is still a wall)', t => {
   const url = 'https://www.instagram.com/p/DUiixLTkvv3'
   const html =
@@ -1662,6 +1674,32 @@ test('youtube (empty title in html)', t => {
   const result = isAntibot({ html })
   t.is(result.detected, true)
   t.is(result.provider, 'youtube')
+})
+
+test('youtube (bot check page without open graph)', t => {
+  const html =
+    '<!DOCTYPE html><html><head><title> - YouTube</title><link rel="canonical" href="undefined"></head>' +
+    '<body><script>var ytInitialPlayerResponse = {"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm you\u2019re not a bot"}}</script></body></html>'
+  const result = isAntibot({
+    html,
+    url: 'https://www.youtube.com/watch?v=D55yAMgOds0'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'youtube')
+})
+
+test('youtube (channel page with an empty title and its open graph is metadata)', t => {
+  const html =
+    '<!DOCTYPE html><html><head><title> - YouTube</title>' +
+    '<meta property="og:title" content="iQIYI Animation-Get the iQIYI APP">' +
+    '<meta property="og:image" content="https://yt3.googleusercontent.com/avatar.jpg">' +
+    '</head><body></body></html>'
+  const result = isAntibot({
+    html,
+    url: 'https://www.youtube.com/channel/UCQe8YEJaNoqWQCiw0p6XjXg'
+  })
+  t.is(result.detected, false)
+  t.is(result.provider, null)
 })
 
 test('youtube (no antibot with normal title)', t => {
