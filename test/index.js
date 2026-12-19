@@ -1714,7 +1714,7 @@ for (const [shape, tags] of [
 for (const [shape, markup] of [
   [
     'an unterminated meta tag with many attributes',
-    `<meta ${'a="b" c=dd e '.repeat(40)}`
+    `<meta ${'a="b" c=dd e '.repeat(40)}<x>`
   ],
   [
     'many meta tag starts before an unfinished quoted >',
