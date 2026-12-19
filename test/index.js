@@ -1700,6 +1700,16 @@ for (const [shape, tags] of [
     INSTAGRAM_OPEN_GRAPH + '<meta property="og:title" content="">'
   ],
   [
+    'another name before the og property',
+    '<meta name="twitter:title" property="og:title" content="A post">' +
+      INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'data-content before content',
+    INSTAGRAM_TITLE_TAG +
+      '<meta property="og:image" data-content="x" content="https://x.test/p.jpg">'
+  ],
+  [
     'empty value before the tag end',
     '<meta property="og:title" content="A post" data-x= >' + INSTAGRAM_IMAGE_TAG
   ]
@@ -1742,6 +1752,14 @@ for (const [shape, tags] of [
   [
     'an og:title on a tag that is not meta',
     '<metadata property="og:title" content="A post">' + INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'an og:image that is only a scheme',
+    INSTAGRAM_TITLE_TAG + '<meta property="og:image" content="https://">'
+  ],
+  [
+    'an og key held by a data attribute',
+    '<meta data-property="og:title" content="A post">' + INSTAGRAM_IMAGE_TAG
   ],
   [
     'an empty og:title',

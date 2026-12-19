@@ -17,8 +17,10 @@ const DETECTION = {
 
 const OPEN_GRAPH = 'openGraph'
 const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
-const META_KEY = /\b(?:property|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i
-const META_CONTENT = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
+const META_OG_KEY =
+  /(?<![\w-])(?:property|name)\s*=\s*(?:"(og:title|og:image)"|'(og:title|og:image)')/i
+const META_CONTENT = /(?<![\w-])content\s*=\s*(?:"([^"]*)"|'([^']*)')/i
+const ABSOLUTE_HTTP_URL = /^https?:\/\/[^\s/?#]/i
 const SHELL_OG_TITLES = new Map([
   ['instagram', /^(?:login\s*[•·]\s*)?instagram$/i]
 ])
@@ -55,10 +57,10 @@ const hasPostOpenGraph = (html, shellTitle) => {
   const closedMarkup = html.slice(0, html.lastIndexOf('>') + 1)
   for (const pattern of META_TAG_PATTERNS) {
     for (const [tag] of closedMarkup.matchAll(pattern)) {
-      const key = metaAttr(tag, META_KEY).toLowerCase()
-      if (key !== 'og:title' && key !== 'og:image') continue
+      const key = metaAttr(tag, META_OG_KEY).toLowerCase()
+      if (!key) continue
       const content = metaAttr(tag, META_CONTENT).trim()
-      if (key === 'og:image') hasImage ||= /^https?:\/\//i.test(content)
+      if (key === 'og:image') hasImage ||= ABSOLUTE_HTTP_URL.test(content)
       else hasTitle ||= isPostTitle(content, shellTitle)
     }
   }
