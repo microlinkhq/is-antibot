@@ -20,15 +20,19 @@ const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
 const META_KEY = /\b(?:property|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const META_CONTENT = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const SHELL_OG_TITLE = /^(?:login\s*[•·]\s*)?instagram$/i
-const PLAIN_RUN = '[^<>=]+(?![^<>=])'
-const STRAY_ANGLE = '<(?!meta\\b)'
-const UNQUOTED_VALUE = '[^\\s"\'>][^\\s>]*(?![^\\s>])'
-const ATTRIBUTE_VALUE = `=\\s*(?:"[^"]*"|'[^']*'|${UNQUOTED_VALUE}|(?=>))`
+const META_TAG_UP_TO_FIRST_ANGLE = /<meta\b[^>]*>/gi
+const PLAIN_RUN = /[^<>=]+(?![^<>=])/.source
+const QUOTED_VALUE = /=\s*(?:"[^"]*"|'[^']*')/.source
+const BARE_EQUALS = /=(?!\s*["'])/.source
 const MAX_META_TAG_SEGMENTS = 1000
-const META_TAG = new RegExp(
-  `(?=(<meta\\b(?:${PLAIN_RUN}|${STRAY_ANGLE}|${ATTRIBUTE_VALUE}){0,${MAX_META_TAG_SEGMENTS}}>))`,
+const META_TAG_PAST_QUOTED_ANGLES = new RegExp(
+  `<meta\\b(?:${PLAIN_RUN}|${QUOTED_VALUE}|${BARE_EQUALS}){0,${MAX_META_TAG_SEGMENTS}}>`,
   'gi'
 )
+const META_TAG_PATTERNS = [
+  META_TAG_UP_TO_FIRST_ANGLE,
+  META_TAG_PAST_QUOTED_ANGLES
+]
 
 const metaAttr = (tag, pattern) => {
   const match = pattern.exec(tag)
@@ -43,14 +47,16 @@ const metaAttr = (tag, pattern) => {
 const hasPostOpenGraph = html => {
   let hasTitle = false
   let hasImage = false
-  for (const [, tag] of html.matchAll(META_TAG)) {
-    const key = metaAttr(tag, META_KEY).toLowerCase()
-    if (key !== 'og:title' && key !== 'og:image') continue
-    const content = metaAttr(tag, META_CONTENT).trim()
-    if (key === 'og:image') hasImage ||= /^https?:\/\//i.test(content)
-    else {
-      hasTitle ||=
-        Boolean(content) && !SHELL_OG_TITLE.test(content.replace(/\s+/g, ' '))
+  for (const pattern of META_TAG_PATTERNS) {
+    for (const [tag] of html.matchAll(pattern)) {
+      const key = metaAttr(tag, META_KEY).toLowerCase()
+      if (key !== 'og:title' && key !== 'og:image') continue
+      const content = metaAttr(tag, META_CONTENT).trim()
+      if (key === 'og:image') hasImage ||= /^https?:\/\//i.test(content)
+      else {
+        hasTitle ||=
+          Boolean(content) && !SHELL_OG_TITLE.test(content.replace(/\s+/g, ' '))
+      }
     }
   }
   return hasTitle && hasImage

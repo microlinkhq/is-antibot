@@ -1688,6 +1688,18 @@ for (const [shape, tags] of [
     '<meta property="og:title" <x content="A post">' + INSTAGRAM_IMAGE_TAG
   ],
   [
+    'an unquoted attribute next to a quoted >',
+    '<meta property="og:title" content="a -> b" data-x=1>' + INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'a quoted > in uppercase meta tags',
+    '<META property="og:title" content="a -> b">' + INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'an empty og:title after the post title',
+    INSTAGRAM_OPEN_GRAPH + '<meta property="og:title" content="">'
+  ],
+  [
     'empty value before the tag end',
     '<meta property="og:title" content="A post" data-x= >' + INSTAGRAM_IMAGE_TAG
   ]
@@ -1704,7 +1716,14 @@ for (const [shape, markup] of [
     'an unterminated meta tag with many attributes',
     `<meta ${'a="b" c=dd e '.repeat(40)}`
   ],
-  ['many meta tag starts before one >', `${'<meta '.repeat(1e6)}>`],
+  [
+    'many meta tag starts before an unfinished quoted >',
+    `${'<meta '.repeat(1e5)}=">"`
+  ],
+  [
+    'many meta tag starts inside unquoted values',
+    `${'<meta/x='.repeat(1e5)}=">"`
+  ],
   ['a meta tag with millions of attributes', `<meta ${'a=b '.repeat(1e7)}>`]
 ]) {
   test(`instagram (${shape} is read without backtracking or overflow)`, t => {
