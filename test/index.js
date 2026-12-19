@@ -1794,12 +1794,11 @@ for (const [shape, tags] of [
   ],
   [
     'an og key spelled inside an unquoted value',
-    '<meta name=description content=x/property="og:title">' +
-      INSTAGRAM_IMAGE_TAG
+    '<meta data-a=x/property="og:title" content="A post">' + INSTAGRAM_IMAGE_TAG
   ],
   [
     'an og key inside a value cut before its closing quote',
-    '<meta name="description" content="set property=\'og:title\' > x">' +
+    "<meta data-a=\"set property='og:title' content='A post' > x\">" +
       INSTAGRAM_IMAGE_TAG
   ],
   [
