@@ -1,3 +1,9 @@
+## 2.7.5 (2026-12-19)
+
+### Bug Fixes
+
+* **youtube:** pass deleted and private videos ([#112](https://github.com/microlinkhq/is-antibot/issues/112)) ([b357dd0](https://github.com/microlinkhq/is-antibot/commit/b357dd0caccf33492e6262a8ad3714d0e0f34566))
+
 ## 2.7.4 (2026-12-19)
 
 ### Bug Fixes
