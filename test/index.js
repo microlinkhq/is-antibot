@@ -1679,6 +1679,10 @@ for (const [shape, tags] of [
       INSTAGRAM_IMAGE_TAG
   ],
   [
+    'a relative og:image after the post image',
+    INSTAGRAM_OPEN_GRAPH + '<meta property="og:image" content="/logo.png">'
+  ],
+  [
     'empty value before the tag end',
     '<meta property="og:title" content="A post" data-x= >' + INSTAGRAM_IMAGE_TAG
   ]
@@ -1701,6 +1705,23 @@ for (const [shape, markup] of [
   test(`instagram (${shape} is read without backtracking or overflow)`, t => {
     const url = 'https://www.instagram.com/p/Dg7MHNGGFCW/'
     const html = `<title>Instagram</title>${markup}`
+    t.is(isAntibot({ url, html, statusCode: 200 }).detected, true)
+  })
+}
+
+for (const [shape, tags] of [
+  [
+    'a relative og:image',
+    INSTAGRAM_TITLE_TAG + '<meta property="og:image" content="/logo.png">'
+  ],
+  [
+    'an empty og:title',
+    '<meta property="og:title" content="">' + INSTAGRAM_IMAGE_TAG
+  ]
+]) {
+  test(`instagram (generic title with ${shape} is still a wall)`, t => {
+    const url = 'https://www.instagram.com/p/Dg7MHNGGFCW/'
+    const html = `<html><head><title>Instagram</title>${tags}</head></html>`
     t.is(isAntibot({ url, html, statusCode: 200 }).detected, true)
   })
 }
