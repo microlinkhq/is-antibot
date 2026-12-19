@@ -47,8 +47,9 @@ const metaAttr = (tag, pattern) => {
 const hasPostOpenGraph = html => {
   let hasTitle = false
   let hasImage = false
+  const closedMarkup = html.slice(0, html.lastIndexOf('>') + 1)
   for (const pattern of META_TAG_PATTERNS) {
-    for (const [tag] of html.matchAll(pattern)) {
+    for (const [tag] of closedMarkup.matchAll(pattern)) {
       const key = metaAttr(tag, META_KEY).toLowerCase()
       if (key !== 'og:title' && key !== 'og:image') continue
       const content = metaAttr(tag, META_CONTENT).trim()

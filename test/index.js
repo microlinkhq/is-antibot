@@ -1724,6 +1724,7 @@ for (const [shape, markup] of [
     'many meta tag starts inside unquoted values',
     `${'<meta/x='.repeat(1e5)}=">"`
   ],
+  ['many meta tag starts and no closing >', '<meta '.repeat(1e6)],
   ['a meta tag with millions of attributes', `<meta ${'a=b '.repeat(1e7)}>`]
 ]) {
   test(`instagram (${shape} is read without backtracking or overflow)`, t => {
