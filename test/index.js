@@ -1684,6 +1684,10 @@ for (const [shape, tags] of [
   ],
   ['uppercase meta tags', INSTAGRAM_OPEN_GRAPH.replaceAll('<meta', '<META')],
   [
+    'a stray < between attributes',
+    '<meta property="og:title" <x content="A post">' + INSTAGRAM_IMAGE_TAG
+  ],
+  [
     'empty value before the tag end',
     '<meta property="og:title" content="A post" data-x= >' + INSTAGRAM_IMAGE_TAG
   ]
@@ -1700,7 +1704,7 @@ for (const [shape, markup] of [
     'an unterminated meta tag with many attributes',
     `<meta ${'a="b" c=dd e '.repeat(40)}`
   ],
-  ['many meta tag starts before one >', `${'<meta '.repeat(100000)}>`],
+  ['many meta tag starts before one >', `${'<meta '.repeat(1e6)}>`],
   ['a meta tag with millions of attributes', `<meta ${'a=b '.repeat(1e7)}>`]
 ]) {
   test(`instagram (${shape} is read without backtracking or overflow)`, t => {

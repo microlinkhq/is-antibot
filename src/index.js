@@ -21,11 +21,12 @@ const META_KEY = /\b(?:property|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const META_CONTENT = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const SHELL_OG_TITLE = /^(?:login\s*[•·]\s*)?instagram$/i
 const PLAIN_RUN = '[^<>=]+(?![^<>=])'
+const STRAY_ANGLE = '<(?!meta\\b)'
 const UNQUOTED_VALUE = '[^\\s"\'>][^\\s>]*(?![^\\s>])'
 const ATTRIBUTE_VALUE = `=\\s*(?:"[^"]*"|'[^']*'|${UNQUOTED_VALUE}|(?=>))`
 const MAX_META_TAG_SEGMENTS = 1000
 const META_TAG = new RegExp(
-  `(?=(<meta\\b(?:${PLAIN_RUN}|${ATTRIBUTE_VALUE}){0,${MAX_META_TAG_SEGMENTS}}>))`,
+  `(?=(<meta\\b(?:${PLAIN_RUN}|${STRAY_ANGLE}|${ATTRIBUTE_VALUE}){0,${MAX_META_TAG_SEGMENTS}}>))`,
   'gi'
 )
 
