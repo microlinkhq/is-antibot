@@ -346,9 +346,12 @@ const compileDetection = detection => {
     throw new TypeError('An asn detection cannot be gated by statusCodes')
   }
   const compiled = DETECTION_COMPILERS[detection.type](detection)
-  return gateByHeaders(
-    gateByStatusCodes(compiled, statusCodes),
-    detection.unlessHeaders
+  return gateByHtml(
+    gateByHeaders(
+      gateByStatusCodes(compiled, statusCodes),
+      detection.unlessHeaders
+    ),
+    detection.unlessHtml
   )
 }
 
@@ -369,6 +372,16 @@ const gateByHeaders = (compiled, unlessHeaders) => {
   const innerMatches = compiled.matches
   const isVetoed = ({ getHeader }) =>
     unlessHeaders.some(name => getHeader(name) != null)
+  return {
+    ...compiled,
+    matches: context => innerMatches(context) && !isVetoed(context)
+  }
+}
+
+const gateByHtml = (compiled, unlessHtml) => {
+  if (!Array.isArray(unlessHtml) || unlessHtml.length === 0) return compiled
+  const innerMatches = compiled.matches
+  const isVetoed = ({ html }) => unlessHtml.some(text => html.includes(text))
   return {
     ...compiled,
     matches: context => innerMatches(context) && !isVetoed(context)
@@ -430,6 +443,7 @@ const detectWithProviders = (
   }
 
   const context = {
+    html,
     getHeader,
     headerNames,
     hasCookie,
