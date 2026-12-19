@@ -1682,6 +1682,7 @@ for (const [shape, tags] of [
     'a relative og:image after the post image',
     INSTAGRAM_OPEN_GRAPH + '<meta property="og:image" content="/logo.png">'
   ],
+  ['uppercase meta tags', INSTAGRAM_OPEN_GRAPH.replaceAll('<meta', '<META')],
   [
     'empty value before the tag end',
     '<meta property="og:title" content="A post" data-x= >' + INSTAGRAM_IMAGE_TAG
@@ -1713,6 +1714,10 @@ for (const [shape, tags] of [
   [
     'a relative og:image',
     INSTAGRAM_TITLE_TAG + '<meta property="og:image" content="/logo.png">'
+  ],
+  [
+    'an og:title on a tag that is not meta',
+    '<metadata property="og:title" content="A post">' + INSTAGRAM_IMAGE_TAG
   ],
   [
     'an empty og:title',
