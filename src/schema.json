@@ -287,7 +287,7 @@
         },
         "unlessOpenGraph": {
           "const": true,
-          "description": "Suppress the match when the document already has a non-shell og:title and an absolute og:image."
+          "description": "Suppress the match when the document already has a non-empty og:title and an og:image with an absolute http or https URL. For the instagram provider, its shell og:title does not count."
         }
       }
     },
