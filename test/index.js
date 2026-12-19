@@ -2015,6 +2015,44 @@ test('youtube (private video is not a wall)', t => {
   t.is(result.detected, false)
 })
 
+test('youtube (private video is not a wall in any language)', t => {
+  for (const [reason, trackingParams] of [
+    [
+      'Vídeo privado',
+      'CAIQ8FsiEwj58bql3d6YAxX5ZUECHXuxKNkyDXByaXZhdGVfdmlkZW_KAQS8E2bx'
+    ],
+    ['非公開動画', Buffer.from('private_video').toString('base64url')],
+    ['Privates Video', Buffer.from('2\rprivate_video').toString('base64url')]
+  ]) {
+    const html = youtubeWatchPage(
+      `{"status":"LOGIN_REQUIRED","reason":"${reason}","errorScreen":{"clickTrackingParams":"${trackingParams}"}}`
+    )
+    const result = isAntibot({
+      html,
+      url: 'https://www.youtube.com/watch?v=_DdJyV5vfWU',
+      statusCode: 200
+    })
+    t.is(result.detected, false, reason)
+  }
+})
+
+test('youtube (a localized sign-in wall without a private video is a wall)', t => {
+  for (const reason of [
+    'Inicia sesión para confirmar que no eres un bot',
+    'Sign in to confirm your age'
+  ]) {
+    const html = youtubeWatchPage(
+      `{"status":"LOGIN_REQUIRED","reason":"${reason}","errorScreen":{"clickTrackingParams":"CAIQ8FsiEwj58bql3d6YAxX5ZUECHXuxKNk"}}`
+    )
+    const result = isAntibot({
+      html,
+      url: 'https://www.youtube.com/watch?v=6kLq3WMV1nU',
+      statusCode: 200
+    })
+    t.is(result.detected, true, reason)
+  }
+})
+
 test('anubis (html anubis_challenge script tag)', t => {
   const html =
     '<script id="anubis_challenge" type="application/json">{"rules":{"algorithm":"metarefresh"}}</script>'
