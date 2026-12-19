@@ -1762,6 +1762,10 @@ for (const [shape, tags] of [
     '<meta data-property="og:title" content="A post">' + INSTAGRAM_IMAGE_TAG
   ],
   [
+    'only another named meta tag beside the image',
+    '<meta name="author" content="A post">' + INSTAGRAM_IMAGE_TAG
+  ],
+  [
     'an empty og:title',
     '<meta property="og:title" content="">' + INSTAGRAM_IMAGE_TAG
   ]
