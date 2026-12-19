@@ -39,6 +39,9 @@ const metaAttr = (tag, pattern) => {
   return match ? match[1] ?? match[2] ?? '' : ''
 }
 
+const isPostTitle = title =>
+  Boolean(title) && !SHELL_OG_TITLE.test(title.replace(/\s+/g, ' '))
+
 /**
  * A logged-out Instagram document can keep `<title>Instagram</title>` while
  * `og:title` and `og:image` already describe the post. That document is the
@@ -54,10 +57,7 @@ const hasPostOpenGraph = html => {
       if (key !== 'og:title' && key !== 'og:image') continue
       const content = metaAttr(tag, META_CONTENT).trim()
       if (key === 'og:image') hasImage ||= /^https?:\/\//i.test(content)
-      else {
-        hasTitle ||=
-          Boolean(content) && !SHELL_OG_TITLE.test(content.replace(/\s+/g, ' '))
-      }
+      else hasTitle ||= isPostTitle(content)
     }
   }
   return hasTitle && hasImage
