@@ -1625,6 +1625,56 @@ test('instagram (post open graph whose caption has < or > is metadata)', t => {
   t.is(result.provider, null)
 })
 
+const INSTAGRAM_TITLE_TAG = '<meta property="og:title" content="A post">'
+const INSTAGRAM_IMAGE_TAG =
+  '<meta property="og:image" content="https://scontent.cdninstagram.com/photo.jpg">'
+const INSTAGRAM_OPEN_GRAPH = INSTAGRAM_TITLE_TAG + INSTAGRAM_IMAGE_TAG
+
+for (const [shape, tags] of [
+  [
+    'single quoted > in content',
+    "<meta property='og:title' content='a -> b'>" + INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'quoted > after spaces around =',
+    '<meta property="og:title" content =\n "a -> b">' + INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'apostrophes in unquoted values',
+    "<meta name=author content=O'Brien>" +
+      INSTAGRAM_OPEN_GRAPH +
+      "<meta name=editor content=D'Angelo>"
+  ],
+  [
+    'stray quotes after quoted values',
+    '<meta name="a" content="b"">' +
+      INSTAGRAM_OPEN_GRAPH +
+      '<meta name="c" content="d"">'
+  ],
+  [
+    'quote after = inside unquoted values',
+    '<meta name=a content=x?q="y>' +
+      INSTAGRAM_OPEN_GRAPH +
+      '<meta name=b content=x?q="y>'
+  ],
+  [
+    'empty value before the tag end',
+    '<meta property="og:title" content="A post" data-x= >' + INSTAGRAM_IMAGE_TAG
+  ]
+]) {
+  test(`instagram (post open graph with ${shape} is metadata)`, t => {
+    const url = 'https://www.instagram.com/p/Dg7MHNGGFCW/'
+    const html = `<html><head><title>Instagram</title>${tags}</head></html>`
+    t.is(isAntibot({ url, html, statusCode: 200 }).detected, false)
+  })
+}
+
+test('instagram (an unterminated meta tag with many quoted values is read without backtracking)', t => {
+  const url = 'https://www.instagram.com/p/Dg7MHNGGFCW/'
+  const html = `<title>Instagram</title><meta ${'a="b" '.repeat(40)}`
+  t.is(isAntibot({ url, html, statusCode: 200 }).detected, true)
+})
+
 test('instagram (generic title with a shell og:title is still a wall)', t => {
   const url = 'https://www.instagram.com/p/DUiixLTkvv3'
   const html =
