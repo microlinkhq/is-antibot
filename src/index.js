@@ -21,7 +21,7 @@ const META_KEY = /\b(?:property|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const META_CONTENT = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
 const SHELL_OG_TITLE = /^(?:login\s*[•·]\s*)?instagram$/i
 const META_TAG =
-  /<meta\b(?:[^>=]|=\s*(?:"[^"]*"|'[^']*'|[^\s"'>][^\s>]*(?![^\s>])|(?=>)))*>/gi
+  /(?=(<meta\b(?:[^<>=]+(?![^<>=])|=\s*(?:"[^"]*"|'[^']*'|[^\s"'>][^\s>]*(?![^\s>])|(?=>))){0,1000}>))/gi
 
 const metaAttr = (tag, pattern) => {
   const match = pattern.exec(tag)
@@ -37,9 +37,9 @@ const hasPostOpenGraph = html => {
   let title = ''
   let image = ''
   for (const tag of html.matchAll(META_TAG)) {
-    const key = metaAttr(tag[0], META_KEY).toLowerCase()
+    const key = metaAttr(tag[1], META_KEY).toLowerCase()
     if (key !== 'og:title' && key !== 'og:image') continue
-    const content = metaAttr(tag[0], META_CONTENT).trim()
+    const content = metaAttr(tag[1], META_CONTENT).trim()
     if (key === 'og:title') title = content
     else if (/^https?:\/\//i.test(content)) image = content
   }
