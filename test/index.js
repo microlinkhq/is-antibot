@@ -245,12 +245,14 @@ test('siteground (landing on the sgcaptcha url marks the challenge)', t => {
     'https://dcfpi.org/.well-known/SGCAPTCHA/?r=%2Fpost%2F',
     `\uFEFF${SITEGROUND_CHALLENGE_URL}`
   ]
-  for (const url of urls) {
-    const result = isAntibot({ statusCode: 200, url })
-    t.is(result.detected, true, url)
-    t.is(result.provider, 'siteground', url)
-    t.is(result.detection, 'url', url)
-    t.is(result.technique, 'javascript', url)
+  for (const statusCode of [202, 200]) {
+    for (const url of urls) {
+      const result = isAntibot({ statusCode, url })
+      t.is(result.detected, true, `${statusCode} ${url}`)
+      t.is(result.provider, 'siteground', `${statusCode} ${url}`)
+      t.is(result.detection, 'url', `${statusCode} ${url}`)
+      t.is(result.technique, 'javascript', `${statusCode} ${url}`)
+    }
   }
 })
 
@@ -262,7 +264,8 @@ test('siteground (sgcaptcha outside the well-known pathname is not a challenge)'
     'https://dcfpi.org/help/.well-known/sgcaptcha/',
     `https://dcfpi.org/proxy?next=${SITEGROUND_CHALLENGE_URL}`,
     'https://dcfpi.org/.well-known/sgcaptcha-docs',
-    'https://dcfpi.org/xwell-known/sgcaptcha/'
+    'https://dcfpi.org/xwell-known/sgcaptcha/',
+    'https:///.well-known/sgcaptcha/'
   ]
   for (const url of urls) {
     t.is(isAntibot({ statusCode: 200, url }).detected, false, url)
