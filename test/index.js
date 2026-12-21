@@ -245,6 +245,7 @@ test('siteground (a Refresh header to sgcaptcha marks the challenge)', t => {
     "0;url='/.well-known/sgcaptcha'",
     '0;url="/.well-known/sgcaptcha"',
     '0;/.well-known/sgcaptcha ',
+    "0;url='/.well-known/sgcaptcha '",
     ['5', '0;/.well-known/sgcaptcha/']
   ]
   for (const refresh of values) {
@@ -477,7 +478,11 @@ test('siteground (every image source spelling under the well-known captcha path)
     '<img src="/.well-known/captcha ">',
     '<img srcset=/.well-known/captcha>',
     '<img src=/.well-known/captcha alt=x>',
-    '<img src=/.well-known/captcha'
+    '<img src=/.well-known/captcha',
+    '<img srcset="/.well-known/captcha, /other.png 2x">',
+    '<img srcset="/.well-known/captcha,">',
+    '<img srcset=/.well-known/captcha,>',
+    '<img srcset="/a.png 1x, /.well-known/captcha 2x">'
   ]
   for (const html of documents) {
     assertSiteground(t, { statusCode: 202, html }, 'html', 'captcha', html)
@@ -511,7 +516,9 @@ test('siteground (the well-known captcha path outside an image source is not a c
     '<img src="/.well-known/captcha x">',
     '<img src="/.well-known/captcha>x">',
     "<img src=/.well-known/captcha'x>",
-    '<img srcset=/.well-known/captcha"x>'
+    '<img srcset=/.well-known/captcha"x>',
+    '<img srcset="/.well-known/captcha,x 2x">',
+    '<img src="/.well-known/captcha, /other.png">'
   ]
   for (const html of documents) {
     t.is(isAntibot({ statusCode: 200, html }).detected, false, html)
