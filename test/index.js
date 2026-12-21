@@ -2882,11 +2882,18 @@ const CLOUDFLARE_EDGE_HEADERS = {
   'content-type': 'text/html; charset=UTF-8'
 }
 
-test('cloudflare (403 error 1005 to 1008 IP or network ban page)', t => {
-  for (const code of [1005, 1006, 1007, 1008]) {
+test('cloudflare (403 error 1005 to 1008 ban page and 429 error 1015 rate limit page)', t => {
+  const pages = [
+    { code: 1005, statusCode: 403 },
+    { code: 1006, statusCode: 403 },
+    { code: 1007, statusCode: 403 },
+    { code: 1008, statusCode: 403 },
+    { code: 1015, statusCode: 429 }
+  ]
+  for (const { code, statusCode } of pages) {
     const result = isAntibot({
       html: CLOUDFLARE_IP_BAN_HTML(code),
-      statusCode: 403,
+      statusCode,
       headers: CLOUDFLARE_EDGE_HEADERS,
       url: 'https://www.tabletoptcg.com.br/?view=ecom%2Fitem'
     })

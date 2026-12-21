@@ -38,7 +38,7 @@
         {
           "type": "html",
           "technique": "waf",
-          "statusCodes": [403],
+          "statusCodes": [403, 429],
           "rules": [
             {
               "contains": "data-translate=\"block_headline\""
