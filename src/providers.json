@@ -1491,7 +1491,7 @@
           "technique": "javascript",
           "rules": [
             {
-              "contains": "<meta http-equiv=\"refresh\" content=\"0;/.well-known/sgcaptcha/"
+              "contains": "content=\"0;/.well-known/sgcaptcha/"
             }
           ]
         },

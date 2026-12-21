@@ -300,7 +300,7 @@ test('siteground (a page from a SiteGround site is not a challenge)', t => {
   }
   for (const html of [
     '<html><body><a href="/.well-known/sgcaptcha/">Help</a></body></html>',
-    '<html><head><meta name="description" content="0;/.well-known/sgcaptcha/"></head></html>'
+    '<html><body><p>0;/.well-known/sgcaptcha/</p></body></html>'
   ]) {
     t.is(
       isAntibot({ headers: {}, statusCode: 200, html }).detected,
