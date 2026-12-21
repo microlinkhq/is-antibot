@@ -206,33 +206,6 @@ const SITEGROUND_CHALLENGE_HTML =
 const SITEGROUND_CHALLENGE_URL =
   'https://dcfpi.org/.well-known/sgcaptcha/?r=%2Fpost%2F'
 
-test('siteground (the sg-captcha header marks the challenge)', t => {
-  for (const statusCode of [202, 200]) {
-    for (const value of ['challenge', ['challenge']]) {
-      const result = isAntibot({
-        headers: { 'sg-captcha': value },
-        statusCode
-      })
-      t.is(result.detected, true, `${statusCode} ${JSON.stringify(value)}`)
-      t.is(
-        result.provider,
-        'siteground',
-        `${statusCode} ${JSON.stringify(value)}`
-      )
-      t.is(
-        result.detection,
-        'headers',
-        `${statusCode} ${JSON.stringify(value)}`
-      )
-      t.is(
-        result.technique,
-        'javascript',
-        `${statusCode} ${JSON.stringify(value)}`
-      )
-    }
-  }
-})
-
 const SITEGROUND_REFRESH = content =>
   `<html><head><meta http-equiv="refresh" content="${content}"></head></html>`
 
@@ -246,6 +219,20 @@ const assertSiteground = (t, input, detection, technique, label) => {
 
 const loadSitegroundFixture = name =>
   loadFixture(path.join(__dirname, `../providers/siteground/${name}.json`))
+
+test('siteground (the sg-captcha header marks the challenge)', t => {
+  for (const statusCode of [202, 200]) {
+    for (const value of ['challenge', ['challenge']]) {
+      assertSiteground(
+        t,
+        { headers: { 'sg-captcha': value }, statusCode },
+        'headers',
+        'javascript',
+        `${statusCode} ${JSON.stringify(value)}`
+      )
+    }
+  }
+})
 
 test('siteground (a Refresh header to sgcaptcha marks the challenge)', t => {
   const values = [
@@ -590,11 +577,13 @@ test('siteground (landing on the sgcaptcha url marks the challenge)', t => {
   ]
   for (const statusCode of [202, 200]) {
     for (const url of urls) {
-      const result = isAntibot({ statusCode, url })
-      t.is(result.detected, true, `${statusCode} ${url}`)
-      t.is(result.provider, 'siteground', `${statusCode} ${url}`)
-      t.is(result.detection, 'url', `${statusCode} ${url}`)
-      t.is(result.technique, 'javascript', `${statusCode} ${url}`)
+      assertSiteground(
+        t,
+        { statusCode, url },
+        'url',
+        'javascript',
+        `${statusCode} ${url}`
+      )
     }
   }
 })
