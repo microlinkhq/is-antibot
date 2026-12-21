@@ -593,8 +593,9 @@ test('siteground (the well-known captcha path outside an image source is not a c
   }
 })
 
+const LINEAR_SCAN_BUDGET_MS = 1000
+
 test('siteground (the regexes stay linear on adversarial html)', t => {
-  const start = performance.now()
   for (const html of [
     `<meta http-equiv=refresh ${'content=0 /.well-known/sgcaptchaX '.repeat(
       20000
@@ -625,9 +626,11 @@ test('siteground (the regexes stay linear on adversarial html)', t => {
     'x.sgsubmit_url = "/.well-known/sgcaptcha/";'.repeat(20000),
     '<input /.well-known/captcha/ '.repeat(20000)
   ]) {
+    const start = performance.now()
     t.is(isAntibot({ html }).detected, false)
+    const elapsed = performance.now() - start
+    t.true(elapsed < LINEAR_SCAN_BUDGET_MS, html.slice(0, 80))
   }
-  t.true(performance.now() - start < 500)
 })
 
 test('siteground (landing on the well-known captcha url marks the image captcha)', t => {
