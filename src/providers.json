@@ -45,6 +45,12 @@
             },
             {
               "contains": "data-translate=\"error_desc\""
+            },
+            {
+              "contains": "used Cloudflare to restrict access | "
+            },
+            {
+              "contains": "::CLOUDFLARE_ERROR_"
             }
           ]
         }

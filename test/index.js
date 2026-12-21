@@ -2873,6 +2873,78 @@ test('cloudflare (403 error 1020 access denied page)', t => {
   t.is(result.technique, 'waf')
 })
 
+const CLOUDFLARE_IP_BAN_HTML = code =>
+  `<!DOCTYPE html><html class="no-js" lang="en-US"><head><title>Access denied | www.tabletoptcg.com.br used Cloudflare to restrict access | www.tabletoptcg.com.br | Cloudflare</title><meta charset="UTF-8" /></head><body><div id="cf-wrapper"><div id="cf-error-details" class="p-0"><header class="mx-auto pt-10 lg:pt-6 lg:px-8 w-240 lg:w-full mb-15 antialiased"><h1 class="inline-block md:block mr-2 md:mb-2 font-light text-60 md:text-3xl text-black-dark leading-tight"><span data-translate="error">Error</span><span>${code}</span></h1><span class="inline-block md:block heading-ray-id font-mono text-15 lg:text-sm lg:leading-relaxed">Ray ID: a6d6b631b80289e3 &bull;</span><h2 class="text-gray-600 leading-1.3 text-3xl lg:text-2xl font-light">Access denied</h2></header><section class="w-240 lg:w-full mx-auto mb-8 lg:px-8"><div id="what-happened-section" class="w-1/2 md:w-full"><h2 class="text-3xl leading-tight font-normal mb-4 text-black-dark antialiased" data-translate="what_happened">What happened?</h2><p>The owner of this website (www.tabletoptcg.com.br) has banned your IP address (192.0.2.1).</p></div></section></div></div></body></html>`
+
+const CLOUDFLARE_EDGE_HEADERS = {
+  server: 'cloudflare',
+  'cf-ray': 'a6d6b631b80289e3-EWR',
+  'content-type': 'text/html; charset=UTF-8'
+}
+
+test('cloudflare (403 error 1005 to 1008 IP or network ban page)', t => {
+  for (const code of [1005, 1006, 1008]) {
+    const result = isAntibot({
+      html: CLOUDFLARE_IP_BAN_HTML(code),
+      statusCode: 403,
+      headers: CLOUDFLARE_EDGE_HEADERS,
+      url: 'https://www.tabletoptcg.com.br/?view=ecom%2Fitem'
+    })
+    t.is(result.detected, true, String(code))
+    t.is(result.provider, 'cloudflare')
+    t.is(result.detection, 'html')
+    t.is(result.technique, 'waf')
+  }
+})
+
+test('cloudflare (the IP ban template on a 200 is not a block)', t => {
+  t.is(
+    isAntibot({
+      html: CLOUDFLARE_IP_BAN_HTML(1006),
+      statusCode: 200,
+      headers: CLOUDFLARE_EDGE_HEADERS
+    }).detected,
+    false
+  )
+})
+
+test('cloudflare (a page quoting the IP ban title in its text is not a block)', t => {
+  const html =
+    '<html><head><title>Why do I see Access denied?</title></head><body><p>The page said "Access denied | example.com used Cloudflare to restrict access".</p></body></html>'
+  t.is(
+    isAntibot({ html, statusCode: 403, headers: CLOUDFLARE_EDGE_HEADERS })
+      .detected,
+    false
+  )
+})
+
+const CLOUDFLARE_CUSTOM_PAGE_HTML =
+  '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Site em Manutenção - Pru Pru</title></head><body><main><h1>Estamos em manutenção</h1><div class="cf-box">::CLOUDFLARE_ERROR_500S_BOX::</div><div class="cf-box">::ALWAYS_ONLINE_NO_COPY_BOX::</div></main></body></html>'
+
+test('cloudflare (403 custom error page with its placeholders unfilled)', t => {
+  const result = isAntibot({
+    html: CLOUDFLARE_CUSTOM_PAGE_HTML,
+    statusCode: 403,
+    headers: CLOUDFLARE_EDGE_HEADERS,
+    url: 'https://www.pichau.com.br/webcam-kisonli-d4-2k-2k-usb-preta-d4-2k'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'cloudflare')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'waf')
+})
+
+test('cloudflare (a custom error page served on a 200 is not a block)', t => {
+  t.is(
+    isAntibot({
+      html: CLOUDFLARE_CUSTOM_PAGE_HTML,
+      statusCode: 200,
+      headers: CLOUDFLARE_EDGE_HEADERS
+    }).detected,
+    false
+  )
+})
+
 test('cloudflare (error_desc template on a 5xx origin error is not a block)', t => {
   const html =
     '<div id="cf-error-details"><span data-translate="error">Error</span><span>522</span><p data-translate="error_desc">Connection timed out</p></div>'
