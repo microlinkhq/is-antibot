@@ -208,14 +208,28 @@ const SITEGROUND_CHALLENGE_URL =
 
 test('siteground (the sg-captcha header marks the challenge)', t => {
   for (const statusCode of [202, 200]) {
-    const result = isAntibot({
-      headers: { 'sg-captcha': 'challenge' },
-      statusCode
-    })
-    t.is(result.detected, true, `status ${statusCode}`)
-    t.is(result.provider, 'siteground', `status ${statusCode}`)
-    t.is(result.detection, 'headers', `status ${statusCode}`)
-    t.is(result.technique, 'javascript', `status ${statusCode}`)
+    for (const value of ['challenge', ['challenge']]) {
+      const result = isAntibot({
+        headers: { 'sg-captcha': value },
+        statusCode
+      })
+      t.is(result.detected, true, `${statusCode} ${JSON.stringify(value)}`)
+      t.is(
+        result.provider,
+        'siteground',
+        `${statusCode} ${JSON.stringify(value)}`
+      )
+      t.is(
+        result.detection,
+        'headers',
+        `${statusCode} ${JSON.stringify(value)}`
+      )
+      t.is(
+        result.technique,
+        'javascript',
+        `${statusCode} ${JSON.stringify(value)}`
+      )
+    }
   }
 })
 
@@ -284,10 +298,23 @@ test('siteground (a page from a SiteGround site is not a challenge)', t => {
       `status ${statusCode}`
     )
   }
-  t.is(
-    isAntibot({ headers: { 'sg-captcha': 'off' }, statusCode: 200 }).detected,
-    false
-  )
+  for (const html of [
+    '<html><body><a href="/.well-known/sgcaptcha/">Help</a></body></html>',
+    '<html><head><meta name="description" content="0;/.well-known/sgcaptcha/"></head></html>'
+  ]) {
+    t.is(
+      isAntibot({ headers: {}, statusCode: 200, html }).detected,
+      false,
+      html
+    )
+  }
+  for (const value of ['off', ['off']]) {
+    t.is(
+      isAntibot({ headers: { 'sg-captcha': value }, statusCode: 200 }).detected,
+      false,
+      JSON.stringify(value)
+    )
+  }
 })
 
 const ELSEVIER_COOKIE_ABSENT_URL =

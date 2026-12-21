@@ -70,42 +70,6 @@
       ]
     },
     {
-      "name": "siteground",
-      "label": "SiteGround",
-      "category": "antibot",
-      "detections": [
-        {
-          "type": "headers",
-          "technique": "javascript",
-          "rules": [
-            {
-              "header": "sg-captcha",
-              "equals": "challenge"
-            }
-          ]
-        },
-        {
-          "type": "html",
-          "technique": "javascript",
-          "rules": [
-            {
-              "contains": "/.well-known/sgcaptcha/"
-            }
-          ]
-        },
-        {
-          "type": "url",
-          "technique": "javascript",
-          "rules": [
-            {
-              "regex": "^https?://[^/?#]+/\\.well-known/sgcaptcha(?:[/?#]|$)",
-              "flags": "i"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "name": "vercel",
       "label": "Vercel",
       "category": "antibot",
@@ -1502,6 +1466,42 @@
             {
               "header": "server",
               "equals": "hcdn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "siteground",
+      "label": "SiteGround",
+      "category": "antibot",
+      "detections": [
+        {
+          "type": "headers",
+          "technique": "javascript",
+          "rules": [
+            {
+              "header": "sg-captcha",
+              "oneOf": ["challenge"]
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "technique": "javascript",
+          "rules": [
+            {
+              "contains": "<meta http-equiv=\"refresh\" content=\"0;/.well-known/sgcaptcha/"
+            }
+          ]
+        },
+        {
+          "type": "url",
+          "technique": "javascript",
+          "rules": [
+            {
+              "regex": "^https?://[^/?#]+/\\.well-known/sgcaptcha(?:[/?#]|$)",
+              "flags": "i"
             }
           ]
         }

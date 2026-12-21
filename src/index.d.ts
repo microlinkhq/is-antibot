@@ -14,7 +14,6 @@ declare namespace isAntibot {
   type ProviderName =
     | 'cloudflare'
     | 'kinsta'
-    | 'siteground'
     | 'vercel'
     | 'akamai'
     | 'datadome'
@@ -59,6 +58,7 @@ declare namespace isAntibot {
     | 'elsevier'
     | 'cloudfront'
     | 'hostinger'
+    | 'siteground'
     | 'tiktok'
 
   interface Input {

@@ -13,11 +13,11 @@ It is designed for:
 
 Detected antibot systems:
 
-- Cloudflare, Kinsta, SiteGround, Vercel, Akamai, DataDome, PerimeterX
-- Shape Security, Kasada, Imperva / Incapsula, Reblaze, Cheq, Sucuri
-- ThreatMetrix, Meetrics, Ocule, LiteSpeed, Imunify360, Myra Security
-- DDoS-Guard, F5 BIG-IP, OnePanel OneShield, Anubis, FullStory Challenge
-- AWS WAF, CloudFront, Hostinger
+- Cloudflare, Kinsta, Vercel, Akamai, DataDome, PerimeterX, Shape Security
+- Kasada, Imperva / Incapsula, Reblaze, Cheq, Sucuri, ThreatMetrix
+- Meetrics, Ocule, LiteSpeed, Imunify360, Myra Security, DDoS-Guard
+- F5 BIG-IP, OnePanel OneShield, Anubis, FullStory Challenge, AWS WAF
+- CloudFront, Hostinger, SiteGround
 
 Detected CAPTCHA providers:
 
