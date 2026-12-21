@@ -291,6 +291,9 @@ test('siteground (a Refresh header elsewhere is not a challenge)', t => {
     '0;//dcfpi.org#next/.well-known/sgcaptcha/',
     "0;'//dcfpi.org'/.well-known/sgcaptcha/",
     '0;//dcfpi.org /.well-known/sgcaptcha/',
+    '0;https:\\\\dcfpi.org\\help\\.well-known\\sgcaptcha\\',
+    '0;"//dcfpi.org"/.well-known/sgcaptcha/',
+    '0;//dcfpi.org>/.well-known/sgcaptcha/',
     '0;/.well-known/sgcaptcha x',
     '0;/.well-known/sgcaptcha>',
     ['5', '0;/post/']
