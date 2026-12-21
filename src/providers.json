@@ -51,6 +51,15 @@
             },
             {
               "contains": "::CLOUDFLARE_ERROR_"
+            },
+            {
+              "contains": "::CAPTCHA_BOX::"
+            },
+            {
+              "contains": "::IM_UNDER_ATTACK_BOX::"
+            },
+            {
+              "contains": "::CF_WIDGET_BOX::"
             }
           ]
         }

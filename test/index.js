@@ -2883,7 +2883,7 @@ const CLOUDFLARE_EDGE_HEADERS = {
 }
 
 test('cloudflare (403 error 1005 to 1008 IP or network ban page)', t => {
-  for (const code of [1005, 1006, 1008]) {
+  for (const code of [1005, 1006, 1007, 1008]) {
     const result = isAntibot({
       html: CLOUDFLARE_IP_BAN_HTML(code),
       statusCode: 403,
@@ -2918,26 +2918,36 @@ test('cloudflare (a page quoting the IP ban title in its text is not a block)', 
   )
 })
 
-const CLOUDFLARE_CUSTOM_PAGE_HTML =
-  '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Site em Manutenção - Pru Pru</title></head><body><main><h1>Estamos em manutenção</h1><div class="cf-box">::CLOUDFLARE_ERROR_500S_BOX::</div><div class="cf-box">::ALWAYS_ONLINE_NO_COPY_BOX::</div></main></body></html>'
+const CLOUDFLARE_CUSTOM_PAGE_TOKENS = [
+  '::CLOUDFLARE_ERROR_500S_BOX::',
+  '::CLOUDFLARE_ERROR_1000S_BOX::',
+  '::CAPTCHA_BOX::',
+  '::IM_UNDER_ATTACK_BOX::',
+  '::CF_WIDGET_BOX::'
+]
 
-test('cloudflare (403 custom error page with its placeholders unfilled)', t => {
-  const result = isAntibot({
-    html: CLOUDFLARE_CUSTOM_PAGE_HTML,
-    statusCode: 403,
-    headers: CLOUDFLARE_EDGE_HEADERS,
-    url: 'https://www.pichau.com.br/webcam-kisonli-d4-2k-2k-usb-preta-d4-2k'
-  })
-  t.is(result.detected, true)
-  t.is(result.provider, 'cloudflare')
-  t.is(result.detection, 'html')
-  t.is(result.technique, 'waf')
+const CLOUDFLARE_CUSTOM_PAGE_HTML = token =>
+  `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Site em Manutenção - Pru Pru</title></head><body><main><h1>Estamos em manutenção</h1><div class="cf-box">${token}</div><div class="cf-box">::ALWAYS_ONLINE_NO_COPY_BOX::</div></main></body></html>`
+
+test('cloudflare (403 custom error or challenge page with its token unfilled)', t => {
+  for (const token of CLOUDFLARE_CUSTOM_PAGE_TOKENS) {
+    const result = isAntibot({
+      html: CLOUDFLARE_CUSTOM_PAGE_HTML(token),
+      statusCode: 403,
+      headers: CLOUDFLARE_EDGE_HEADERS,
+      url: 'https://www.pichau.com.br/webcam-kisonli-d4-2k-2k-usb-preta-d4-2k'
+    })
+    t.is(result.detected, true, token)
+    t.is(result.provider, 'cloudflare', token)
+    t.is(result.detection, 'html', token)
+    t.is(result.technique, 'waf', token)
+  }
 })
 
 test('cloudflare (a custom error page served on a 200 is not a block)', t => {
   t.is(
     isAntibot({
-      html: CLOUDFLARE_CUSTOM_PAGE_HTML,
+      html: CLOUDFLARE_CUSTOM_PAGE_HTML('::CLOUDFLARE_ERROR_500S_BOX::'),
       statusCode: 200,
       headers: CLOUDFLARE_EDGE_HEADERS
     }).detected,
