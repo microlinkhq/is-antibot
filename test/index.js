@@ -233,17 +233,168 @@ test('siteground (the sg-captcha header marks the challenge)', t => {
   }
 })
 
+const SITEGROUND_REFRESH = content =>
+  `<html><head><meta http-equiv="refresh" content="${content}"></head></html>`
+
+const assertSiteground = (t, input, detection, technique, label) => {
+  const result = isAntibot(input)
+  t.is(result.detected, true, label)
+  t.is(result.provider, 'siteground', label)
+  t.is(result.detection, detection, label)
+  t.is(result.technique, technique, label)
+}
+
+const loadSitegroundFixture = name =>
+  loadFixture(path.join(__dirname, `../providers/siteground/${name}.json`))
+
 test('siteground (the redirect to sgcaptcha marks the challenge without the header)', t => {
   for (const statusCode of [202, 200]) {
-    const result = isAntibot({
-      headers: {},
-      statusCode,
-      html: SITEGROUND_CHALLENGE_HTML
-    })
-    t.is(result.detected, true, `status ${statusCode}`)
-    t.is(result.provider, 'siteground', `status ${statusCode}`)
-    t.is(result.detection, 'html', `status ${statusCode}`)
-    t.is(result.technique, 'javascript', `status ${statusCode}`)
+    assertSiteground(
+      t,
+      { headers: {}, statusCode, html: SITEGROUND_CHALLENGE_HTML },
+      'html',
+      'javascript',
+      `status ${statusCode}`
+    )
+  }
+})
+
+test('siteground (every meta refresh spelling a browser follows to sgcaptcha)', t => {
+  const documents = [
+    SITEGROUND_REFRESH('0;/.well-known/sgcaptcha/?r=%2F'),
+    "<meta http-equiv='refresh' content='0;/.well-known/sgcaptcha/?r=%2F'>",
+    '<meta http-equiv=refresh content=0;/.well-known/sgcaptcha/?r=%2F>',
+    SITEGROUND_REFRESH("0; URL = '/.well-known/sgcaptcha/?r=%2F'"),
+    SITEGROUND_REFRESH('0;url=/.well-known/sgcaptcha/'),
+    SITEGROUND_REFRESH('0,/.well-known/sgcaptcha/'),
+    SITEGROUND_REFRESH('0 /.well-known/sgcaptcha/'),
+    SITEGROUND_REFRESH('.5;/.well-known/sgcaptcha/'),
+    '<meta content="0;/.well-known/sgcaptcha/" http-equiv="refresh">',
+    SITEGROUND_REFRESH('0;https://dcfpi.org/.well-known/sgcaptcha/'),
+    SITEGROUND_REFRESH('0;//dcfpi.org/.well-known/sgcaptcha/'),
+    SITEGROUND_REFRESH('0;\\.well-known\\sgcaptcha\\'),
+    SITEGROUND_REFRESH('0;/.well-known/sgcaptcha'),
+    SITEGROUND_REFRESH('0;/.well-known/sgcaptcha?r=%2F'),
+    SITEGROUND_REFRESH('0;/.well-known/sgcaptcha#top'),
+    '<META HTTP-EQUIV="REFRESH" CONTENT="0;/.WELL-KNOWN/SGCAPTCHA/">',
+    '<meta http-equiv = "refresh" content = " 0 ; /.well-known/sgcaptcha/">',
+    `\uFEFF${SITEGROUND_CHALLENGE_HTML}`
+  ]
+  for (const html of documents) {
+    assertSiteground(t, { statusCode: 202, html }, 'html', 'javascript', html)
+  }
+})
+
+test('siteground (a sgcaptcha path a browser does not refresh to is not a challenge)', t => {
+  const documents = [
+    '<div data-content="0;/.well-known/sgcaptcha/"></div>',
+    '<meta name="description" content="0;/.well-known/sgcaptcha/">',
+    '<meta data-http-equiv="refresh" content="0;/.well-known/sgcaptcha/">',
+    '<meta http-equiv="refresh-later" content="0;/.well-known/sgcaptcha/">',
+    '<meta http-equiv="refresh" data-content="0;/.well-known/sgcaptcha/">',
+    '<metax http-equiv="refresh" content="0;/.well-known/sgcaptcha/">',
+    '<meta http-equiv="refresh"><div content="0;/.well-known/sgcaptcha/"></div>',
+    SITEGROUND_REFRESH('0/.well-known/sgcaptcha/'),
+    SITEGROUND_REFRESH(';/.well-known/sgcaptcha/'),
+    SITEGROUND_REFRESH('0;/.well-known/sgcaptcha-docs/'),
+    SITEGROUND_REFRESH('0;/help/.well-known/sgcaptcha/'),
+    SITEGROUND_REFRESH('0;/.well-known/other/')
+  ]
+  for (const html of documents) {
+    t.is(isAntibot({ statusCode: 200, html }).detected, false, html)
+  }
+})
+
+test('siteground (the javascript challenge screen served at sgcaptcha)', async t => {
+  const fixture = await loadSitegroundFixture('challenge')
+  t.is(fixture.statusCode, 200)
+  assertSiteground(t, fixture, 'headers', 'javascript', 'with headers')
+  assertSiteground(
+    t,
+    { statusCode: fixture.statusCode, html: fixture.html },
+    'html',
+    'javascript',
+    'html only'
+  )
+  assertSiteground(
+    t,
+    { statusCode: fixture.statusCode, url: fixture.url },
+    'url',
+    'javascript',
+    'url only'
+  )
+})
+
+test('siteground (the image captcha served at the well-known captcha path)', async t => {
+  const fixture = await loadSitegroundFixture('captcha')
+  t.is(fixture.statusCode, 202)
+  assertSiteground(t, fixture, 'headers', 'javascript', 'with headers')
+  assertSiteground(
+    t,
+    { statusCode: fixture.statusCode, html: fixture.html },
+    'html',
+    'captcha',
+    'html only'
+  )
+  assertSiteground(
+    t,
+    { statusCode: fixture.statusCode, url: fixture.url },
+    'url',
+    'captcha',
+    'url only'
+  )
+})
+
+test('siteground (every image source spelling under the well-known captcha path)', t => {
+  const documents = [
+    '<img src="/.well-known/captcha/343/botdetect/?get=image">',
+    "<img src='/.well-known/captcha/343/botdetect/?get=image'>",
+    '<img alt=x src=/.well-known/captcha/343/botdetect/>',
+    '<IMG SRC="/.WELL-KNOWN/CAPTCHA/343/">',
+    '<img src="https://dcfpi.org/.well-known/captcha/343/">',
+    '<img src="//dcfpi.org/.well-known/captcha/343/">',
+    '<img src="\\.well-known\\captcha\\343">',
+    '<img src="/.well-known/captcha">',
+    '<img src="/.well-known/captcha?get=image">',
+    '<img alt="x" src = "/.well-known/captcha/343/">'
+  ]
+  for (const html of documents) {
+    assertSiteground(t, { statusCode: 202, html }, 'html', 'captcha', html)
+  }
+})
+
+test('siteground (the well-known captcha path outside an image source is not a challenge)', t => {
+  const documents = [
+    '<a href="/.well-known/captcha/">Help</a>',
+    '<img data-src="/.well-known/captcha/343/">',
+    '<img src="/static/.well-known/captcha/343.png">',
+    '<img src="/.well-known/captcha-docs/343.png">',
+    '<p>src=/.well-known/captcha/</p>',
+    '<imgx src="/.well-known/captcha/343/">',
+    '<img alt="x"><span src="/.well-known/captcha/343/"></span>'
+  ]
+  for (const html of documents) {
+    t.is(isAntibot({ statusCode: 200, html }).detected, false, html)
+  }
+})
+
+test('siteground (landing on the well-known captcha url marks the image captcha)', t => {
+  const urls = [
+    'https://dcfpi.org/.well-known/captcha/?r=%2Fpost%2F',
+    'https://dcfpi.org/.well-known/captcha',
+    'https://dcfpi.org/.well-known/captcha?r=%2F',
+    'https://dcfpi.org/.well-known/captcha#top',
+    'http://dcfpi.org/.well-known/CAPTCHA/'
+  ]
+  for (const url of urls) {
+    assertSiteground(t, { statusCode: 202, url }, 'url', 'captcha', url)
+  }
+  for (const url of [
+    'https://dcfpi.org/.well-known/captcha-docs',
+    'https://dcfpi.org/help/.well-known/captcha/',
+    'https://dcfpi.org/?next=/.well-known/captcha/'
+  ]) {
+    t.is(isAntibot({ statusCode: 200, url }).detected, false, url)
   }
 })
 

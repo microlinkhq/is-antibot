@@ -1491,7 +1491,21 @@
           "technique": "javascript",
           "rules": [
             {
-              "contains": "content=\"0;/.well-known/sgcaptcha/"
+              "regex": "(?<=<meta\\b(?=[^>]*[\\s\"'/]http-equiv\\s*=\\s*[\"']?refresh(?![\\w-]))[^>]*[\\s\"'/]content\\s*=\\s*[\"']?\\s*[\\d.]+(?:\\s*[;,]\\s*|\\s+)(?:url\\s*=\\s*)?[\"']?(?:(?:https?:)?[/\\\\]{2}[^/\\\\?#\"'\\s>]+)?[/\\\\])\\.well-known[/\\\\]sgcaptcha(?![^/\\\\?#\"'\\s>])",
+              "flags": "i"
+            },
+            {
+              "contains": "sgsubmit_url"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "technique": "captcha",
+          "rules": [
+            {
+              "regex": "(?<=<img\\b[^>]*[\\s\"'/]src\\s*=\\s*[\"']?(?:(?:https?:)?[/\\\\]{2}[^/\\\\?#\"'\\s>]+)?[/\\\\])\\.well-known[/\\\\]captcha(?![^/\\\\?#\"'\\s>])",
+              "flags": "i"
             }
           ]
         },
@@ -1501,6 +1515,16 @@
           "rules": [
             {
               "regex": "^https?://[^/?#]+/\\.well-known/sgcaptcha(?:[/?#]|$)",
+              "flags": "i"
+            }
+          ]
+        },
+        {
+          "type": "url",
+          "technique": "captcha",
+          "rules": [
+            {
+              "regex": "^https?://[^/?#]+/\\.well-known/captcha(?:[/?#]|$)",
               "flags": "i"
             }
           ]
