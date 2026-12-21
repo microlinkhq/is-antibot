@@ -38,13 +38,19 @@
         {
           "type": "html",
           "technique": "waf",
-          "statusCodes": [403],
+          "statusCodes": [403, 429],
           "rules": [
             {
               "contains": "data-translate=\"block_headline\""
             },
             {
               "contains": "data-translate=\"error_desc\""
+            },
+            {
+              "regex": "<title\\b[^<>]*>[^<]*used Cloudflare to restrict access \\|"
+            },
+            {
+              "regex": "::(?:CLOUDFLARE_ERROR_(?:500S|1000S)_BOX|CAPTCHA_BOX|IM_UNDER_ATTACK_BOX|CF_WIDGET_BOX)::"
             }
           ]
         }

@@ -506,3 +506,16 @@ test('throws for invalid header rule shape', t => {
 
   t.regex(error.message, /Invalid header rule shape/)
 })
+
+test('html literals start with at most 16 distinct characters so V8 keeps the fast scan of the prefilter regex', t => {
+  const { providers } = require('../src/providers.json')
+  const firstCharacters = new Set(
+    providers
+      .flatMap(provider => provider.detections)
+      .filter(detection => detection.type === 'html')
+      .flatMap(detection => detection.rules)
+      .filter(rule => rule.contains !== undefined)
+      .map(rule => rule.contains[0].toLowerCase())
+  )
+  t.true(firstCharacters.size <= 16, [...firstCharacters].sort().join(''))
+})
