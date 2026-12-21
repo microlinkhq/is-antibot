@@ -1,3 +1,9 @@
+## 2.8.0 (2026-12-21)
+
+### Features
+
+* **siteground:** detect the sg-captcha challenge ([#114](https://github.com/microlinkhq/is-antibot/issues/114)) ([19893d9](https://github.com/microlinkhq/is-antibot/commit/19893d90929dc02dfaa2d8296ab48b2a5e610a80))
+
 ## 2.7.7 (2026-12-21)
 
 ### Bug Fixes
