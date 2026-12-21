@@ -1,3 +1,9 @@
+## 2.7.7 (2026-12-21)
+
+### Bug Fixes
+
+* **cloudflare:** detect the IP ban page and unfilled custom error pages ([#115](https://github.com/microlinkhq/is-antibot/issues/115)) ([b5b3a15](https://github.com/microlinkhq/is-antibot/commit/b5b3a151c35673714cee0b67fb810fa2a59ffb7c)), references [microlink/api#258](https://github.com/microlink/api/issues/258)
+
 ## 2.7.6 (2026-12-19)
 
 ### Bug Fixes
