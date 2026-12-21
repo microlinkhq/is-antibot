@@ -1,0 +1,67 @@
+{
+  "log": {
+    "version": "1.2",
+    "entries": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dcfpi.org/all/proposed-federal-medicaid-and-food-assistance-cuts-will-hurt-dc-residents-2/",
+          "headers": []
+        },
+        "response": {
+          "status": 202,
+          "headers": [
+            {
+              "name": "server",
+              "value": "nginx"
+            },
+            {
+              "name": "date",
+              "value": "Mon, 21 Dec 2026 08:36:53 GMT"
+            },
+            {
+              "name": "content-type",
+              "value": "text/html"
+            },
+            {
+              "name": "content-length",
+              "value": "252"
+            },
+            {
+              "name": "sg-captcha",
+              "value": "challenge"
+            },
+            {
+              "name": "x-robots-tag",
+              "value": "noindex"
+            },
+            {
+              "name": "set-cookie",
+              "value": "nevercache-b39818=Y;Max-Age=-1"
+            },
+            {
+              "name": "expires",
+              "value": "Thu, 01 Jan 1970 00:00:01 GMT"
+            },
+            {
+              "name": "cache-control",
+              "value": "no-store,no-cache,max-age=0"
+            },
+            {
+              "name": "host-header",
+              "value": "8441280b0c35cbc1147f8ba998a563a7"
+            },
+            {
+              "name": "x-proxy-cache-info",
+              "value": "DT:1"
+            }
+          ],
+          "content": {
+            "mimeType": "text/html",
+            "text": "<html><head><link rel=\"icon\" href=\"data:;\"><meta http-equiv=\"refresh\" content=\"0;/.well-known/sgcaptcha/?r=%2Fall%2Fproposed-federal-medicaid-and-food-assistance-cuts-will-hurt-dc-residents-2%2F&y=ipc:203.0.113.7:1797842213.752\"></meta></head></html>"
+          }
+        }
+      }
+    ]
+  }
+}

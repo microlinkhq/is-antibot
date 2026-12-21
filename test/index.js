@@ -191,6 +191,44 @@ test('kinsta (a page served through the edge is not a challenge)', t => {
   )
 })
 
+const SITEGROUND_CHALLENGE_HTML =
+  '<html><head><meta http-equiv="refresh" content="0;/.well-known/sgcaptcha/?r=%2Fpost%2F"></meta></head></html>'
+
+test('siteground (the sg-captcha header marks the challenge)', t => {
+  const result = isAntibot({
+    headers: { 'sg-captcha': 'challenge' },
+    statusCode: 202
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'siteground')
+  t.is(result.technique, 'javascript')
+})
+
+test('siteground (the redirect to sgcaptcha marks the challenge without the header)', t => {
+  const result = isAntibot({
+    headers: {},
+    statusCode: 202,
+    html: SITEGROUND_CHALLENGE_HTML
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'siteground')
+})
+
+test('siteground (a page from a SiteGround site is not a challenge)', t => {
+  t.is(
+    isAntibot({
+      headers: { server: 'nginx', 'x-proxy-cache-info': 'DT:1' },
+      statusCode: 200,
+      html: '<html><head><title>Post</title></head></html>'
+    }).detected,
+    false
+  )
+  t.is(
+    isAntibot({ headers: { 'sg-captcha': 'off' }, statusCode: 200 }).detected,
+    false
+  )
+})
+
 test('kinsta (a Cloudflare challenge on a Kinsta site stays Cloudflare)', t => {
   const result = isAntibot({
     headers: { ...KINSTA_EDGE_HEADERS, 'cf-mitigated': 'challenge' },

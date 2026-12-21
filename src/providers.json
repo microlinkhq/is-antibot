@@ -70,6 +70,32 @@
       ]
     },
     {
+      "name": "siteground",
+      "label": "SiteGround",
+      "category": "antibot",
+      "detections": [
+        {
+          "type": "headers",
+          "technique": "javascript",
+          "rules": [
+            {
+              "header": "sg-captcha",
+              "equals": "challenge"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "technique": "javascript",
+          "rules": [
+            {
+              "contains": "/.well-known/sgcaptcha/"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "vercel",
       "label": "Vercel",
       "category": "antibot",
