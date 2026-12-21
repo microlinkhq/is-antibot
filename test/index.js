@@ -285,6 +285,35 @@ test('siteground (every meta refresh spelling a browser follows to sgcaptcha)', 
   }
 })
 
+test('siteground (every script redirect to sgcaptcha)', t => {
+  const documents = [
+    '<script>location = "/.well-known/sgcaptcha/?r=%2F"</script>',
+    "<script>window.location.href='/.well-known/sgcaptcha/'</script>",
+    '<script>document.location . href = `/.well-known/sgcaptcha/`</script>',
+    '<script>location.replace("https://dcfpi.org/.well-known/sgcaptcha/")</script>',
+    "<script>top.location.assign( '//dcfpi.org/.well-known/sgcaptcha?r=%2F' )</script>"
+  ]
+  for (const html of documents) {
+    assertSiteground(t, { statusCode: 202, html }, 'html', 'javascript', html)
+  }
+})
+
+test('siteground (a script that only mentions sgcaptcha is not a challenge)', t => {
+  const documents = [
+    '<script>if (location == "/.well-known/sgcaptcha/") {}</script>',
+    '<script>mylocation = "/.well-known/sgcaptcha/"</script>',
+    '<script>$location = "/.well-known/sgcaptcha/"</script>',
+    '<script>location.search = "/.well-known/sgcaptcha/"</script>',
+    '<script>location = "/.well-known/sgcaptcha-docs/"</script>',
+    '<script>location = `/.well-known/sgcaptchaDocs`</script>',
+    '<script>help = "/.well-known/sgcaptcha/"</script>',
+    '<script>location.href.replace("/.well-known/sgcaptcha/", "")</script>'
+  ]
+  for (const html of documents) {
+    t.is(isAntibot({ statusCode: 200, html }).detected, false, html)
+  }
+})
+
 test('siteground (a sgcaptcha path a browser does not refresh to is not a challenge)', t => {
   const documents = [
     '<div data-content="0;/.well-known/sgcaptcha/"></div>',
@@ -356,7 +385,14 @@ test('siteground (every image source spelling under the well-known captcha path)
     '<img src="\\.well-known\\captcha\\343">',
     '<img src="/.well-known/captcha">',
     '<img src="/.well-known/captcha?get=image">',
-    '<img alt="x" src = "/.well-known/captcha/343/">'
+    '<img alt="x" src = "/.well-known/captcha/343/">',
+    '<img srcset="/.well-known/captcha/343/ 1x">',
+    '<img srcset="/a.png 1x, /.well-known/captcha/343/ 2x">',
+    '<picture><source srcset="/.well-known/captcha/343/"></picture>',
+    '<input type="image" src="/.well-known/captcha/343/">',
+    '<input src="/.well-known/captcha/343/" type=image>',
+    '<img src=" /.well-known/captcha/343/">',
+    '<img srcset=" /.well-known/captcha/343/ 1x">'
   ]
   for (const html of documents) {
     assertSiteground(t, { statusCode: 202, html }, 'html', 'captcha', html)
@@ -371,11 +407,41 @@ test('siteground (the well-known captcha path outside an image source is not a c
     '<img src="/.well-known/captcha-docs/343.png">',
     '<p>src=/.well-known/captcha/</p>',
     '<imgx src="/.well-known/captcha/343/">',
-    '<img alt="x"><span src="/.well-known/captcha/343/"></span>'
+    '<img alt="x"><span src="/.well-known/captcha/343/"></span>',
+    '<input type="text" src="/.well-known/captcha/343/">',
+    '<input type="image-x" src="/.well-known/captcha/343/">',
+    '<input data-type="image" src="/.well-known/captcha/343/">',
+    '<img src="x, /.well-known/captcha/343/">',
+    '<img data-srcset="/.well-known/captcha/343/">'
   ]
   for (const html of documents) {
     t.is(isAntibot({ statusCode: 200, html }).detected, false, html)
   }
+})
+
+test('siteground (the regexes stay linear on adversarial html)', t => {
+  const start = performance.now()
+  for (const html of [
+    `<meta http-equiv=refresh ${'content=0 /.well-known/sgcaptchaX '.repeat(
+      20000
+    )}`,
+    `<meta ${'a'.repeat(200000)}${' content=0;/.well-known/sgcaptchaX'.repeat(
+      5000
+    )}`,
+    `<meta http-equiv=refresh content="${`0${' '.repeat(
+      200
+    )}/.well-known/sgcaptchaX`.repeat(2000)}`,
+    `<script>${`location${' '.repeat(100)}=${' '.repeat(
+      100
+    )}"/.well-known/sgcaptchaX`.repeat(2000)}`,
+    `<img ${'src=/.well-known/captchaX '.repeat(20000)}`,
+    `<img ${'a'.repeat(200000)}${' src=/.well-known/captchaX'.repeat(5000)}`,
+    `<img srcset="${', '.repeat(50000)}/.well-known/captchaX`,
+    '<input /.well-known/captcha/ '.repeat(20000)
+  ]) {
+    t.is(isAntibot({ html }).detected, false)
+  }
+  t.true(performance.now() - start < 500)
 })
 
 test('siteground (landing on the well-known captcha url marks the image captcha)', t => {
