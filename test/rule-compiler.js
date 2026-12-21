@@ -112,6 +112,29 @@ test('matches a header value against a regex', t => {
   t.is(absent({ headers: {} }).detected, false)
   t.is(absent({ headers: new Headers() }).detected, false)
   t.is(absent({ headers: { 'x-refresh': 'null' } }).provider, 'test')
+  for (const flags of ['g', 'y']) {
+    const stateful = createDetector({
+      providers: [
+        {
+          name: 'test',
+          detections: [
+            {
+              type: 'headers',
+              rules: [{ header: 'x-refresh', regex: 'challenge', flags }]
+            }
+          ]
+        }
+      ]
+    })
+    for (const headers of [
+      { 'x-refresh': 'challenge' },
+      { 'x-refresh': 'challenge' },
+      { 'x-refresh': ['challenge', 'challenge'] },
+      { 'x-refresh': ['challenge', 'challenge'] }
+    ]) {
+      t.is(stateful({ headers }).provider, 'test', flags)
+    }
+  }
 })
 
 test('supports cookie, contains, regex, and status operators', t => {

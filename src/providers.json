@@ -1475,7 +1475,28 @@
       "name": "siteground",
       "label": "SiteGround",
       "category": "antibot",
+      "description": "SiteGround answers some clients with a 202 that redirects to its /.well-known/sgcaptcha JavaScript challenge, and sends clients without JavaScript to a BotDetect image captcha at /.well-known/captcha.",
       "detections": [
+        {
+          "type": "html",
+          "technique": "captcha",
+          "rules": [
+            {
+              "regex": "(?<=(?:<img|<source|(?=<input[^>]{0,1000}[\\s\"'/]type\\s*=\\s*(?:\"image\"|'image'|image(?=[\\s>])))<input)\\b[^>]{0,1000}[\\s\"'/](?:src\\s*=\\s*(?:[\"']\\s*)?|srcset\\s*=\\s*(?:[\"']\\s*)?(?:[^\"'>]{0,1000},\\s*)?)(?:(?:https?:)?[/\\\\]{2}[^/\\\\?#\"'\\s>]+)?[/\\\\])\\.well-known[/\\\\]captcha(?:(?=[/\\\\?#])|(?=[\\s>]|$)(?<=src(?:set)?\\s*=\\s*[^\\s\"'>]{0,1000})|(?=\\s*[\"'])(?<!src(?:set)?\\s*=\\s*[^\\s\"'>]{0,1000})|(?=,*\\s|,+(?:[\"'>]|$))(?<=srcset\\s*=\\s*[\"']?[^\"'>]{0,1000}))",
+              "flags": "i"
+            }
+          ]
+        },
+        {
+          "type": "url",
+          "technique": "captcha",
+          "rules": [
+            {
+              "regex": "^https?://[^/?#]+/\\.well-known/captcha(?:[/?#]|$)",
+              "flags": "i"
+            }
+          ]
+        },
         {
           "type": "headers",
           "technique": "javascript",
@@ -1496,20 +1517,7 @@
           "technique": "javascript",
           "rules": [
             {
-              "regex": "(?<=(?:(?=<meta\\b[^>]{0,1000}[\\s\"'/]http-equiv\\s*=\\s*[\"']?refresh(?![\\w-]))<meta[^>]{0,1000}[\\s\"'/]content\\s*=\\s*(?:[\"']\\s*)?[\\d.]+(?:\\s*[;,]\\s*|\\s+)(?:url\\s*=\\s*)?[\"']?|(?<![\\w$])location(?:(?:\\s*\\.\\s*href)?\\s*=|\\s*\\.\\s*(?:replace|assign)\\s*\\()\\s*[\"'`])(?:(?:https?:)?[/\\\\]{2}[^/\\\\?#\"'`\\s>]+)?[/\\\\])\\.well-known[/\\\\]sgcaptcha(?:(?=[/\\\\?#])|(?=[\\s>]|$)(?<=content\\s*=\\s*[^\\s\"'>]{0,1000})|(?=\\s*[\"'])(?<!content\\s*=\\s*[^\\s\"'>]{0,1000})|(?=\\s*`)(?<=`(?:(?:https?:)?[/\\\\]{2}[^/\\\\?#\"'`\\s>]+)?[/\\\\]\\.well-known[/\\\\]sgcaptcha))",
-              "flags": "i"
-            },
-            {
-              "contains": "sgsubmit_url"
-            }
-          ]
-        },
-        {
-          "type": "html",
-          "technique": "captcha",
-          "rules": [
-            {
-              "regex": "(?<=(?:<img|<source|(?=<input[^>]{0,1000}[\\s\"'/]type\\s*=\\s*[\"']?image(?![\\w-]))<input)\\b[^>]{0,1000}[\\s\"'/](?:src\\s*=\\s*(?:[\"']\\s*)?|srcset\\s*=\\s*(?:[\"']\\s*)?(?:[^\"'>]{0,1000},\\s*)?)(?:(?:https?:)?[/\\\\]{2}[^/\\\\?#\"'\\s>]+)?[/\\\\])\\.well-known[/\\\\]captcha(?:(?=[/\\\\?#])|(?=[\\s>]|$)(?<=src(?:set)?\\s*=\\s*[^\\s\"'>]{0,1000})|(?=\\s*[\"'])(?<!src(?:set)?\\s*=\\s*[^\\s\"'>]{0,1000})|(?=,*\\s|,+(?:[\"'>]|$))(?<=srcset\\s*=\\s*[\"']?[^\"'>]{0,1000}))",
+              "regex": "(?<=(?:(?=<meta\\b[^>]{0,1000}[\\s\"'/]http-equiv\\s*=\\s*(?:\"refresh\"|'refresh'|refresh(?=[\\s>])))<meta[^>]{0,1000}[\\s\"'/]content\\s*=\\s*(?:[\"']\\s*)?[\\d.]+(?:\\s*[;,]\\s*|\\s+)(?:url\\s*=\\s*)?[\"']?|(?<!\\.\\s*)(?<![\\w$])(?:(?:window|self|top|parent|globalThis|document)\\s*\\.\\s*)*location(?:(?:\\s*\\.\\s*href)?\\s*=|\\s*\\.\\s*(?:replace|assign)\\s*\\()\\s*[\"'`]|(?<!\\.\\s*)(?<![\\w$])sgsubmit_url\\s*=\\s*[\"'`])(?:(?:https?:)?[/\\\\]{2}[^/\\\\?#\"'`\\s>]+)?[/\\\\])\\.well-known[/\\\\]sgcaptcha(?:(?=[/\\\\?#])|(?=[\\s>]|$)(?<=content\\s*=\\s*[^\\s\"'>]{0,1000})|(?=\\s*[\"'])(?<!content\\s*=\\s*[^\\s\"'>]{0,1000})|(?=\\s*`)(?<=`(?:(?:https?:)?[/\\\\]{2}[^/\\\\?#\"'`\\s>]+)?[/\\\\]\\.well-known[/\\\\]sgcaptcha))",
               "flags": "i"
             }
           ]
@@ -1520,16 +1528,6 @@
           "rules": [
             {
               "regex": "^https?://[^/?#]+/\\.well-known/sgcaptcha(?:[/?#]|$)",
-              "flags": "i"
-            }
-          ]
-        },
-        {
-          "type": "url",
-          "technique": "captcha",
-          "rules": [
-            {
-              "regex": "^https?://[^/?#]+/\\.well-known/captcha(?:[/?#]|$)",
               "flags": "i"
             }
           ]

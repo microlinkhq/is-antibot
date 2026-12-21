@@ -348,6 +348,12 @@ test('siteground (every script redirect to sgcaptcha)', t => {
     '<script>document.location . href = `/.well-known/sgcaptcha/`</script>',
     '<script>location.replace("https://dcfpi.org/.well-known/sgcaptcha/")</script>',
     "<script>top.location.assign( '//dcfpi.org/.well-known/sgcaptcha?r=%2F' )</script>",
+    '<script>self . location = "/.well-known/sgcaptcha/"</script>',
+    '<script>parent.location.href = "/.well-known/sgcaptcha/"</script>',
+    '<script>globalThis.location = "/.well-known/sgcaptcha/"</script>',
+    '<script>window.document.location = "/.well-known/sgcaptcha/"</script>',
+    '<script>const sgsubmit_url="/.well-known/sgcaptcha/?r=%2F"</script>',
+    "<script>var sgsubmit_url = '//dcfpi.org/.well-known/sgcaptcha/'</script>",
     '<script>location = `/.well-known/sgcaptcha`</script>',
     '<script>location = "/.well-known/sgcaptcha "</script>',
     '<script>location = `/.well-known/sgcaptcha `</script>'
@@ -367,6 +373,14 @@ test('siteground (a script that only mentions sgcaptcha is not a challenge)', t 
     '<script>location = `/.well-known/sgcaptchaDocs`</script>',
     '<script>help = "/.well-known/sgcaptcha/"</script>',
     '<script>location.href.replace("/.well-known/sgcaptcha/", "")</script>',
+    '<script>const record = {}; record.location = "/.well-known/sgcaptcha/"</script>',
+    '<script>record . location = "/.well-known/sgcaptcha/"</script>',
+    '<script>myWindow.location = "/.well-known/sgcaptcha/"</script>',
+    '<script>window.record.location = "/.well-known/sgcaptcha/"</script>',
+    '<p>The challenge sets sgsubmit_url before it loads.</p>',
+    '<script>const sgsubmit_url = "/post/"</script>',
+    '<script>config.sgsubmit_url = "/.well-known/sgcaptcha/"</script>',
+    '<script>my_sgsubmit_url = "/.well-known/sgcaptcha/"</script>',
     '<script>location = "//dcfpi.org"/.well-known/sgcaptcha/</script>',
     '<script>location = `//dcfpi.org`/.well-known/sgcaptcha/</script>',
     '<script>location = "/.well-known/sgcaptcha`"</script>',
@@ -384,6 +398,10 @@ test('siteground (a sgcaptcha path a browser does not refresh to is not a challe
     '<meta name="description" content="0;/.well-known/sgcaptcha/">',
     '<meta data-http-equiv="refresh" content="0;/.well-known/sgcaptcha/">',
     '<meta http-equiv="refresh-later" content="0;/.well-known/sgcaptcha/">',
+    '<meta http-equiv="refresh/x" content="0;/.well-known/sgcaptcha/">',
+    '<meta http-equiv="refresh " content="0;/.well-known/sgcaptcha/">',
+    '<meta http-equiv=refresh/ content="0;/.well-known/sgcaptcha/">',
+    '<meta http-equiv="refresh\' content="0;/.well-known/sgcaptcha/">',
     '<meta http-equiv="refresh" data-content="0;/.well-known/sgcaptcha/">',
     '<metax http-equiv="refresh" content="0;/.well-known/sgcaptcha/">',
     '<meta http-equiv="refresh"><div content="0;/.well-known/sgcaptcha/"></div>',
@@ -434,7 +452,22 @@ test('siteground (the javascript challenge screen served at sgcaptcha)', async t
 test('siteground (the image captcha served at the well-known captcha path)', async t => {
   const fixture = await loadSitegroundFixture('captcha')
   t.is(fixture.statusCode, 202)
-  assertSiteground(t, fixture, 'headers', 'javascript', 'with headers')
+  t.is(fixture.headers['sg-captcha'], 'challenge')
+  assertSiteground(t, fixture, 'html', 'captcha', 'full response')
+  assertSiteground(
+    t,
+    { headers: fixture.headers, statusCode: fixture.statusCode },
+    'headers',
+    'javascript',
+    'headers only'
+  )
+  assertSiteground(
+    t,
+    { headers: fixture.headers, url: fixture.url },
+    'url',
+    'captcha',
+    'headers and url'
+  )
   assertSiteground(
     t,
     { statusCode: fixture.statusCode, html: fixture.html },
@@ -468,6 +501,8 @@ test('siteground (every image source spelling under the well-known captcha path)
     '<picture><source srcset="/.well-known/captcha/343/"></picture>',
     '<input type="image" src="/.well-known/captcha/343/">',
     '<input src="/.well-known/captcha/343/" type=image>',
+    "<input type='IMAGE' src=/.well-known/captcha/343/>",
+    '<input type=image src=/.well-known/captcha/343/>',
     '<img src=" /.well-known/captcha/343/">',
     '<img srcset=" /.well-known/captcha/343/ 1x">',
     "<img src='/.well-known/captcha'>",
@@ -500,6 +535,10 @@ test('siteground (the well-known captcha path outside an image source is not a c
     '<img alt="x"><span src="/.well-known/captcha/343/"></span>',
     '<input type="text" src="/.well-known/captcha/343/">',
     '<input type="image-x" src="/.well-known/captcha/343/">',
+    '<input type="image/png" src="/.well-known/captcha/343/">',
+    '<input type="image " src="/.well-known/captcha/343/">',
+    '<input type=image/ src="/.well-known/captcha/343/">',
+    '<input type="image\' src="/.well-known/captcha/343/">',
     '<input data-type="image" src="/.well-known/captcha/343/">',
     '<img src="x, /.well-known/captcha/343/">',
     '<img data-srcset="/.well-known/captcha/343/">',
@@ -543,6 +582,9 @@ test('siteground (the regexes stay linear on adversarial html)', t => {
     `<img ${'src=/.well-known/captchaX '.repeat(20000)}`,
     `<img ${'a'.repeat(200000)}${' src=/.well-known/captchaX'.repeat(5000)}`,
     `<img srcset="${', '.repeat(50000)}/.well-known/captchaX`,
+    `<script>${'window.'.repeat(50000)}location = "/.well-known/sgcaptchaX"`,
+    `.${' '.repeat(200)}location = "/.well-known/sgcaptcha/";`.repeat(3000),
+    'x.sgsubmit_url = "/.well-known/sgcaptcha/";'.repeat(20000),
     '<input /.well-known/captcha/ '.repeat(20000)
   ]) {
     t.is(isAntibot({ html }).detected, false)

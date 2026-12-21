@@ -313,7 +313,11 @@ const compileHeaderRule = rule => {
 
   if (typeof rule.regex === 'string') {
     const regex = createRegExp(rule.regex, rule.flags ?? '')
-    const matches = value => typeof value === 'string' && regex.test(value)
+    const matches = value => {
+      if (typeof value !== 'string') return false
+      regex.lastIndex = 0
+      return regex.test(value)
+    }
     return ({ getHeader }) => {
       const value = getHeader(rule.header)
       return Array.isArray(value) ? value.some(matches) : matches(value)
