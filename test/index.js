@@ -2915,14 +2915,19 @@ test('cloudflare (the IP ban template on a 200 is not a block)', t => {
   )
 })
 
-test('cloudflare (a page quoting the IP ban title in its text is not a block)', t => {
-  const html =
-    '<html><head><title>Why do I see Access denied?</title></head><body><p>The page said "Access denied | example.com used Cloudflare to restrict access".</p></body></html>'
-  t.is(
-    isAntibot({ html, statusCode: 403, headers: CLOUDFLARE_EDGE_HEADERS })
-      .detected,
-    false
-  )
+test('cloudflare (a page quoting the IP ban title is not a block)', t => {
+  const pages = [
+    '<html><head><title>Why do I see Access denied?</title></head><body><p>Access denied | example.com used Cloudflare to restrict access | example.com | Cloudflare</p></body></html>',
+    '<html><head><title>Why my shop used Cloudflare to restrict access</title></head><body><p>A post about firewall rules.</p></body></html>'
+  ]
+  for (const html of pages) {
+    t.is(
+      isAntibot({ html, statusCode: 403, headers: CLOUDFLARE_EDGE_HEADERS })
+        .detected,
+      false,
+      html
+    )
+  }
 })
 
 const CLOUDFLARE_CUSTOM_PAGE_TOKENS = [
