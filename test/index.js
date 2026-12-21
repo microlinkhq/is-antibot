@@ -2930,6 +2930,17 @@ test('cloudflare (a page quoting the IP ban title is not a block)', t => {
   }
 })
 
+test('cloudflare (many title tag starts on a 403 are read without backtracking)', t => {
+  t.is(
+    isAntibot({
+      html: '<title '.repeat(1e5),
+      statusCode: 403,
+      headers: CLOUDFLARE_EDGE_HEADERS
+    }).detected,
+    false
+  )
+})
+
 const CLOUDFLARE_CUSTOM_PAGE_TOKENS = [
   '::CLOUDFLARE_ERROR_500S_BOX::',
   '::CLOUDFLARE_ERROR_1000S_BOX::',
