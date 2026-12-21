@@ -255,6 +255,9 @@ test('siteground (a Refresh header to sgcaptcha marks the challenge)', t => {
     '0 //dcfpi.org/.well-known/sgcaptcha#top',
     '0;\\.well-known\\sgcaptcha\\',
     '0;URL=/.WELL-KNOWN/SGCAPTCHA/',
+    "0;url='/.well-known/sgcaptcha'",
+    '0;url="/.well-known/sgcaptcha"',
+    '0;/.well-known/sgcaptcha ',
     ['5', '0;/.well-known/sgcaptcha/']
   ]
   for (const refresh of values) {
@@ -285,6 +288,11 @@ test('siteground (a Refresh header elsewhere is not a challenge)', t => {
     '0;/help/.well-known/sgcaptcha/',
     '0;https://dcfpi.org/help/.well-known/sgcaptcha/',
     '0;//dcfpi.org?next/.well-known/sgcaptcha/',
+    '0;//dcfpi.org#next/.well-known/sgcaptcha/',
+    "0;'//dcfpi.org'/.well-known/sgcaptcha/",
+    '0;//dcfpi.org /.well-known/sgcaptcha/',
+    '0;/.well-known/sgcaptcha x',
+    '0;/.well-known/sgcaptcha>',
     ['5', '0;/post/']
   ]
   for (const refresh of values) {

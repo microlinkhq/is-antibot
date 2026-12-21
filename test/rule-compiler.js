@@ -96,6 +96,22 @@ test('matches a header value against a regex', t => {
     insensitive({ headers: { 'x-refresh': '0;/CHALLENGE' } }).provider,
     'test'
   )
+  const absent = createDetector({
+    providers: [
+      {
+        name: 'test',
+        detections: [
+          {
+            type: 'headers',
+            rules: [{ header: 'x-refresh', regex: '^(?:undefined|null)$' }]
+          }
+        ]
+      }
+    ]
+  })
+  t.is(absent({ headers: {} }).detected, false)
+  t.is(absent({ headers: new Headers() }).detected, false)
+  t.is(absent({ headers: { 'x-refresh': 'null' } }).provider, 'test')
 })
 
 test('supports cookie, contains, regex, and status operators', t => {
