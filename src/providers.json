@@ -92,6 +92,16 @@
               "contains": "/.well-known/sgcaptcha/"
             }
           ]
+        },
+        {
+          "type": "url",
+          "technique": "javascript",
+          "rules": [
+            {
+              "regex": "^https?://[^/?#]+/\\.well-known/sgcaptcha(?:[/?#]|$)",
+              "flags": "i"
+            }
+          ]
         }
       ]
     },

@@ -191,44 +191,6 @@ test('kinsta (a page served through the edge is not a challenge)', t => {
   )
 })
 
-const SITEGROUND_CHALLENGE_HTML =
-  '<html><head><meta http-equiv="refresh" content="0;/.well-known/sgcaptcha/?r=%2Fpost%2F"></meta></head></html>'
-
-test('siteground (the sg-captcha header marks the challenge)', t => {
-  const result = isAntibot({
-    headers: { 'sg-captcha': 'challenge' },
-    statusCode: 202
-  })
-  t.is(result.detected, true)
-  t.is(result.provider, 'siteground')
-  t.is(result.technique, 'javascript')
-})
-
-test('siteground (the redirect to sgcaptcha marks the challenge without the header)', t => {
-  const result = isAntibot({
-    headers: {},
-    statusCode: 202,
-    html: SITEGROUND_CHALLENGE_HTML
-  })
-  t.is(result.detected, true)
-  t.is(result.provider, 'siteground')
-})
-
-test('siteground (a page from a SiteGround site is not a challenge)', t => {
-  t.is(
-    isAntibot({
-      headers: { server: 'nginx', 'x-proxy-cache-info': 'DT:1' },
-      statusCode: 200,
-      html: '<html><head><title>Post</title></head></html>'
-    }).detected,
-    false
-  )
-  t.is(
-    isAntibot({ headers: { 'sg-captcha': 'off' }, statusCode: 200 }).detected,
-    false
-  )
-})
-
 test('kinsta (a Cloudflare challenge on a Kinsta site stays Cloudflare)', t => {
   const result = isAntibot({
     headers: { ...KINSTA_EDGE_HEADERS, 'cf-mitigated': 'challenge' },
@@ -236,6 +198,93 @@ test('kinsta (a Cloudflare challenge on a Kinsta site stays Cloudflare)', t => {
   })
   t.is(result.provider, 'cloudflare')
   t.is(result.technique, 'javascript')
+})
+
+const SITEGROUND_CHALLENGE_HTML =
+  '<html><head><meta http-equiv="refresh" content="0;/.well-known/sgcaptcha/?r=%2Fpost%2F"></meta></head></html>'
+
+const SITEGROUND_CHALLENGE_URL =
+  'https://dcfpi.org/.well-known/sgcaptcha/?r=%2Fpost%2F'
+
+test('siteground (the sg-captcha header marks the challenge)', t => {
+  for (const statusCode of [202, 200]) {
+    const result = isAntibot({
+      headers: { 'sg-captcha': 'challenge' },
+      statusCode
+    })
+    t.is(result.detected, true, `status ${statusCode}`)
+    t.is(result.provider, 'siteground', `status ${statusCode}`)
+    t.is(result.detection, 'headers', `status ${statusCode}`)
+    t.is(result.technique, 'javascript', `status ${statusCode}`)
+  }
+})
+
+test('siteground (the redirect to sgcaptcha marks the challenge without the header)', t => {
+  for (const statusCode of [202, 200]) {
+    const result = isAntibot({
+      headers: {},
+      statusCode,
+      html: SITEGROUND_CHALLENGE_HTML
+    })
+    t.is(result.detected, true, `status ${statusCode}`)
+    t.is(result.provider, 'siteground', `status ${statusCode}`)
+    t.is(result.detection, 'html', `status ${statusCode}`)
+    t.is(result.technique, 'javascript', `status ${statusCode}`)
+  }
+})
+
+test('siteground (landing on the sgcaptcha url marks the challenge)', t => {
+  const urls = [
+    SITEGROUND_CHALLENGE_URL,
+    'https://dcfpi.org/.well-known/sgcaptcha/',
+    'https://dcfpi.org/.well-known/sgcaptcha',
+    'https://dcfpi.org/.well-known/sgcaptcha?r=%2Fpost%2F',
+    'https://dcfpi.org/.well-known/sgcaptcha#top',
+    'https://dcfpi.org/.well-known/sgcaptcha/submit',
+    'http://dcfpi.org/.well-known/sgcaptcha/',
+    'https://dcfpi.org/.well-known/SGCAPTCHA/?r=%2Fpost%2F',
+    `\uFEFF${SITEGROUND_CHALLENGE_URL}`
+  ]
+  for (const url of urls) {
+    const result = isAntibot({ statusCode: 200, url })
+    t.is(result.detected, true, url)
+    t.is(result.provider, 'siteground', url)
+    t.is(result.detection, 'url', url)
+    t.is(result.technique, 'javascript', url)
+  }
+})
+
+test('siteground (sgcaptcha outside the well-known pathname is not a challenge)', t => {
+  const urls = [
+    'https://dcfpi.org/search?next=/.well-known/sgcaptcha/',
+    'https://dcfpi.org?next=/.well-known/sgcaptcha/',
+    'https://dcfpi.org#/.well-known/sgcaptcha/',
+    'https://dcfpi.org/help/.well-known/sgcaptcha/',
+    `https://dcfpi.org/proxy?next=${SITEGROUND_CHALLENGE_URL}`,
+    'https://dcfpi.org/.well-known/sgcaptcha-docs',
+    'https://dcfpi.org/xwell-known/sgcaptcha/'
+  ]
+  for (const url of urls) {
+    t.is(isAntibot({ statusCode: 200, url }).detected, false, url)
+  }
+})
+
+test('siteground (a page from a SiteGround site is not a challenge)', t => {
+  for (const statusCode of [200, 202]) {
+    t.is(
+      isAntibot({
+        headers: { server: 'nginx', 'x-proxy-cache-info': 'DT:1' },
+        statusCode,
+        html: '<html><head><title>Post</title></head></html>'
+      }).detected,
+      false,
+      `status ${statusCode}`
+    )
+  }
+  t.is(
+    isAntibot({ headers: { 'sg-captcha': 'off' }, statusCode: 200 }).detected,
+    false
+  )
 })
 
 const ELSEVIER_COOKIE_ABSENT_URL =
