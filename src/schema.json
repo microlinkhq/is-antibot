@@ -144,6 +144,9 @@
           "$ref": "#/$defs/headerExistsExcept"
         },
         {
+          "$ref": "#/$defs/headerRegex"
+        },
+        {
           "$ref": "#/$defs/headerNamePattern"
         },
         {
@@ -237,6 +240,26 @@
         },
         "except": {
           "type": "string"
+        }
+      }
+    },
+    "headerRegex": {
+      "type": "object",
+      "description": "Match when a response header value matches the regex. An array value matches when any item does. Used for headers with a grammar (e.g. a Refresh header pointing at a challenge path).",
+      "required": ["header", "regex"],
+      "additionalProperties": false,
+      "properties": {
+        "header": {
+          "type": "string"
+        },
+        "regex": {
+          "type": "string",
+          "format": "regex"
+        },
+        "flags": {
+          "type": "string",
+          "pattern": "^[imsu]*$",
+          "default": ""
         }
       }
     },

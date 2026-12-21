@@ -311,6 +311,19 @@ const compileHeaderRule = rule => {
     }
   }
 
+  if (typeof rule.regex === 'string') {
+    const regex = createRegExp(rule.regex, rule.flags ?? '')
+    const matches = value => {
+      if (typeof value !== 'string') return false
+      regex.lastIndex = 0
+      return regex.test(value)
+    }
+    return ({ getHeader }) => {
+      const value = getHeader(rule.header)
+      return Array.isArray(value) ? value.some(matches) : matches(value)
+    }
+  }
+
   if (typeof rule.headerNamePattern === 'string') {
     const regex = createRegExp(rule.headerNamePattern, rule.flags ?? '')
     return ({ headerNames }) => headerNames().some(name => regex.test(name))
