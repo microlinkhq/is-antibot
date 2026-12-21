@@ -2951,6 +2951,16 @@ test('cloudflare (403 custom error or challenge page with its token unfilled)', 
   }
 })
 
+test('cloudflare (css on a token-like class name is not an unfilled custom page)', t => {
+  const html =
+    '<html><head><style>.captcha_box::before,#cf_widget_box::after,.im_under_attack_box::marker,.cloudflare_error_1000s_box::before{content:""}</style></head><body><div class="captcha_box"></div></body></html>'
+  t.is(
+    isAntibot({ html, statusCode: 403, headers: CLOUDFLARE_EDGE_HEADERS })
+      .detected,
+    false
+  )
+})
+
 test('cloudflare (a custom error page served on a 200 is not a block)', t => {
   t.is(
     isAntibot({
