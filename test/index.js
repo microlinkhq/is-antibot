@@ -343,7 +343,10 @@ test('siteground (every meta refresh spelling a browser follows to sgcaptcha)', 
     SITEGROUND_REFRESH("0;url='/.well-known/sgcaptcha'"),
     '<meta http-equiv=refresh content=0;/.well-known/sgcaptcha>',
     '<meta http-equiv=refresh content=0;/.well-known/sgcaptcha data-x>',
-    SITEGROUND_REFRESH('0;https://dcfpi.org:8443/.well-known/sgcaptcha/')
+    SITEGROUND_REFRESH('0;https://dcfpi.org:8443/.well-known/sgcaptcha/'),
+    SITEGROUND_REFRESH('0;/.well-known/sgcaptcha '),
+    SITEGROUND_REFRESH("0;url='/.well-known/sgcaptcha ' "),
+    '<meta http-equiv=refresh content=0;/.well-known/sgcaptcha'
   ]
   for (const html of documents) {
     assertSiteground(t, { statusCode: 202, html }, 'html', 'javascript', html)
@@ -357,7 +360,9 @@ test('siteground (every script redirect to sgcaptcha)', t => {
     '<script>document.location . href = `/.well-known/sgcaptcha/`</script>',
     '<script>location.replace("https://dcfpi.org/.well-known/sgcaptcha/")</script>',
     "<script>top.location.assign( '//dcfpi.org/.well-known/sgcaptcha?r=%2F' )</script>",
-    '<script>location = `/.well-known/sgcaptcha`</script>'
+    '<script>location = `/.well-known/sgcaptcha`</script>',
+    '<script>location = "/.well-known/sgcaptcha "</script>',
+    '<script>location = `/.well-known/sgcaptcha `</script>'
   ]
   for (const html of documents) {
     assertSiteground(t, { statusCode: 202, html }, 'html', 'javascript', html)
@@ -376,7 +381,9 @@ test('siteground (a script that only mentions sgcaptcha is not a challenge)', t 
     '<script>location.href.replace("/.well-known/sgcaptcha/", "")</script>',
     '<script>location = "//dcfpi.org"/.well-known/sgcaptcha/</script>',
     '<script>location = `//dcfpi.org`/.well-known/sgcaptcha/</script>',
-    '<script>location = "/.well-known/sgcaptcha`"</script>'
+    '<script>location = "/.well-known/sgcaptcha`"</script>',
+    '<script>location = "/.well-known/sgcaptcha x"</script>',
+    '<script>location = `/.well-known/sgcaptcha x`</script>'
   ]
   for (const html of documents) {
     t.is(isAntibot({ statusCode: 200, html }).detected, false, html)
@@ -405,7 +412,11 @@ test('siteground (a sgcaptcha path a browser does not refresh to is not a challe
     SITEGROUND_REFRESH('0;https://dcfpi.org/help/.well-known/sgcaptcha/'),
     SITEGROUND_REFRESH('0;https:\\\\dcfpi.org\\help\\.well-known\\sgcaptcha\\'),
     SITEGROUND_REFRESH('0;/.well-known/other/'),
-    SITEGROUND_REFRESH('0;/.well-known/sgcaptcha`x')
+    SITEGROUND_REFRESH('0;/.well-known/sgcaptcha`x'),
+    SITEGROUND_REFRESH('0;/.well-known/sgcaptcha x'),
+    SITEGROUND_REFRESH('0;/.well-known/sgcaptcha>x'),
+    "<meta http-equiv=refresh content=0;/.well-known/sgcaptcha'x>",
+    '<meta http-equiv=refresh content=0;/.well-known/sgcaptcha"x>'
   ]
   for (const html of documents) {
     t.is(isAntibot({ statusCode: 200, html }).detected, false, html)
@@ -475,7 +486,11 @@ test('siteground (every image source spelling under the well-known captcha path)
     '<img src=/.well-known/captcha>',
     '<img srcset="/.well-known/captcha 1x">',
     '<img src="/.well-known/captcha#x">',
-    '<img src="//dcfpi.org:8443/.well-known/captcha/343/">'
+    '<img src="//dcfpi.org:8443/.well-known/captcha/343/">',
+    '<img src="/.well-known/captcha ">',
+    '<img srcset=/.well-known/captcha>',
+    '<img src=/.well-known/captcha alt=x>',
+    '<img src=/.well-known/captcha'
   ]
   for (const html of documents) {
     assertSiteground(t, { statusCode: 202, html }, 'html', 'captcha', html)
@@ -505,7 +520,11 @@ test('siteground (the well-known captcha path outside an image source is not a c
     '<img src="//dcfpi.org"/.well-known/captcha/343/>',
     "<img src='//dcfpi.org'/.well-known/captcha/343/>",
     '<img src=//dcfpi.org>/.well-known/captcha/343/',
-    '<img src="/.well-known/captcha`/343/">'
+    '<img src="/.well-known/captcha`/343/">',
+    '<img src="/.well-known/captcha x">',
+    '<img src="/.well-known/captcha>x">',
+    "<img src=/.well-known/captcha'x>",
+    '<img srcset=/.well-known/captcha"x>'
   ]
   for (const html of documents) {
     t.is(isAntibot({ statusCode: 200, html }).detected, false, html)
