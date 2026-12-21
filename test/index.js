@@ -385,6 +385,7 @@ test('siteground (a script that only mentions sgcaptcha is not a challenge)', t 
     '<script>location.href.replace("/.well-known/sgcaptcha/", "")</script>',
     '<script>const record = {}; record.location = "/.well-known/sgcaptcha/"</script>',
     '<script>record /* x */ .location = "/.well-known/sgcaptcha/"</script>',
+    '<script>window/*a*/;record/*b*/.location = "/.well-known/sgcaptcha/"</script>',
     '<script>record. /* x */ location = "/.well-known/sgcaptcha/"</script>',
     '<script>record. // x\n location = "/.well-known/sgcaptcha/"</script>',
     '<script>record // x\n.location = "/.well-known/sgcaptcha/"</script>',
