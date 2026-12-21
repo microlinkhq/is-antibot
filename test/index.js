@@ -247,6 +247,55 @@ const assertSiteground = (t, input, detection, technique, label) => {
 const loadSitegroundFixture = name =>
   loadFixture(path.join(__dirname, `../providers/siteground/${name}.json`))
 
+test('siteground (a Refresh header to sgcaptcha marks the challenge)', t => {
+  const values = [
+    '0;/.well-known/sgcaptcha/?r=%2F',
+    "0; URL = '/.well-known/sgcaptcha/'",
+    ' .5, https://dcfpi.org/.well-known/sgcaptcha',
+    '0 //dcfpi.org/.well-known/sgcaptcha#top',
+    '0;\\.well-known\\sgcaptcha\\',
+    '0;URL=/.WELL-KNOWN/SGCAPTCHA/',
+    ['5', '0;/.well-known/sgcaptcha/']
+  ]
+  for (const refresh of values) {
+    assertSiteground(
+      t,
+      { headers: { refresh }, statusCode: 200 },
+      'headers',
+      'javascript',
+      JSON.stringify(refresh)
+    )
+  }
+  assertSiteground(
+    t,
+    { headers: new Headers({ Refresh: '0;/.well-known/sgcaptcha/' }) },
+    'headers',
+    'javascript',
+    'Headers instance'
+  )
+})
+
+test('siteground (a Refresh header elsewhere is not a challenge)', t => {
+  const values = [
+    '0;/post/',
+    '0/.well-known/sgcaptcha/',
+    ';/.well-known/sgcaptcha/',
+    'next 0;/.well-known/sgcaptcha/',
+    '0;/.well-known/sgcaptcha-docs/',
+    '0;/help/.well-known/sgcaptcha/',
+    '0;https://dcfpi.org/help/.well-known/sgcaptcha/',
+    '0;//dcfpi.org?next/.well-known/sgcaptcha/',
+    ['5', '0;/post/']
+  ]
+  for (const refresh of values) {
+    t.is(
+      isAntibot({ headers: { refresh }, statusCode: 200 }).detected,
+      false,
+      JSON.stringify(refresh)
+    )
+  }
+})
+
 test('siteground (the redirect to sgcaptcha marks the challenge without the header)', t => {
   for (const statusCode of [202, 200]) {
     assertSiteground(

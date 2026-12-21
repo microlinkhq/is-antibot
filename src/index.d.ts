@@ -83,6 +83,7 @@ declare namespace isAntibot {
     | { header: string; startsWith: string }
     | { header: string; exists: true; except?: string }
     | { header: string; oneOf: string[] }
+    | { header: string; regex: string; flags?: string }
     | { headerNamePattern: string; flags?: string }
     | { cookie: string }
     | { contains: string }

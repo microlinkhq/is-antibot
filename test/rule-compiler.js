@@ -50,6 +50,54 @@ test('supports header operators', t => {
   t.is(detect({ headers: { 'x-abc12345-a': '1' } }).provider, 'test')
 })
 
+test('matches a header value against a regex', t => {
+  const detect = createDetector({
+    providers: [
+      {
+        name: 'test',
+        detections: [
+          {
+            type: 'headers',
+            rules: [{ header: 'X-Refresh', regex: '^\\d+;/challenge' }]
+          }
+        ]
+      }
+    ]
+  })
+  t.is(detect({ headers: { 'x-refresh': '0;/challenge' } }).provider, 'test')
+  t.is(
+    detect({ headers: { 'x-refresh': ['5', '0;/challenge'] } }).provider,
+    'test'
+  )
+  t.is(
+    detect({ headers: new Headers({ 'x-refresh': '0;/challenge' }) }).provider,
+    'test'
+  )
+  t.is(detect({ headers: { 'x-refresh': '0;/CHALLENGE' } }).detected, false)
+  t.is(detect({ headers: { 'x-refresh': 'go 0;/challenge' } }).detected, false)
+  t.is(detect({ headers: { 'x-refresh': ['5', '10'] } }).detected, false)
+  t.is(detect({ headers: { 'x-refresh': [] } }).detected, false)
+  t.is(detect({ headers: new Headers() }).detected, false)
+  t.is(detect({ headers: {} }).detected, false)
+  const insensitive = createDetector({
+    providers: [
+      {
+        name: 'test',
+        detections: [
+          {
+            type: 'headers',
+            rules: [{ header: 'x-refresh', regex: '/challenge', flags: 'i' }]
+          }
+        ]
+      }
+    ]
+  })
+  t.is(
+    insensitive({ headers: { 'x-refresh': '0;/CHALLENGE' } }).provider,
+    'test'
+  )
+})
+
 test('supports cookie, contains, regex, and status operators', t => {
   const detect = createDetector({
     providers: [

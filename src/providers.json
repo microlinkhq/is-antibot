@@ -1483,6 +1483,11 @@
             {
               "header": "sg-captcha",
               "oneOf": ["challenge"]
+            },
+            {
+              "header": "refresh",
+              "regex": "^\\s*[\\d.]+(?:\\s*[;,]\\s*|\\s+)(?:url\\s*=\\s*)?[\"']?(?:(?:https?:)?[/\\\\]{2}[^/\\\\?#\"'\\s>]+)?[/\\\\]\\.well-known[/\\\\]sgcaptcha(?![^/\\\\?#\"'\\s>])",
+              "flags": "i"
             }
           ]
         },
