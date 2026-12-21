@@ -47,19 +47,22 @@
               "contains": "data-translate=\"error_desc\""
             },
             {
-              "contains": "used Cloudflare to restrict access | "
+              "contains": "Cloudflare to restrict access | "
             },
             {
-              "contains": "::CLOUDFLARE_ERROR_"
+              "contains": "CLOUDFLARE_ERROR_500S_BOX::"
             },
             {
-              "contains": "::CAPTCHA_BOX::"
+              "contains": "CLOUDFLARE_ERROR_1000S_BOX::"
             },
             {
-              "contains": "::IM_UNDER_ATTACK_BOX::"
+              "contains": "CAPTCHA_BOX::"
             },
             {
-              "contains": "::CF_WIDGET_BOX::"
+              "contains": "_UNDER_ATTACK_BOX::"
+            },
+            {
+              "contains": "CF_WIDGET_BOX::"
             }
           ]
         }
