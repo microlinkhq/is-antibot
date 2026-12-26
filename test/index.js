@@ -2604,6 +2604,24 @@ test('youtube (a localized sign-in wall without a private video is a wall)', t =
   }
 })
 
+test('youtube (only an error alert or a rendered results list clears the wall)', t => {
+  for (const data of [
+    '{"preloadMessageNames":["alertRenderer","microformatDataRenderer"]}',
+    '{"preloadMessageNames":["twoColumnSearchResultsRenderer","sectionListRenderer"]}',
+    '{"alerts":[{"alertRenderer":{"type":"INFO"}}]}'
+  ]) {
+    const html = youtubeWatchPage(
+      `{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm you’re not a bot"}};var ytInitialData = ${data};var rest = {`
+    )
+    const result = isAntibot({
+      html,
+      url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
+      statusCode: 200
+    })
+    t.is(result.detected, true, data)
+  }
+})
+
 test('anubis (html anubis_challenge script tag)', t => {
   const html =
     '<script id="anubis_challenge" type="application/json">{"rules":{"algorithm":"metarefresh"}}</script>'
