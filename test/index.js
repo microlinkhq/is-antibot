@@ -1828,6 +1828,8 @@ test('cloudflare-turnstile (a title tag that is not the document title is not re
     t.true(isTurnstileOn200(`${embedded}${WALL_TITLE}${TURNSTILE_WIDGET}`), tag)
     const hidden = `${lookalike}<title>A real page</title><${tag}></${tag}>`
     t.false(isTurnstileOn200(`${TURNSTILE_WIDGET}${hidden}${WALL_TITLE}`), tag)
+    const endInAttribute = `<${tag} data-end="</${tag}>">${WALL_TITLE}</${tag}>`
+    t.false(isTurnstileOn200(`${TURNSTILE_WIDGET}${endInAttribute}`), tag)
   }
 })
 
@@ -1846,6 +1848,10 @@ test('cloudflare-turnstile (only the first title is read)', t => {
     'malformed end tag': '</ <title>Just a moment>',
     'double quoted attribute': `<div data-x="${WALL_TITLE}"></div>`,
     'single quoted attribute': `<div data-x = '${WALL_TITLE}'></div>`,
+    'svg with an unquoted value ending in a slash': `<svg data-x=a/>${WALL_TITLE}</svg>`,
+    'svg with a quoted value ending in a slash': `<svg data-x="/>">${WALL_TITLE}</svg>`,
+    'self-closing template': `<template/>${WALL_TITLE}`,
+    'svg whose unquoted value is a slash': `<svg a=/>${WALL_TITLE}</svg>`,
     plaintext: `<plaintext></plaintext>${WALL_TITLE}`
   }
   for (const [name, page] of Object.entries(pages)) {
@@ -1870,7 +1876,10 @@ test('cloudflare-turnstile (markup ahead of the document title does not hide it)
     'unquoted attribute': '<meta name=a content=b>',
     'quoted attribute holding a bracket': '<meta content="a>b">',
     'single quoted attribute holding a bracket': "<meta content='a>b'>",
-    'equals sign in text': 'a = b'
+    'equals sign in text': 'a = b',
+    'self-closing svg': '<svg/>',
+    'self-closing math': '<math />',
+    'self-closing svg with attributes': '<svg a="x>y" b=\'z\' c=d e= f/g />'
   }
   for (const [name, head] of Object.entries(heads)) {
     t.true(isTurnstileOn200(`${head}${WALL_TITLE}${TURNSTILE_WIDGET}`), name)
@@ -1895,6 +1904,10 @@ test('cloudflare-turnstile (unclosed markup is read without backtracking)', t =>
     '<title ="',
     '<!--',
     '<?',
+    '<svg ',
+    '<svg a=b ',
+    '<svg/>',
+    '<script a="">',
     '<script ',
     '="'
   ]
