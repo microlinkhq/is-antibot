@@ -1,3 +1,9 @@
+## 2.8.6 (2026-12-26)
+
+### Bug Fixes
+
+* **cloudflare-turnstile:** read a challenge phrase only from the title of a served page ([#118](https://github.com/microlinkhq/is-antibot/issues/118)) ([d581671](https://github.com/microlinkhq/is-antibot/commit/d581671a979dfc5599106d8ca34dd8ec28714837))
+
 ## 2.8.5 (2026-12-26)
 
 ### Bug Fixes
