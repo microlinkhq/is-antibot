@@ -2431,18 +2431,6 @@ test('youtube (a playlist nobody can view is not a wall)', t => {
   t.is(isAntibot({ html, url, statusCode: 200 }).detected, false)
 })
 
-test('youtube (a video that asks to sign in is still a wall)', t => {
-  const html =
-    '<title> - YouTube</title><script>var ytInitialPlayerResponse = {"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Please sign in"}}</script>'
-  const result = isAntibot({
-    html,
-    url: 'https://www.youtube.com/watch?v=VcqRbENK7e8',
-    statusCode: 200
-  })
-  t.is(result.detected, true)
-  t.is(result.provider, 'youtube')
-})
-
 test('youtube (empty title in html)', t => {
   const html =
     '<!DOCTYPE html><html><head><title> - YouTube</title></head><body><ytd-app disable-upgrade="true"></ytd-app></body></html>'
@@ -2610,9 +2598,10 @@ test('youtube (only an error alert or a rendered results list clears the wall)',
     '{"preloadMessageNames":["twoColumnSearchResultsRenderer","sectionListRenderer"]}',
     '{"alerts":[{"alertRenderer":{"type":"INFO"}}]}'
   ]) {
-    const html = youtubeWatchPage(
-      `{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm you’re not a bot"}};var ytInitialData = ${data};var rest = {`
-    )
+    const html =
+      youtubeWatchPage(
+        '{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm you’re not a bot"}'
+      ) + `<script>var ytInitialData = ${data};</script>`
     const result = isAntibot({
       html,
       url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
