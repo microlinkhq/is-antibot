@@ -3344,6 +3344,10 @@ test('akamai (access denied body in the shapes a browser hands back)', t => {
 test('akamai (access denied body missing one of its parts is not a block)', t => {
   const parts = {
     body: ['<BODY>', '<DIV>'],
+    'only styles': [
+      '<BODY>',
+      '<BODY><style>a{}</style><p>Quoted below</p><style>b{}</style>'
+    ],
     heading: ['<H1>Access Denied</H1>', '<H1>Forbidden</H1>'],
     sentence: ["You don't have permission to access", 'You may not open'],
     server: ['on this server.', 'on this site.'],
