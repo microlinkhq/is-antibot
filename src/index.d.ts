@@ -98,6 +98,7 @@ declare namespace isAntibot {
     domainWithoutSuffix?: string
     fallback?: true
     statusCodes?: number[]
+    requiredHeaders?: string[]
     unlessHeaders?: string[]
     unlessHtml?: string[]
     rules: DetectionRule[]

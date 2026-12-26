@@ -3125,6 +3125,75 @@ test('cloudflare (block page template on a 200 is not a block)', t => {
   )
 })
 
+const CLOUDFLARE_EDGE_BLOCK_HEADERS = {
+  'cache-control':
+    'private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0',
+  'cf-ray': 'a70297140d2b985c-EWR',
+  expires: 'Thu, 01 Jan 1970 00:00:01 GMT',
+  'referrer-policy': 'same-origin',
+  server: 'cloudflare',
+  'x-frame-options': 'SAMEORIGIN'
+}
+
+test('cloudflare (a block page the site restyled is told by the edge headers)', t => {
+  const titles = [
+    'Access blocked | Mecum Auctions',
+    'Access Blocked - The Strong National Museum of Play',
+    'Attention Required!'
+  ]
+  for (const title of titles) {
+    for (const statusCode of [403, 429]) {
+      const result = isAntibot({
+        html: `<title>${title}</title>`,
+        headers: CLOUDFLARE_EDGE_BLOCK_HEADERS,
+        statusCode
+      })
+      t.is(result.detected, true, title)
+      t.is(result.provider, 'cloudflare', title)
+      t.is(result.detection, 'headers', title)
+      t.is(result.technique, 'waf', title)
+    }
+  }
+})
+
+test('cloudflare (the edge headers without cf-ray are not attributed to cloudflare)', t => {
+  const { 'cf-ray': _, ...headers } = CLOUDFLARE_EDGE_BLOCK_HEADERS
+  t.is(isAntibot({ headers, statusCode: 403 }).detected, false)
+})
+
+test('cloudflare (the edge cache-control as a header array is a block)', t => {
+  const headers = {
+    ...CLOUDFLARE_EDGE_BLOCK_HEADERS,
+    'cache-control': [CLOUDFLARE_EDGE_BLOCK_HEADERS['cache-control']]
+  }
+  t.is(isAntibot({ headers, statusCode: 403 }).provider, 'cloudflare')
+})
+
+test('cloudflare (the edge headers on a served page are not a block)', t => {
+  t.is(
+    isAntibot({ headers: CLOUDFLARE_EDGE_BLOCK_HEADERS, statusCode: 200 })
+      .detected,
+    false
+  )
+})
+
+test('cloudflare (a 403 the origin answered through the edge is not a block)', t => {
+  const headers = {
+    ...CLOUDFLARE_EDGE_BLOCK_HEADERS,
+    'cf-cache-status': 'DYNAMIC'
+  }
+  t.is(isAntibot({ headers, statusCode: 403 }).detected, false)
+})
+
+test('cloudflare (a more specific provider wins over the edge headers)', t => {
+  const result = isAntibot({
+    html: '<div class="cf-turnstile"></div>',
+    headers: CLOUDFLARE_EDGE_BLOCK_HEADERS,
+    statusCode: 403
+  })
+  t.is(result.provider, 'cloudflare-turnstile')
+})
+
 test('cloudflare (other 403 behind cloudflare is not a block)', t => {
   const html =
     '<html><head><title>403 Forbidden</title></head><body><h1>Forbidden</h1></body></html>'

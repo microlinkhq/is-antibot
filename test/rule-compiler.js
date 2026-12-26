@@ -242,6 +242,31 @@ test('unlessHeaders vetoes a detection when any listed header is present', t => 
   )
 })
 
+test('requiredHeaders gates a detection on every listed header', t => {
+  const detect = createDetector({
+    providers: [
+      {
+        name: 'edge-only',
+        detections: [
+          {
+            type: 'status_code',
+            technique: 'waf',
+            requiredHeaders: ['x-edge-id', 'x-edge-pop'],
+            rules: [{ status: 403 }]
+          }
+        ]
+      }
+    ]
+  })
+  const detected = headers => detect({ headers, statusCode: 403 }).detected
+
+  t.true(detected({ 'X-Edge-Id': '1', 'x-edge-pop': '' }))
+  t.true(detected(new Headers({ 'x-edge-id': '1', 'x-edge-pop': 'mad' })))
+  t.false(detected({ 'x-edge-id': '1' }))
+  t.false(detected({ 'x-edge-pop': 'mad' }))
+  t.false(detected(new Headers()))
+})
+
 test('unlessHeaders keeps a domain gate', t => {
   const detect = createDetector({
     providers: [

@@ -151,6 +151,16 @@ test('typescript ProviderName matches the catalog', t => {
   )
 })
 
+test('typescript DetectorDetection matches the schema detection keys', t => {
+  const dts = fs.readFileSync(path.join(__dirname, '../src/index.d.ts'), 'utf8')
+  const [, body] = dts.match(/interface DetectorDetection \{([\s\S]*?)\n {2}\}/)
+  const keys = [...body.matchAll(/^ {4}(\w+)\??:/gm)].map(([, key]) => key)
+  t.deepEqual(
+    keys.sort(),
+    Object.keys(schema.$defs.detection.properties).sort()
+  )
+})
+
 test('providers json conforms to providers schema', t => {
   const errors = validate(providers, schema, schema)
   t.deepEqual(errors, [])
@@ -257,30 +267,35 @@ test('asn detection takes integer asn rules and no statusCodes', t => {
   ])
 })
 
-test('unlessHeaders lists at least one non-empty header name', t => {
-  const provider = detection =>
-    validateProvider({
-      name: 'acme',
-      label: 'Acme',
-      category: 'antibot',
-      detections: [
-        {
-          type: 'headers',
-          technique: 'waf',
-          rules: [{ header: 'server', equals: 'edge' }],
-          ...detection
-        }
-      ]
-    })
+for (const [key, header] of [
+  ['requiredHeaders', 'cf-ray'],
+  ['unlessHeaders', 'x-failure-reason']
+]) {
+  test(`${key} lists at least one non-empty header name`, t => {
+    const provider = detection =>
+      validateProvider({
+        name: 'acme',
+        label: 'Acme',
+        category: 'antibot',
+        detections: [
+          {
+            type: 'headers',
+            technique: 'waf',
+            rules: [{ header: 'server', equals: 'edge' }],
+            ...detection
+          }
+        ]
+      })
 
-  t.deepEqual(provider({ unlessHeaders: ['x-failure-reason'] }), [])
-  t.deepEqual(provider({ unlessHeaders: [] }), [
-    '$.detections[0].unlessHeaders should contain at least 1 items'
-  ])
-  t.deepEqual(provider({ unlessHeaders: [''] }), [
-    '$.detections[0].unlessHeaders[0] should be at least 1 characters'
-  ])
-})
+    t.deepEqual(provider({ [key]: [header] }), [])
+    t.deepEqual(provider({ [key]: [] }), [
+      `$.detections[0].${key} should contain at least 1 items`
+    ])
+    t.deepEqual(provider({ [key]: [''] }), [
+      `$.detections[0].${key}[0] should be at least 1 characters`
+    ])
+  })
+}
 
 test('unlessHtml lists at least one non-empty text', t => {
   const provider = detection =>

@@ -53,6 +53,22 @@
               "regex": "::(?:CLOUDFLARE_ERROR_(?:500S|1000S)_BOX|CAPTCHA_BOX|IM_UNDER_ATTACK_BOX|CF_WIDGET_BOX)::"
             }
           ]
+        },
+        {
+          "type": "headers",
+          "technique": "waf",
+          "fallback": true,
+          "statusCodes": [403, 429],
+          "requiredHeaders": ["cf-ray"],
+          "unlessHeaders": ["cf-cache-status"],
+          "rules": [
+            {
+              "header": "cache-control",
+              "oneOf": [
+                "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+              ]
+            }
+          ]
         }
       ]
     },
