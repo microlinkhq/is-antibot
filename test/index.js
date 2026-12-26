@@ -2417,6 +2417,20 @@ test('instagram (PolarisLoggedOut without logged-out pack is not a wall)', t => 
   t.is(result.provider, null)
 })
 
+test('youtube (search results are served under the bare YouTube title)', t => {
+  const html =
+    '<title> - YouTube</title><script>var ytInitialData = {"contents":{"twoColumnSearchResultsRenderer":{"primaryContents":{"sectionListRenderer":{"contents":[{"videoRenderer":{"videoId":"0MJYtJsRpgA"}}]}}}}}</script>'
+  const url = 'https://www.youtube.com/results?search_query=super+simple+songs'
+  t.is(isAntibot({ html, url, statusCode: 200 }).detected, false)
+})
+
+test('youtube (a playlist nobody can view is not a wall)', t => {
+  const html =
+    '<title> - YouTube</title><script>var ytInitialData = {"alerts":[{"alertRenderer":{"type":"ERROR","text":{"runs":[{"text":"This playlist type is unviewable."}]}}}]}</script>'
+  const url = 'https://www.youtube.com/playlist?list=RDZ0MJYtJsRpg'
+  t.is(isAntibot({ html, url, statusCode: 200 }).detected, false)
+})
+
 test('youtube (empty title in html)', t => {
   const html =
     '<!DOCTYPE html><html><head><title> - YouTube</title></head><body><ytd-app disable-upgrade="true"></ytd-app></body></html>'
@@ -2575,6 +2589,25 @@ test('youtube (a localized sign-in wall without a private video is a wall)', t =
       statusCode: 200
     })
     t.is(result.detected, true, reason)
+  }
+})
+
+test('youtube (only an error alert or a rendered results list clears the wall)', t => {
+  for (const data of [
+    '{"preloadMessageNames":["alertRenderer","microformatDataRenderer"]}',
+    '{"preloadMessageNames":["twoColumnSearchResultsRenderer","sectionListRenderer"]}',
+    '{"alerts":[{"alertRenderer":{"type":"INFO"}}]}'
+  ]) {
+    const html =
+      youtubeWatchPage(
+        '{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm you’re not a bot"}'
+      ) + `<script>var ytInitialData = ${data};</script>`
+    const result = isAntibot({
+      html,
+      url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
+      statusCode: 200
+    })
+    t.is(result.detected, true, data)
   }
 })
 
