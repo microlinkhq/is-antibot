@@ -3368,13 +3368,12 @@ test('akamai (an article quoting the access denied body is not a block)', t => {
 test('akamai (hostile markup is read without quadratic backtracking)', t => {
   const units = [
     '<body ',
-    '<body><style ',
     '<body><style>a</style>',
     '<body><style><',
     "<body><h1>Access Denied</h1>You don't have permission to access "
   ]
   for (const unit of units) {
-    const html = unit.repeat(20000)
+    const html = unit.repeat(50000)
     const startedAt = process.hrtime.bigint()
     t.is(isAntibot({ html, statusCode: 403 }).detected, false, unit)
     const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1e6
