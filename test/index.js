@@ -1830,6 +1830,8 @@ test('cloudflare-turnstile (a title tag that is not the document title is not re
     t.false(isTurnstileOn200(`${TURNSTILE_WIDGET}${hidden}${WALL_TITLE}`), tag)
     const endInAttribute = `<${tag} data-end="</${tag}>">${WALL_TITLE}</${tag}>`
     t.false(isTurnstileOn200(`${TURNSTILE_WIDGET}${endInAttribute}`), tag)
+    const neverClosed = `<${tag}></${tag}s>${WALL_TITLE}`
+    t.false(isTurnstileOn200(`${TURNSTILE_WIDGET}${neverClosed}`), tag)
   }
 })
 
@@ -1879,6 +1881,7 @@ test('cloudflare-turnstile (markup ahead of the document title does not hide it)
     'equals sign in text': 'a = b',
     'self-closing svg': '<svg/>',
     'self-closing math': '<math />',
+    'self-closing svg with a stray slash': '<svg/ a />',
     'self-closing svg with attributes': '<svg a="x>y" b=\'z\' c=d e= f/g />'
   }
   for (const [name, head] of Object.entries(heads)) {
