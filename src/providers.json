@@ -166,6 +166,10 @@
             {
               "regex": "^\\s*(?:<!doctype[^>]*>\\s*)?<html\\b[^>]*>\\s*<head\\b[^>]*>\\s*<title\\b[^>]*>\\s*Access Denied\\s*</title>[\\s\\S]{0,4000}?Reference(?:\\s|&#32;)*(?:#|&#35;|:)\\s*\\d+(?:\\.|&#46;)[0-9a-f]{6,}(?:\\.|&#46;)\\d{9,}(?:\\.|&#46;)[0-9a-f]{4,}",
               "flags": "i"
+            },
+            {
+              "regex": "<body(?:\\s[^>]*)?>\\s*(?:<style(?:\\s[^>]*)?>[^<]*</style>\\s*)*<h1>\\s*Access Denied\\s*</h1>\\s*You don't have permission to access [^<]{0,4000}on this server\\.\\s*<p>\\s*Reference(?:\\s|&#32;)*(?:#|&#35;|:)\\s*\\d+(?:\\.|&#46;)[0-9a-f]{6,}(?:\\.|&#46;)\\d{9,}(?:\\.|&#46;)[0-9a-f]{4,}",
+              "flags": "i"
             }
           ]
         },

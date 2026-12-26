@@ -3288,6 +3288,51 @@ test('akamai (classic access denied page with encoded reference)', t => {
   t.is(result.provider, 'akamai')
 })
 
+const AKAMAI_DENIED_BODY =
+  '<body>\n<h1>Access Denied</h1>\n \nYou don\'t have permission to access "http&#58;&#47;&#47;www&#46;nba&#46;com&#47;" on this server.<p>\nReference&#32;&#35;18&#46;9c401002&#46;1798317271&#46;dc81a40\n</p><p>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;9c401002&#46;1798317271&#46;dc81a40</p>\n</body>'
+
+test('akamai (access denied page with a large head is told by its body)', t => {
+  const injected = {
+    'cookie banner css': `<style id="autoconsent-prehide">${'.banner{display:none!important}'.repeat(
+      2000
+    )}</style>`,
+    'boomerang script': `<script>${'BOOMR.push("x");'.repeat(1000)}</script>`
+  }
+  for (const [name, markup] of Object.entries(injected)) {
+    const html = `<html><head>\n<title>Access Denied</title>\n${markup}</head>${AKAMAI_DENIED_BODY}</html>`
+    for (const statusCode of [200, 403]) {
+      const result = isAntibot({ html, statusCode })
+      t.is(result.detected, true, name)
+      t.is(result.provider, 'akamai', name)
+      t.is(result.technique, 'waf', name)
+    }
+  }
+})
+
+test('akamai (access denied page with a style ahead of its body text)', t => {
+  const html = `<html><head></head>${AKAMAI_DENIED_BODY.replace(
+    '<body>',
+    '<body class="x"><style>a{}</style>'
+  )}</html>`
+  t.is(isAntibot({ html, statusCode: 403 }).provider, 'akamai')
+})
+
+test('akamai (an article quoting the access denied body is not a block)', t => {
+  const html = `<html><head><title>How to fix it</title></head><body><h1>How to fix it</h1>${AKAMAI_DENIED_BODY.replace(
+    /<\/?body>/g,
+    ''
+  )}</body></html>`
+  t.is(isAntibot({ html, statusCode: 200 }).detected, false)
+})
+
+test('akamai (many body tag starts are read without backtracking)', t => {
+  const html = '<body><style>a</style>'.repeat(50000)
+  const startedAt = process.hrtime.bigint()
+  t.is(isAntibot({ html, statusCode: 403 }).detected, false)
+  const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1e6
+  t.true(elapsedMs < 1000, `took ${elapsedMs}ms`)
+})
+
 test('akamai (access denied without an akamai reference is not akamai)', t => {
   const html =
     "<html><head><title>Access Denied</title></head><body><h1>Access Denied</h1>You don't have permission to access this page. Contact support with reference 1234.</body></html>"
