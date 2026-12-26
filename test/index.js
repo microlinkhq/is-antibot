@@ -3313,22 +3313,16 @@ test('akamai (access denied page with a large head is told by its body)', t => {
 })
 
 test('akamai (access denied body in the shapes a browser hands back)', t => {
-  const afterBodyTag = markup =>
-    AKAMAI_DENIED_BODY.replace('<BODY>', `<BODY>${markup}`)
   const shapes = {
-    'rendered dom': AKAMAI_DENIED_BODY.replace(/<(\/?)(BODY|H1|P)>/g, tag =>
-      tag.toLowerCase()
-    )
-      .replaceAll('&#58;', ':')
-      .replaceAll('&#47;', '/')
-      .replaceAll('&#46;', '.')
-      .replaceAll('&#32;', ' ')
-      .replaceAll('&#35;', '#'),
-    'body attributes and styles': `<body class="x" data-x="<a">\n<style>a{}</style>\n<style id="b">b{}</style>\n${AKAMAI_DENIED_BODY.slice(
-      '<BODY>'.length
-    )}`,
-    'style holding a <': afterBodyTag(
-      '<style>a{background:url("data:image/svg+xml,<svg><style></svg>")}</style>'
+    'rendered dom':
+      '<body>\n<h1>Access Denied</h1>\n \nYou don\'t have permission to access "http://www.nba.com/" on this server.<p>\nReference #18.dd6c1402.1798319449.6680d934\n</p><p>https://errors.edgesuite.net/18.dd6c1402.1798319449.6680d934</p>\n</body>',
+    'body attributes and styles': AKAMAI_DENIED_BODY.replace(
+      '<BODY>',
+      '<body class="x" data-x="<a">\n<style>a{}</style>\n<style id="b">b{}</style>'
+    ),
+    'style holding a <': AKAMAI_DENIED_BODY.replace(
+      '<BODY>',
+      '<BODY><style>a{background:url("data:image/svg+xml,<svg><style></svg>")}</style>'
     ),
     'long blocked url': AKAMAI_DENIED_BODY.replace(
       '&#47;" on',
