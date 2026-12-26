@@ -432,10 +432,10 @@ const lacksHeader = (context, name) => !hasHeader(context, name)
 
 const htmlIncludes = ({ html }, text) => html.includes(text)
 
-const gateByVeto = (compiled, vetoes, isPresent) => {
-  if (!Array.isArray(vetoes) || vetoes.length === 0) return compiled
+const gateByVeto = (compiled, values, isVeto) => {
+  if (!Array.isArray(values) || values.length === 0) return compiled
   const innerMatches = compiled.matches
-  const isVetoed = context => vetoes.some(veto => isPresent(context, veto))
+  const isVetoed = context => values.some(value => isVeto(context, value))
   return {
     ...compiled,
     matches: context => innerMatches(context) && !isVetoed(context)
