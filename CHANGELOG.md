@@ -1,3 +1,9 @@
+## 2.8.4 (2026-12-26)
+
+### Bug Fixes
+
+* **youtube:** pass search results and unviewable playlists ([#119](https://github.com/microlinkhq/is-antibot/issues/119)) ([b54a9e6](https://github.com/microlinkhq/is-antibot/commit/b54a9e64d1ee5c69ed9eda9f35ed4338dda1671a))
+
 ## 2.8.3 (2026-12-26)
 
 ### Bug Fixes
