@@ -1,0 +1,68 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "microlink-api",
+      "version": "1.0.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "realtor.com",
+        "startedDateTime": "2026-12-26T21:08:05.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 100
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-26T21:08:05.000Z",
+        "time": 100,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://www.realtor.com/realestateandhomes-detail/example",
+          "httpVersion": "http/1.1",
+          "headers": [
+            {
+              "name": "host",
+              "value": "www.realtor.com"
+            }
+          ],
+          "queryString": [],
+          "cookies": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "httpVersion": "http/1.1",
+          "headers": [
+            {
+              "name": "content-type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "access-control-expose-headers",
+              "value": "x-kpsdk-ct,x-kpsdk-r,x-kpsdk-c,x-kpsdk-h,x-kpsdk-fc"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 143,
+            "mimeType": "text/html",
+            "text": "<!DOCTYPE html><html><head><title>123 Example St, Springfield, IL 62701 | realtor.com</title></head><body><h1>123 Example St</h1></body></html>"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 143
+        }
+      }
+    ]
+  }
+}
