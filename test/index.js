@@ -1842,6 +1842,17 @@ test('cloudflare-turnstile (unclosed markup is read without backtracking)', t =>
   }
 })
 
+test('cloudflare-turnstile (a 12 MiB body does not make the regex throw)', t => {
+  const size = 12 * 1024 * 1024
+  const bodies = {
+    tags: '<a>'.repeat(size / 3),
+    'title attributes': `<title ${'a=b '.repeat(size / 4)}`
+  }
+  for (const [name, body] of Object.entries(bodies)) {
+    t.false(isTurnstileOn200(`cf-turnstile${body}`), name)
+  }
+})
+
 test('cloudflare-turnstile (no false positive for bare turnstile word)', t => {
   const html = '<p>The subway turnstile was broken.</p>'
   const result = isAntibot({ html })
