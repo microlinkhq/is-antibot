@@ -151,6 +151,16 @@ test('typescript ProviderName matches the catalog', t => {
   )
 })
 
+test('typescript DetectorDetection matches the schema detection keys', t => {
+  const dts = fs.readFileSync(path.join(__dirname, '../src/index.d.ts'), 'utf8')
+  const [, body] = dts.match(/interface DetectorDetection \{([\s\S]*?)\n {2}\}/)
+  const keys = [...body.matchAll(/^ {4}(\w+)\??:/gm)].map(([, key]) => key)
+  t.deepEqual(
+    keys.sort(),
+    Object.keys(schema.$defs.detection.properties).sort()
+  )
+})
+
 test('providers json conforms to providers schema', t => {
   const errors = validate(providers, schema, schema)
   t.deepEqual(errors, [])
