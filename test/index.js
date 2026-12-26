@@ -1777,6 +1777,102 @@ test('cloudflare-turnstile (Just a moment interstitial on a 200)', t => {
   t.is(result.provider, 'cloudflare-turnstile')
 })
 
+test('cloudflare-turnstile (interstitial titles on a 200)', t => {
+  const titles = [
+    'Just a moment...',
+    ' \n Just a moment…',
+    'Attention Required! | Cloudflare',
+    'Verify you are human',
+    'Verify you are a human'
+  ]
+  for (const title of titles) {
+    const html = `<title data-page="wall">${title}</title><div class="cf-turnstile"></div>`
+    const result = isAntibot({ html, statusCode: 200 })
+    t.is(result.detected, true, title)
+    t.is(result.provider, 'cloudflare-turnstile', title)
+  }
+})
+
+test('cloudflare-turnstile (a served page with the widget quoting a challenge phrase is not a block)', t => {
+  const bodies = {
+    'wowfreebies.co.uk':
+      '<script id="cf-turnstile-js"></script><script>var i18n={"verify":"Verify you are human","submit":"Send report"}</script>',
+    'planetechusa.com':
+      '<div class="cf-turnstile"></div><script>el.innerHTML = \'<p>Failed to verify you are human.</p>\'</script>',
+    'greatvaluevacations.com':
+      '<div class="cf-turnstile"></div><p>Visitors are just a moment\'s walk away from Duval Street</p>',
+    'lottiefiles.com':
+      '<div class="cf-turnstile"></div><script>["banner_title","Attention Required"]</script>',
+    'scotlandclaims.co.uk':
+      '<div class="cf-turnstile"></div><script>btn.value = \'Just a moment…\'</script>'
+  }
+  for (const [name, body] of Object.entries(bodies)) {
+    const html = `<html><head><title>A real page</title></head><body>${body}</body></html>`
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false, name)
+  }
+})
+
+const TURNSTILE_WIDGET = '<div class="cf-turnstile"></div>'
+
+const isTurnstileOn200 = html =>
+  isAntibot({ html, statusCode: 200 }).provider === 'cloudflare-turnstile'
+
+test('cloudflare-turnstile (only the first title is read)', t => {
+  const pages = {
+    'svg tooltip after the page title':
+      '<title>A real page</title><svg><title>Verify you are human</title></svg>',
+    'title string in a script':
+      '<title>Shop</title><script>"<title>Just a moment</title>"</script>',
+    'second title': '<title>A real page</title><title>Just a moment...</title>',
+    'custom element': '<title-card>Attention Required</title-card>',
+    'phrase later in the title': '<title>Wait, just a moment</title>'
+  }
+  for (const [name, page] of Object.entries(pages)) {
+    t.false(isTurnstileOn200(`${TURNSTILE_WIDGET}${page}`), name)
+  }
+})
+
+test('cloudflare-turnstile (title tag attributes do not hide the phrase)', t => {
+  const openings = [
+    '<TITLE>',
+    '<title-card></title-card><title>',
+    '<title/>',
+    '<title\nlang="en">',
+    '<title data-a="x>y">',
+    "<title data-a = 'x>y'>",
+    '<title data-a=1>',
+    "<title data-a=it's>",
+    '<title data-a= >'
+  ]
+  for (const opening of openings) {
+    const head = `<!DOCTYPE html><html><head><meta charset=utf-8>${opening}`
+    const html = `${head}Just a moment</title>${TURNSTILE_WIDGET}`
+    t.true(isTurnstileOn200(html), opening)
+  }
+})
+
+test('cloudflare-turnstile (unclosed markup is read without backtracking)', t => {
+  const starts = ['<title ', '<title "', '<title ="', '<a ', '= ']
+  for (const start of starts) {
+    const html = `cf-turnstile<title ${start.repeat(50000)}`
+    const startedAt = process.hrtime.bigint()
+    t.false(isTurnstileOn200(html), start)
+    const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1e6
+    t.true(elapsedMs < 1000, `${start} took ${elapsedMs}ms`)
+  }
+})
+
+test('cloudflare-turnstile (a 12 MiB body does not make the regex throw)', t => {
+  const size = 12 * 1024 * 1024
+  const bodies = {
+    tags: '<a>'.repeat(size / 3),
+    'title attributes': `<title ${'a=b '.repeat(size / 4)}`
+  }
+  for (const [name, body] of Object.entries(bodies)) {
+    t.false(isTurnstileOn200(`cf-turnstile${body}`), name)
+  }
+})
+
 test('cloudflare-turnstile (no false positive for bare turnstile word)', t => {
   const html = '<p>The subway turnstile was broken.</p>'
   const result = isAntibot({ html })

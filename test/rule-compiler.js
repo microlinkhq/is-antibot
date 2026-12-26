@@ -557,10 +557,14 @@ test('document-wide html lookaheads match either order and scan forward', t => {
     {
       provider: 'cloudflare-turnstile',
       yes: [
-        'cf-turnstile Just a moment',
-        'Just a moment <div class="cf-turnstile">'
+        'cf-turnstile <title>Just a moment</title>',
+        '<title>Just a moment</title> cf-turnstile'
       ],
-      no: ['cf-turnstile', 'Just a moment']
+      no: [
+        'cf-turnstile',
+        '<title>Just a moment</title>',
+        'cf-turnstile Just a moment'
+      ]
     },
     {
       provider: 'friendly-captcha',
