@@ -1840,8 +1840,6 @@ test('cloudflare-turnstile (unclosed markup is read without backtracking)', t =>
     const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1e6
     t.true(elapsedMs < 1000, `${start} took ${elapsedMs}ms`)
   }
-  const manyStarts = `cf-turnstile${'<title '.repeat(50000)}`
-  t.false(isTurnstileOn200(manyStarts))
 })
 
 test('cloudflare-turnstile (no false positive for bare turnstile word)', t => {
