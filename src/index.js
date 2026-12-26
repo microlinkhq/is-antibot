@@ -403,9 +403,10 @@ const compileDetection = (detection, shellTitle) => {
   const compiled = DETECTION_COMPILERS[detection.type](detection, shellTitle)
   return gateByVeto(
     gateByVeto(
-      gateByRequiredHeaders(
+      gateByVeto(
         gateByStatusCodes(compiled, statusCodes),
-        detection.requiredHeaders
+        detection.requiredHeaders,
+        lacksHeader
       ),
       detection.unlessHeaders,
       hasHeader
@@ -427,17 +428,9 @@ const gateByStatusCodes = (compiled, statusCodes) => {
 
 const hasHeader = ({ getHeader }, name) => getHeader(name) != null
 
-const htmlIncludes = ({ html }, text) => html.includes(text)
+const lacksHeader = (context, name) => !hasHeader(context, name)
 
-const gateByRequiredHeaders = (compiled, names) => {
-  if (!Array.isArray(names) || names.length === 0) return compiled
-  const innerMatches = compiled.matches
-  return {
-    ...compiled,
-    matches: context =>
-      names.every(name => hasHeader(context, name)) && innerMatches(context)
-  }
-}
+const htmlIncludes = ({ html }, text) => html.includes(text)
 
 const gateByVeto = (compiled, vetoes, isPresent) => {
   if (!Array.isArray(vetoes) || vetoes.length === 0) return compiled
