@@ -168,7 +168,7 @@
               "flags": "i"
             },
             {
-              "regex": "<body(?:\\s[^<>]*)?>\\s*(?:<style(?:\\s[^>]*)?>[^<]*(?:<(?!/?style)[^<]*)*</style>\\s*)*<h1>Access Denied</h1>\\s*You don't have permission to access [^<]*on this server\\.<p>\\s*Reference(?:\\s|&#32;)*(?:#|&#35;|:)\\s*\\d+(?:\\.|&#46;)[0-9a-f]{6,}(?:\\.|&#46;)\\d{9,}(?:\\.|&#46;)[0-9a-f]{4,}",
+              "regex": "<body(?:\\s[^<>]*(?:<(?!body)[^<>]*)*)?>\\s*(?:<style(?:\\s[^>]*)?>[^<]*(?:<(?!/style|body)[^<]*)*</style>\\s*)*<h1>Access Denied</h1>\\s*You don't have permission to access [^<]*on this server\\.<p>\\s*Reference(?:\\s|&#32;)*(?:#|&#35;|:)\\s*\\d+(?:\\.|&#46;)[0-9a-f]{6,}(?:\\.|&#46;)\\d{9,}(?:\\.|&#46;)[0-9a-f]{4,}",
               "flags": "i"
             }
           ]

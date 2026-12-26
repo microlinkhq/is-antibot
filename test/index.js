@@ -3324,11 +3324,11 @@ test('akamai (access denied body in the shapes a browser hands back)', t => {
       .replaceAll('&#46;', '.')
       .replaceAll('&#32;', ' ')
       .replaceAll('&#35;', '#'),
-    'body attributes and styles': `<body class="x">\n<style>a{}</style>\n<style id="b">b{}</style>\n${AKAMAI_DENIED_BODY.slice(
+    'body attributes and styles': `<body class="x" data-x="<a">\n<style>a{}</style>\n<style id="b">b{}</style>\n${AKAMAI_DENIED_BODY.slice(
       '<BODY>'.length
     )}`,
     'style holding a <': afterBodyTag(
-      '<style>a{background:url("data:image/svg+xml,<svg></svg>")}</style>'
+      '<style>a{background:url("data:image/svg+xml,<svg><style></svg>")}</style>'
     ),
     'long blocked url': AKAMAI_DENIED_BODY.replace(
       '&#47;" on',
