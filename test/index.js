@@ -3327,7 +3327,13 @@ test('akamai (access denied body in the shapes a browser hands back)', t => {
     'long blocked url': AKAMAI_DENIED_BODY.replace(
       '&#47;" on',
       `&#47;?q=${'a&#61;'.repeat(2000)}" on`
-    )
+    ),
+    'custom page': AKAMAI_ACCESS_DENIED_HTML.slice(
+      AKAMAI_ACCESS_DENIED_HTML.indexOf('<BODY>'),
+      AKAMAI_ACCESS_DENIED_HTML.indexOf('</HTML>')
+    ),
+    'custom page rendered':
+      "<body>\n<h1>Access Denied</h1>\nYou don't have permission to access this page.<p>\n</p><h4>Reference: 18.c4b31202.1796399714.7bd6c9a6</h4>\n</body>"
   }
   for (const [name, body] of Object.entries(shapes)) {
     const html = akamaiDeniedPage(body, `<style>${'a{}'.repeat(2000)}</style>`)
