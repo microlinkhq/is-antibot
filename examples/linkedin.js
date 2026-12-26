@@ -7,15 +7,16 @@ const isAntibot = require('../src')
 const url = 'https://www.linkedin.com/in/kikobeats/'
 const headers = { 'user-agent': 'curl/7.81.0' }
 
-got(url, { headers, throwHttpErrors: false }).then(response => {
-  const result = isAntibot(response)
+const report = (client, status, { detected, provider }) =>
+  console.log(`\n[ ${client} version ]
 
-  console.log(`\n[ got version ]
+  status: ${status}
+detected: ${detected}
+provider: ${provider}`)
 
-  status: ${response.statusCode}
-detected: ${result.detected}
-provider: ${result.provider}`)
-})
+got(url, { headers, throwHttpErrors: false }).then(response =>
+  report('got', response.statusCode, isAntibot(response))
+)
 
 fetch(url, { headers }).then(async response => {
   const result = isAntibot({
@@ -25,9 +26,5 @@ fetch(url, { headers }).then(async response => {
     url: response.url
   })
 
-  console.log(`\n[ fetch version ]
-
-  status: ${response.status}
-detected: ${result.detected}
-provider: ${result.provider}`)
+  report('fetch', response.status, result)
 })
