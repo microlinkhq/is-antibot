@@ -1824,6 +1824,10 @@ test('cloudflare-turnstile (a title tag that is not the document title is not re
       isTurnstileOn200(`${lookalike}${WALL_TITLE}${TURNSTILE_WIDGET}`),
       tag
     )
+    const embedded = `<${tag}></${tag}s></${tag}>`
+    t.true(isTurnstileOn200(`${embedded}${WALL_TITLE}${TURNSTILE_WIDGET}`), tag)
+    const hidden = `${lookalike}<title>A real page</title><${tag}></${tag}>`
+    t.false(isTurnstileOn200(`${TURNSTILE_WIDGET}${hidden}${WALL_TITLE}`), tag)
   }
 })
 
@@ -1857,6 +1861,7 @@ test('cloudflare-turnstile (markup ahead of the document title does not hide it)
     'empty comment': '<!---->',
     'abruptly closed comment': '<!-->',
     'abruptly closed comment with a dash': '<!--->',
+    'comment holding a dash': '<!-- a - b -- c -->',
     'comment closed with a bang': '<!-- a --!>',
     'processing instruction': '<?xml version="1.0"?>',
     'malformed end tag': '</ x>',
