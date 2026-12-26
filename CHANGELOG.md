@@ -1,3 +1,9 @@
+## 2.8.5 (2026-12-26)
+
+### Bug Fixes
+
+* **kasada:** detect the block page by its x-kpsdk-ct header ([#122](https://github.com/microlinkhq/is-antibot/issues/122)) ([cded4c4](https://github.com/microlinkhq/is-antibot/commit/cded4c46840f2e0d46094477751000513285000a))
+
 ## 2.8.4 (2026-12-26)
 
 ### Bug Fixes
