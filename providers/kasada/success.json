@@ -54,13 +54,13 @@
           ],
           "cookies": [],
           "content": {
-            "size": 138,
+            "size": 143,
             "mimeType": "text/html",
-            "text": "<!DOCTYPE html><html><head><title>934 Middle Ave, Elyria, OH 44035 | realtor.com</title></head><body><h1>934 Middle Ave</h1></body></html>"
+            "text": "<!DOCTYPE html><html><head><title>123 Example St, Springfield, IL 62701 | realtor.com</title></head><body><h1>123 Example St</h1></body></html>"
           },
           "redirectURL": "",
           "headersSize": -1,
-          "bodySize": 138
+          "bodySize": 143
         }
       }
     ]
