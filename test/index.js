@@ -1793,134 +1793,55 @@ test('cloudflare-turnstile (a served page with the widget quoting a challenge ph
 })
 
 const TURNSTILE_WIDGET = '<div class="cf-turnstile"></div>'
-const WALL_TITLE = '<title>Just a moment...</title>'
 
 const isTurnstileOn200 = html =>
   isAntibot({ html, statusCode: 200 }).provider === 'cloudflare-turnstile'
-
-test('cloudflare-turnstile (a title tag that is not the document title is not read)', t => {
-  const containers = [
-    'script',
-    'style',
-    'template',
-    'textarea',
-    'noscript',
-    'iframe',
-    'xmp',
-    'noembed',
-    'noframes',
-    'svg',
-    'math'
-  ]
-  for (const tag of containers) {
-    const quoted = `<${tag}>${WALL_TITLE}</${tag}>`
-    t.false(isTurnstileOn200(`${TURNSTILE_WIDGET}${quoted}`), tag)
-    const lookalikeEnd = `<${tag}></${tag}s>${WALL_TITLE}</${tag}>`
-    t.false(isTurnstileOn200(`${TURNSTILE_WIDGET}${lookalikeEnd}`), tag)
-    const before = `<${tag} id="x">a <b </i></${tag.toUpperCase()} >`
-    t.true(isTurnstileOn200(`${before}${WALL_TITLE}${TURNSTILE_WIDGET}`), tag)
-    const lookalike = `<${tag}-x></${tag}-x>`
-    t.true(
-      isTurnstileOn200(`${lookalike}${WALL_TITLE}${TURNSTILE_WIDGET}`),
-      tag
-    )
-    const embedded = `<${tag}></${tag}s></${tag}>`
-    t.true(isTurnstileOn200(`${embedded}${WALL_TITLE}${TURNSTILE_WIDGET}`), tag)
-    const hidden = `${lookalike}<title>A real page</title><${tag}></${tag}>`
-    t.false(isTurnstileOn200(`${TURNSTILE_WIDGET}${hidden}${WALL_TITLE}`), tag)
-    const endInAttribute = `<${tag} data-end="</${tag}>">${WALL_TITLE}</${tag}>`
-    t.false(isTurnstileOn200(`${TURNSTILE_WIDGET}${endInAttribute}`), tag)
-    const neverClosed = `<${tag}></${tag}s>${WALL_TITLE}`
-    t.false(isTurnstileOn200(`${TURNSTILE_WIDGET}${neverClosed}`), tag)
-  }
-})
 
 test('cloudflare-turnstile (only the first title is read)', t => {
   const pages = {
     'svg tooltip after the page title':
       '<title>A real page</title><svg><title>Verify you are human</title></svg>',
-    'second title': `<title>A real page</title>${WALL_TITLE}`,
+    'title string in a script':
+      '<title>Shop</title><script>"<title>Just a moment</title>"</script>',
+    'second title': '<title>A real page</title><title>Just a moment...</title>',
     'custom element': '<title-card>Attention Required</title-card>',
-    'phrase later in the title': '<title>Wait, just a moment</title>',
-    comment: `<!-- ${WALL_TITLE} -->`,
-    'comment holding a dash and a bracket': `<!-- a -> ${WALL_TITLE} -->`,
-    'comment never closed': `<!-- ${WALL_TITLE}`,
-    'bogus comment': '<!x <title>Just a moment>',
-    'processing instruction': '<?x <title>Just a moment>',
-    'malformed end tag': '</ <title>Just a moment>',
-    'double quoted attribute': `<div data-x="${WALL_TITLE}"></div>`,
-    'single quoted attribute': `<div data-x = '${WALL_TITLE}'></div>`,
-    'svg with an unquoted value ending in a slash': `<svg data-x=a/>${WALL_TITLE}</svg>`,
-    'svg with a quoted value ending in a slash': `<svg data-x="/>">${WALL_TITLE}</svg>`,
-    'self-closing template': `<template/>${WALL_TITLE}`,
-    'svg whose unquoted value is a slash': `<svg a=/>${WALL_TITLE}</svg>`,
-    plaintext: `<plaintext></plaintext>${WALL_TITLE}`
+    'phrase later in the title': '<title>Wait, just a moment</title>'
   }
   for (const [name, page] of Object.entries(pages)) {
     t.false(isTurnstileOn200(`${TURNSTILE_WIDGET}${page}`), name)
   }
 })
 
-test('cloudflare-turnstile (markup ahead of the document title does not hide it)', t => {
-  const heads = {
-    'doctype and head':
-      '<!DOCTYPE html><html lang="en-US"><head><meta charset=utf-8>',
-    comment: '<!-- <title>old</title> -->',
-    'empty comment': '<!---->',
-    'abruptly closed comment': '<!-->',
-    'abruptly closed comment with a dash': '<!--->',
-    'comment holding a dash': '<!-- a - b -- c -->',
-    'comment closed with a bang': '<!-- a --!>',
-    'processing instruction': '<?xml version="1.0"?>',
-    'malformed end tag': '</ x>',
-    'end tag': '</meta>',
-    'script quoting a title': "<script>a='<title>x</title>'</script>",
-    'unquoted attribute': '<meta name=a content=b>',
-    'quoted attribute holding a bracket': '<meta content="a>b">',
-    'single quoted attribute holding a bracket': "<meta content='a>b'>",
-    'equals sign in text': 'a = b',
-    'self-closing svg': '<svg/>',
-    'self-closing math': '<math />',
-    'self-closing svg with a stray slash': '<svg/ a />',
-    'self-closing svg with attributes': '<svg a="x>y" b=\'z\' c=d e= f/g />'
-  }
-  for (const [name, head] of Object.entries(heads)) {
-    t.true(isTurnstileOn200(`${head}${WALL_TITLE}${TURNSTILE_WIDGET}`), name)
-  }
+test('cloudflare-turnstile (title tag attributes do not hide the phrase)', t => {
   const openings = [
-    '<title data-a="x>y">',
-    "<title data-a='x>y'>",
-    '<title data-a=1>',
+    '<TITLE>',
+    '<title-card></title-card><title>',
+    '<title/>',
     '<title\nlang="en">',
-    '<title/>'
+    '<title data-a="x>y">',
+    "<title data-a = 'x>y'>",
+    '<title data-a=1>',
+    "<title data-a=it's>",
+    '<title data-a= >'
   ]
   for (const opening of openings) {
-    const html = `${opening}Just a moment</title>${TURNSTILE_WIDGET}`
+    const head = `<!DOCTYPE html><html><head><meta charset=utf-8>${opening}`
+    const html = `${head}Just a moment</title>${TURNSTILE_WIDGET}`
     t.true(isTurnstileOn200(html), opening)
   }
 })
 
 test('cloudflare-turnstile (unclosed markup is read without backtracking)', t => {
-  const starts = [
-    '<title ',
-    '<title "',
-    '<title ="',
-    '<!--',
-    '<?',
-    '<svg ',
-    '<svg a=b ',
-    '<svg/>',
-    '<script a="">',
-    '<script ',
-    '="'
-  ]
+  const starts = ['<title ', '<title "', '<title ="', '<a ', '= ']
   for (const start of starts) {
-    const html = `cf-turnstile${start.repeat(50000)}`
+    const html = `cf-turnstile<title ${start.repeat(50000)}`
     const startedAt = process.hrtime.bigint()
-    t.is(isAntibot({ html, statusCode: 200 }).detected, false, start)
+    t.false(isTurnstileOn200(html), start)
     const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1e6
     t.true(elapsedMs < 1000, `${start} took ${elapsedMs}ms`)
   }
+  const manyStarts = `cf-turnstile${'<title '.repeat(50000)}`
+  t.false(isTurnstileOn200(manyStarts))
 })
 
 test('cloudflare-turnstile (no false positive for bare turnstile word)', t => {

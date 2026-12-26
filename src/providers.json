@@ -870,7 +870,7 @@
           "technique": "captcha",
           "rules": [
             {
-              "regex": "^(?=[\\s\\S]*?cf-turnstile)[^<=]*(?:(?:=\\s*(?:\"[^\"]*\"|'[^']*')|=(?!\\s*[\"'])|(?=(<!(?:--(?:-?>|[^-]*(?:-(?!-!?>)[^-]*)*--!?>)|(?!--)[^>]*>)|<(?:\\?|\\/(?![a-z]))[^>]*>|<(?:svg|math)(?:[^>=\\/]|\\/(?!>)|=\\s*(?:\"[^\"]*\"|'[^']*'|(?![\"'\\s])[^\\s>]*(?![^\\s>])))*\\/>|<(script|style|template|textarea|noscript|iframe|xmp|noembed|noframes|svg|math)(?=[\\s/>])[^>=]*(?:(?:=\\s*(?:\"[^\"]*\"|'[^']*')|=(?!\\s*[\"']))[^>=]*)*>[^<]*(?:<(?!\\/\\2(?=[\\s/>]))[^<]*)*<\\/\\2(?=[\\s/>])|<(?![!?]|\\/(?![a-z])|title[\\s/>]|(?:script|style|template|textarea|noscript|iframe|xmp|noembed|noframes|svg|math|plaintext)(?=[\\s/>]))))\\1)[^<=]*)*<title(?:[\\s/][^>=]*(?:(?:=\\s*(?:\"[^\"]*\"|'[^']*')|=(?!\\s*[\"']))[^>=]*)*>|>)\\s*(?:Just a moment|Attention Required|Verify you are (?:a )?human)",
+              "regex": "^(?=[\\s\\S]*?cf-turnstile)[^<]*(?:<(?!title[\\s/>])[^<]*)*<title(?:[\\s/](?:[^>=]|=\\s*(?:\"[^\"]*\"|'[^']*'|(?![\\s\"'])))*)?>\\s*(?:Just a moment|Attention Required|Verify you are (?:a )?human)",
               "flags": "i"
             }
           ]
