@@ -1171,7 +1171,9 @@
             "\"playabilityStatus\":{\"status\":\"LOGIN_REQUIRED\",\"reason\":\"Private video\"",
             "cHJpdmF0ZV92aWRlb",
             "ByaXZhdGVfdmlkZW",
-            "wcml2YXRlX3ZpZGVv"
+            "wcml2YXRlX3ZpZGVv",
+            "\"twoColumnSearchResultsRenderer\":{",
+            "\"alertRenderer\":{\"type\":\"ERROR\""
           ],
           "rules": [
             {

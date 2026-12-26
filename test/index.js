@@ -2417,6 +2417,32 @@ test('instagram (PolarisLoggedOut without logged-out pack is not a wall)', t => 
   t.is(result.provider, null)
 })
 
+test('youtube (search results are served under the bare YouTube title)', t => {
+  const html =
+    '<title> - YouTube</title><script>var ytInitialData = {"contents":{"twoColumnSearchResultsRenderer":{"primaryContents":{"sectionListRenderer":{"contents":[{"videoRenderer":{"videoId":"0MJYtJsRpgA"}}]}}}}}</script>'
+  const url = 'https://www.youtube.com/results?search_query=super+simple+songs'
+  t.is(isAntibot({ html, url, statusCode: 200 }).detected, false)
+})
+
+test('youtube (a playlist nobody can view is not a wall)', t => {
+  const html =
+    '<title> - YouTube</title><script>var ytInitialData = {"alerts":[{"alertRenderer":{"type":"ERROR","text":{"runs":[{"text":"This playlist type is unviewable."}]}}}]}</script>'
+  const url = 'https://www.youtube.com/playlist?list=RDZ0MJYtJsRpg'
+  t.is(isAntibot({ html, url, statusCode: 200 }).detected, false)
+})
+
+test('youtube (a video that asks to sign in is still a wall)', t => {
+  const html =
+    '<title> - YouTube</title><script>var ytInitialPlayerResponse = {"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Please sign in"}}</script>'
+  const result = isAntibot({
+    html,
+    url: 'https://www.youtube.com/watch?v=VcqRbENK7e8',
+    statusCode: 200
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'youtube')
+})
+
 test('youtube (empty title in html)', t => {
   const html =
     '<!DOCTYPE html><html><head><title> - YouTube</title></head><body><ytd-app disable-upgrade="true"></ytd-app></body></html>'
