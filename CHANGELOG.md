@@ -1,3 +1,9 @@
+## 2.8.3 (2026-12-26)
+
+### Bug Fixes
+
+* **cloudflare:** detect a restyled block page by its edge headers ([#120](https://github.com/microlinkhq/is-antibot/issues/120)) ([6a0f607](https://github.com/microlinkhq/is-antibot/commit/6a0f607fa9d17025dc6ad7eec4e73ccc84227ad0))
+
 ## 2.8.2 (2026-12-26)
 
 ## 2.8.1 (2026-12-25)
