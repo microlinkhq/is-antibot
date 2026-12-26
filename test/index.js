@@ -3156,6 +3156,19 @@ test('cloudflare (a block page the site restyled is told by the edge headers)', 
   }
 })
 
+test('cloudflare (the edge headers without cf-ray are not attributed to cloudflare)', t => {
+  const { 'cf-ray': _, ...headers } = CLOUDFLARE_EDGE_BLOCK_HEADERS
+  t.is(isAntibot({ headers, statusCode: 403 }).detected, false)
+})
+
+test('cloudflare (the edge cache-control as a header array is a block)', t => {
+  const headers = {
+    ...CLOUDFLARE_EDGE_BLOCK_HEADERS,
+    'cache-control': [CLOUDFLARE_EDGE_BLOCK_HEADERS['cache-control']]
+  }
+  t.is(isAntibot({ headers, statusCode: 403 }).provider, 'cloudflare')
+})
+
 test('cloudflare (the edge headers on a served page are not a block)', t => {
   t.is(
     isAntibot({ headers: CLOUDFLARE_EDGE_BLOCK_HEADERS, statusCode: 200 })

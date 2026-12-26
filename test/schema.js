@@ -257,6 +257,31 @@ test('asn detection takes integer asn rules and no statusCodes', t => {
   ])
 })
 
+test('requiredHeaders lists at least one non-empty header name', t => {
+  const provider = detection =>
+    validateProvider({
+      name: 'acme',
+      label: 'Acme',
+      category: 'antibot',
+      detections: [
+        {
+          type: 'headers',
+          technique: 'waf',
+          rules: [{ header: 'server', equals: 'edge' }],
+          ...detection
+        }
+      ]
+    })
+
+  t.deepEqual(provider({ requiredHeaders: ['cf-ray'] }), [])
+  t.deepEqual(provider({ requiredHeaders: [] }), [
+    '$.detections[0].requiredHeaders should contain at least 1 items'
+  ])
+  t.deepEqual(provider({ requiredHeaders: [''] }), [
+    '$.detections[0].requiredHeaders[0] should be at least 1 characters'
+  ])
+})
+
 test('unlessHeaders lists at least one non-empty header name', t => {
   const provider = detection =>
     validateProvider({

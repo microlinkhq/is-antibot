@@ -98,6 +98,15 @@
           "minItems": 1,
           "description": "When set, the detection matches only if the response status code equals one of these values (AND with the detection's rules)."
         },
+        "requiredHeaders": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Response headers that must all be present, whatever their value (AND with the detection's rules). For a signal that only means something behind one edge (e.g. cf-ray)."
+        },
         "unlessHeaders": {
           "type": "array",
           "items": {

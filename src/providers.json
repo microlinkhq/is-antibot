@@ -59,11 +59,14 @@
           "technique": "waf",
           "fallback": true,
           "statusCodes": [403, 429],
+          "requiredHeaders": ["cf-ray"],
           "unlessHeaders": ["cf-cache-status"],
           "rules": [
             {
               "header": "cache-control",
-              "equals": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+              "oneOf": [
+                "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0"
+              ]
             }
           ]
         }
