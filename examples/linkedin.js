@@ -1,6 +1,6 @@
 'use strict'
 
-const got = require('got')
+const { default: got } = require('got')
 
 const isAntibot = require('../src')
 
