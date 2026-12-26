@@ -3289,7 +3289,10 @@ test('akamai (classic access denied page with encoded reference)', t => {
 })
 
 const AKAMAI_DENIED_BODY =
-  '<body>\n<h1>Access Denied</h1>\n \nYou don\'t have permission to access "http&#58;&#47;&#47;www&#46;nba&#46;com&#47;" on this server.<p>\nReference&#32;&#35;18&#46;9c401002&#46;1798317271&#46;dc81a40\n</p><p>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;9c401002&#46;1798317271&#46;dc81a40</p>\n</body>'
+  '<BODY>\n<H1>Access Denied</H1>\n \nYou don\'t have permission to access "http&#58;&#47;&#47;www&#46;nba&#46;com&#47;" on this server.<P>\nReference&#32;&#35;18&#46;dd6c1402&#46;1798319449&#46;6680d934\n<P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;dd6c1402&#46;1798319449&#46;6680d934</P>\n</BODY>'
+
+const akamaiDeniedPage = (body, head = '') =>
+  `<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n${head}</HEAD>${body}\n</HTML>`
 
 test('akamai (access denied page with a large head is told by its body)', t => {
   const injected = {
@@ -3298,8 +3301,8 @@ test('akamai (access denied page with a large head is told by its body)', t => {
     )}</style>`,
     'boomerang script': `<script>${'BOOMR.push("x");'.repeat(1000)}</script>`
   }
-  for (const [name, markup] of Object.entries(injected)) {
-    const html = `<html><head>\n<title>Access Denied</title>\n${markup}</head>${AKAMAI_DENIED_BODY}</html>`
+  for (const [name, head] of Object.entries(injected)) {
+    const html = akamaiDeniedPage(AKAMAI_DENIED_BODY, head)
     for (const statusCode of [200, 403]) {
       const result = isAntibot({ html, statusCode })
       t.is(result.detected, true, name)
@@ -3309,28 +3312,74 @@ test('akamai (access denied page with a large head is told by its body)', t => {
   }
 })
 
-test('akamai (access denied page with a style ahead of its body text)', t => {
-  const html = `<html><head></head>${AKAMAI_DENIED_BODY.replace(
-    '<body>',
-    '<body class="x"><style>a{}</style>'
-  )}</html>`
-  t.is(isAntibot({ html, statusCode: 403 }).provider, 'akamai')
+test('akamai (access denied body in the shapes a browser hands back)', t => {
+  const afterBodyTag = markup =>
+    AKAMAI_DENIED_BODY.replace('<BODY>', `<BODY>${markup}`)
+  const shapes = {
+    'rendered dom': AKAMAI_DENIED_BODY.replace(/<(\/?)(BODY|H1|P)>/g, tag =>
+      tag.toLowerCase()
+    )
+      .replaceAll('&#58;', ':')
+      .replaceAll('&#47;', '/')
+      .replaceAll('&#46;', '.')
+      .replaceAll('&#32;', ' ')
+      .replaceAll('&#35;', '#'),
+    'body attributes and styles': `<body class="x">\n<style>a{}</style>\n<style id="b">b{}</style>\n${AKAMAI_DENIED_BODY.slice(
+      '<BODY>'.length
+    )}`,
+    'style holding a <': afterBodyTag(
+      '<style>a{background:url("data:image/svg+xml,<svg></svg>")}</style>'
+    ),
+    'long blocked url': AKAMAI_DENIED_BODY.replace(
+      '&#47;" on',
+      `&#47;?q=${'a&#61;'.repeat(2000)}" on`
+    )
+  }
+  for (const [name, body] of Object.entries(shapes)) {
+    const html = akamaiDeniedPage(body, `<style>${'a{}'.repeat(2000)}</style>`)
+    t.is(isAntibot({ html, statusCode: 403 }).provider, 'akamai', name)
+  }
+})
+
+test('akamai (access denied body missing one of its parts is not a block)', t => {
+  const parts = {
+    body: ['<BODY>', '<DIV>'],
+    heading: ['<H1>Access Denied</H1>', '<H1>Forbidden</H1>'],
+    sentence: ["You don't have permission to access", 'You may not open'],
+    server: ['on this server.', 'on this site.'],
+    paragraph: ['server.<P>', 'server. '],
+    reference: ['Reference&#32;&#35;18', 'Ticket&#32;&#35;18']
+  }
+  for (const [name, [part, other]] of Object.entries(parts)) {
+    const body = AKAMAI_DENIED_BODY.replace(part, other)
+    const html = `<html><head></head>${body}</html>`
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false, name)
+  }
 })
 
 test('akamai (an article quoting the access denied body is not a block)', t => {
   const html = `<html><head><title>How to fix it</title></head><body><h1>How to fix it</h1>${AKAMAI_DENIED_BODY.replace(
-    /<\/?body>/g,
+    /<\/?BODY>/g,
     ''
   )}</body></html>`
   t.is(isAntibot({ html, statusCode: 200 }).detected, false)
 })
 
-test('akamai (many body tag starts are read without backtracking)', t => {
-  const html = '<body><style>a</style>'.repeat(50000)
-  const startedAt = process.hrtime.bigint()
-  t.is(isAntibot({ html, statusCode: 403 }).detected, false)
-  const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1e6
-  t.true(elapsedMs < 1000, `took ${elapsedMs}ms`)
+test('akamai (hostile markup is read without quadratic backtracking)', t => {
+  const units = [
+    '<body ',
+    '<body><style ',
+    '<body><style>a</style>',
+    '<body><style><',
+    "<body><h1>Access Denied</h1>You don't have permission to access "
+  ]
+  for (const unit of units) {
+    const html = unit.repeat(20000)
+    const startedAt = process.hrtime.bigint()
+    t.is(isAntibot({ html, statusCode: 403 }).detected, false, unit)
+    const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1e6
+    t.true(elapsedMs < 1000, `${unit} took ${elapsedMs}ms`)
+  }
 })
 
 test('akamai (access denied without an akamai reference is not akamai)', t => {
