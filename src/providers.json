@@ -870,7 +870,7 @@
           "technique": "captcha",
           "rules": [
             {
-              "regex": "^(?=[\\s\\S]*?cf-turnstile)(?=[\\s\\S]*?(?:Just a moment|Attention Required|Verify you are (?:a )?human))",
+              "regex": "^(?=[\\s\\S]*?cf-turnstile)(?=[\\s\\S]*?<title\\b[^<>]*>\\s*(?:Just a moment|Attention Required|Verify you are (?:a )?human))",
               "flags": "i"
             }
           ]

@@ -1757,6 +1757,49 @@ test('cloudflare-turnstile (Just a moment interstitial on a 200)', t => {
   t.is(result.provider, 'cloudflare-turnstile')
 })
 
+test('cloudflare-turnstile (interstitial titles on a 200)', t => {
+  const titles = [
+    'Just a moment...',
+    ' \n Just a moment…',
+    'Attention Required! | Cloudflare',
+    'Verify you are human',
+    'Verify you are a human'
+  ]
+  for (const title of titles) {
+    const html = `<title data-page="wall">${title}</title><div class="cf-turnstile"></div>`
+    const result = isAntibot({ html, statusCode: 200 })
+    t.is(result.detected, true, title)
+    t.is(result.provider, 'cloudflare-turnstile', title)
+  }
+})
+
+test('cloudflare-turnstile (a served page with the widget quoting a challenge phrase is not a block)', t => {
+  const bodies = {
+    'wowfreebies.co.uk':
+      '<script id="cf-turnstile-js"></script><script>var i18n={"verify":"Verify you are human","submit":"Send report"}</script>',
+    'planetechusa.com':
+      '<div class="cf-turnstile"></div><script>el.innerHTML = \'<p>Failed to verify you are human.</p>\'</script>',
+    'greatvaluevacations.com':
+      '<div class="cf-turnstile"></div><p>Visitors are just a moment\'s walk away from Duval Street</p>',
+    'lottiefiles.com':
+      '<div class="cf-turnstile"></div><script>["banner_title","Attention Required"]</script>',
+    'scotlandclaims.co.uk':
+      '<div class="cf-turnstile"></div><script>btn.value = \'Just a moment…\'</script>'
+  }
+  for (const [name, body] of Object.entries(bodies)) {
+    const html = `<html><head><title>A real page</title></head><body>${body}</body></html>`
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false, name)
+  }
+})
+
+test('cloudflare-turnstile (many title tag starts are read without backtracking)', t => {
+  const html = `cf-turnstile${'<title '.repeat(50000)}`
+  const startedAt = process.hrtime.bigint()
+  t.is(isAntibot({ html, statusCode: 200 }).detected, false)
+  const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1e6
+  t.true(elapsedMs < 1000, `took ${elapsedMs}ms`)
+})
+
 test('cloudflare-turnstile (no false positive for bare turnstile word)', t => {
   const html = '<p>The subway turnstile was broken.</p>'
   const result = isAntibot({ html })
