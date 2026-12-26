@@ -331,6 +331,17 @@
           ]
         },
         {
+          "type": "headers",
+          "technique": "javascript",
+          "statusCodes": [403, 429],
+          "rules": [
+            {
+              "header": "x-kpsdk-ct",
+              "exists": true
+            }
+          ]
+        },
+        {
           "type": "html",
           "technique": "javascript",
           "rules": [

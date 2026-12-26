@@ -1194,6 +1194,26 @@ test('kasada (header)', t => {
   t.is(result.provider, 'kasada')
 })
 
+test('kasada (x-kpsdk-ct header on a refusal)', t => {
+  const headers = { server: 'CloudFront', 'x-kpsdk-ct': 'token' }
+  for (const statusCode of [403, 429]) {
+    const result = isAntibot({ headers, statusCode })
+    t.is(result.detected, true)
+    t.is(result.provider, 'kasada')
+    t.is(result.technique, 'javascript')
+  }
+})
+
+test('kasada (x-kpsdk-ct header on a served page is not a block)', t => {
+  const headers = { 'x-kpsdk-ct': 'token' }
+  t.is(isAntibot({ headers, statusCode: 200 }).detected, false)
+})
+
+test('kasada (a refusal that only exposes the header name is not kasada)', t => {
+  const headers = { 'access-control-expose-headers': 'x-kpsdk-ct,x-kpsdk-r' }
+  t.is(isAntibot({ headers, statusCode: 429 }).detected, false)
+})
+
 test('kasada (html)', t => {
   const html = '<script>__kasada.init();</script>'
   const result = isAntibot({ html })
