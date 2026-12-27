@@ -1,3 +1,9 @@
+## 2.8.8 (2026-12-27)
+
+### Bug Fixes
+
+* count the cf_clearance, reblaze and fullstory cookies on 202, 400 and 405 ([#124](https://github.com/microlinkhq/is-antibot/issues/124)) ([a204bb9](https://github.com/microlinkhq/is-antibot/commit/a204bb99ae0a3067fb2529f9fbddd9ac7772af6d)), references [#123](https://github.com/microlinkhq/is-antibot/issues/123)
+
 ## 2.8.7 (2026-12-27)
 
 ### Bug Fixes
