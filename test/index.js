@@ -17,11 +17,29 @@ test('cloudflare (cf-mitigated header)', t => {
 
 test('cloudflare (cf_clearance set-cookie)', t => {
   const headers = { 'set-cookie': 'cf_clearance=abc123; path=/' }
-  const result = isAntibot({ headers })
+  const result = isAntibot({ headers, statusCode: 403 })
   t.is(result.detected, true)
   t.is(result.provider, 'cloudflare')
   t.is(result.detection, 'cookies')
   t.is(result.technique, 'cookie')
+})
+
+test('cloudflare (no false positive for cf_clearance on a served page)', t => {
+  const headers = { 'set-cookie': 'cf_clearance=abc123; path=/' }
+  for (const statusCode of [200, 202]) {
+    t.is(
+      isAntibot({ headers, html: '<html>ok</html>', statusCode }).detected,
+      false
+    )
+  }
+})
+
+test('cloudflare (html _cf_chl_opt wall on a 200 is still detected)', t => {
+  const html = '<script>window._cf_chl_opt={cvId:"2"};</script>'
+  const result = isAntibot({ html, statusCode: 200 })
+  t.is(result.detected, true)
+  t.is(result.provider, 'cloudflare')
+  t.is(result.detection, 'html')
 })
 
 test('cloudflare (html _cf_chl_opt interstitial)', t => {
@@ -1327,16 +1345,38 @@ test('imperva (reese84 on a served page is not a block)', t => {
 
 test('reblaze (rbzid set-cookie)', t => {
   const headers = { 'set-cookie': 'rbzid=abc123; path=/' }
-  const result = isAntibot({ headers })
+  const result = isAntibot({ headers, statusCode: 403 })
   t.is(result.detected, true)
   t.is(result.provider, 'reblaze')
 })
 
 test('reblaze (rbzsessionid set-cookie)', t => {
   const headers = { 'set-cookie': 'rbzsessionid=xyz; path=/' }
-  const result = isAntibot({ headers })
+  const result = isAntibot({ headers, statusCode: 403 })
   t.is(result.detected, true)
   t.is(result.provider, 'reblaze')
+})
+
+test('reblaze (no false positive for rbzid or rbzsessionid on a served page)', t => {
+  for (const cookie of ['rbzid=abc123; path=/', 'rbzsessionid=xyz; path=/']) {
+    const headers = { 'set-cookie': cookie }
+    for (const statusCode of [200, 202]) {
+      t.is(
+        isAntibot({ headers, html: '<html>ok</html>', statusCode }).detected,
+        false
+      )
+    }
+  }
+})
+
+test('reblaze (html wall on a 200 is still detected)', t => {
+  const result = isAntibot({
+    html: '<p>Protected by Reblaze</p>',
+    statusCode: 200
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'reblaze')
+  t.is(result.detection, 'html')
 })
 
 test('reblaze (html)', t => {
@@ -2995,10 +3035,31 @@ test('fullstory-challenge (cookie)', t => {
   const headers = {
     'set-cookie': '_fs_ch_st_FSBmUei20MqUiJb9=Aa-8rem4vo; Path=/'
   }
-  const result = isAntibot({ headers })
+  const result = isAntibot({ headers, statusCode: 403 })
   t.is(result.detected, true)
   t.is(result.provider, 'fullstory-challenge')
   t.is(result.detection, 'cookies')
+})
+
+test('fullstory-challenge (no false positive for the cookie on a served page)', t => {
+  const headers = {
+    'set-cookie': '_fs_ch_st_FSBmUei20MqUiJb9=Aa-8rem4vo; Path=/'
+  }
+  for (const statusCode of [200, 202]) {
+    t.is(
+      isAntibot({ headers, html: '<html>ok</html>', statusCode }).detected,
+      false
+    )
+  }
+})
+
+test('fullstory-challenge (html wall on a 200 is still detected)', t => {
+  const html =
+    '<title>Client Challenge</title><link href="/_fs-ch-1T1wmsGaOgGaSxcX/assets/styles.css" rel="stylesheet" />'
+  const result = isAntibot({ html, statusCode: 200 })
+  t.is(result.detected, true)
+  t.is(result.provider, 'fullstory-challenge')
+  t.is(result.detection, 'html')
 })
 
 test('fullstory-challenge (no false positive for Client Challenge without _fs-ch-)', t => {
