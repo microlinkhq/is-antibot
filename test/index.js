@@ -3530,6 +3530,43 @@ test('akamai (access denied page with a large head is told by its body)', t => {
   }
 })
 
+test('akamai (access denied page of an expired signed URL is the origin refusing)', t => {
+  const styles = `<style>${'a{}'.repeat(2000)}</style>`
+  for (const [name, head] of Object.entries({ raw: '', rendered: styles })) {
+    const page = {
+      html: akamaiDeniedPage(AKAMAI_DENIED_BODY, head),
+      statusCode: 403,
+      url: 'https://p16-sign.tiktokcdn-us.com/tos-useast5-p-0068-tx/image.jpeg?x-expires=1791666000'
+    }
+    const headers = { server: 'AkamaiGHost' }
+    const expired = isAntibot({
+      ...page,
+      headers: { ...headers, 'x-failure-reason': 'failure-expired' }
+    })
+    t.is(expired.detected, false, name)
+    t.is(isAntibot({ ...page, headers }).provider, 'akamai', name)
+    t.is(isAntibot(page).provider, 'akamai', name)
+  }
+})
+
+test('akamai (debug headers on an expired signed URL are the origin refusing)', t => {
+  const debugHeaders = [
+    { 'akamai-cache-status': 'Error from child' },
+    {
+      'x-akamai-session-info': 'name=PMUSER_AUTH_RESULT; value=failure-expired'
+    }
+  ]
+  for (const headers of debugHeaders) {
+    const name = Object.keys(headers)[0]
+    const expired = isAntibot({
+      headers: { ...headers, 'x-failure-reason': 'failure-expired' },
+      statusCode: 403
+    })
+    t.is(expired.detected, false, name)
+    t.is(isAntibot({ headers, statusCode: 403 }).provider, 'akamai', name)
+  }
+})
+
 test('akamai (access denied body in the shapes a browser hands back)', t => {
   const shapes = {
     'rendered dom':
