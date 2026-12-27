@@ -117,6 +117,7 @@
         {
           "type": "headers",
           "technique": "waf",
+          "unlessHeaders": ["x-failure-reason"],
           "rules": [
             {
               "header": "akamai-cache-status",
