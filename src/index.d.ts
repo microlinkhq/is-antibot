@@ -32,6 +32,7 @@ declare namespace isAntibot {
     | 'myra'
     | 'ddos-guard'
     | 'f5'
+    | 'edgeone'
     | 'oneshield'
     | 'recaptcha'
     | 'hcaptcha'

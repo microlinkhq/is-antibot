@@ -184,6 +184,7 @@ Each provider has unique fingerprints across one or more of these signals. The l
       <tr><td>Shape Security</td><td>Antibot</td><td>2</td><td><span class="provider-chip">Headers</span><span class="provider-chip">HTML</span></td></tr>
       <tr><td>SiteGround</td><td>Antibot</td><td>3</td><td><span class="provider-chip">Headers</span><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
       <tr><td>Sucuri</td><td>Antibot</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
+      <tr><td>Tencent EdgeOne</td><td>Antibot</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
       <tr><td>ThreatMetrix</td><td>Antibot</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
       <tr><td>TikTok</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
       <tr><td>Vercel</td><td>Antibot</td><td>1</td><td><span class="provider-chip">Headers</span></td></tr>
