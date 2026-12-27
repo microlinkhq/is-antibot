@@ -20,6 +20,7 @@
         {
           "type": "cookies",
           "technique": "cookie",
+          "statusCodes": [403, 429, 503],
           "rules": [
             {
               "cookie": "cf_clearance="
@@ -431,6 +432,7 @@
         {
           "type": "cookies",
           "technique": "cookie",
+          "statusCodes": [403, 429, 503],
           "rules": [
             {
               "cookie": "rbzid="
@@ -1298,6 +1300,7 @@
         {
           "type": "cookies",
           "technique": "cookie",
+          "statusCodes": [403, 429, 503],
           "rules": [
             {
               "cookie": "_fs_ch_st_"
