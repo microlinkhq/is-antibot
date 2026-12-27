@@ -48,6 +48,7 @@ declare namespace isAntibot {
     | 'google'
     | 'linkedin'
     | 'instagram'
+    | 'facebook'
     | 'youtube'
     | 'amazon'
     | 'anubis'

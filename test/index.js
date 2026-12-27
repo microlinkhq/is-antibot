@@ -2326,6 +2326,80 @@ test('instagram (post open graph whose caption has < or > is metadata)', t => {
   t.is(result.provider, null)
 })
 
+const FACEBOOK_LOGIN_PAGE =
+  '<!DOCTYPE html><html lang="en" id="facebook"><head><title>Log into Facebook</title></head><body><form id="login_form" action="/login/device-based/regular/login/" method="post"></form></body></html>'
+
+test('facebook (a page redirected to its login wall)', t => {
+  const next = encodeURIComponent('https://www.facebook.com/natgeo')
+  const urls = [
+    `https://www.facebook.com/login/?next=${next}`,
+    `https://www.facebook.com/login?next=${next}`,
+    `https://www.facebook.com/login.php?next=${next}`,
+    `https://www.facebook.com/login.php?rdid=cDeW1hC0D2U9HDdt&next=${next}`,
+    `https://m.facebook.com/unified/login_via/app/?next=${next}&wtsid=rdr_0KMeqWpF6rzFVX0jy`,
+    `https://mbasic.facebook.com/login/?next=${next}`,
+    `https://web.facebook.com/Login.php?next=${next}`
+  ]
+  for (const url of urls) {
+    for (const statusCode of [200, 400]) {
+      const result = isAntibot({ url, html: FACEBOOK_LOGIN_PAGE, statusCode })
+      t.is(result.provider, 'facebook', `${statusCode} ${url}`)
+      t.is(result.detection, 'url', `${statusCode} ${url}`)
+      t.is(result.technique, 'javascript', `${statusCode} ${url}`)
+    }
+  }
+})
+
+test('facebook (a page that links to its login is the page)', t => {
+  const html =
+    '<!DOCTYPE html><html><head><title>National Geographic</title>' +
+    '<meta property="og:title" content="National Geographic">' +
+    '</head><body><a href="https://www.facebook.com/login/?next=https%3A%2F%2Fwww.facebook.com%2Fnatgeo">Log in</a></body></html>'
+  const result = isAntibot({
+    url: 'https://www.facebook.com/natgeo/',
+    html,
+    statusCode: 200
+  })
+  t.is(result.detected, false)
+  t.is(result.provider, null)
+})
+
+test('facebook (a login url no page was redirected to is not a wall)', t => {
+  const urls = [
+    'https://www.facebook.com/login/',
+    'https://www.facebook.com/login.php',
+    'https://www.facebook.com/login/?ref=homepage',
+    'https://www.facebook.com/login/?nextpage=1',
+    'https://www.facebook.com/login/identify/?ctx=recover&next=%2F',
+    'https://www.facebook.com/loginx/?next=%2Fnatgeo',
+    'https://www.facebook.com/natgeo/?next=%2Flogin%2F',
+    'https://www.facebook.com/natgeo/login/?next=%2Fnatgeo',
+    'https://www.facebook.com/business/loginpage/?next=https%3A%2F%2Fbusiness.facebook.com%2F'
+  ]
+  for (const url of urls) {
+    const result = isAntibot({
+      url,
+      html: FACEBOOK_LOGIN_PAGE,
+      statusCode: 200
+    })
+    t.is(result.detected, false, url)
+  }
+})
+
+test('facebook (the login path on another domain is not its wall)', t => {
+  for (const url of [
+    'https://example.com/login/?next=%2Fnatgeo',
+    'https://facebook.com.example.com/login/?next=%2Fnatgeo'
+  ]) {
+    const result = isAntibot({
+      url,
+      html: FACEBOOK_LOGIN_PAGE,
+      statusCode: 200
+    })
+    t.is(result.detected, false, url)
+  }
+})
+
 const INSTAGRAM_TITLE_TAG = '<meta property="og:title" content="A post">'
 const INSTAGRAM_IMAGE_TAG =
   '<meta property="og:image" content="https://scontent.cdninstagram.com/photo.jpg">'

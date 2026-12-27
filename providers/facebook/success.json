@@ -1,0 +1,86 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "microlink-api",
+      "version": "1.0.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "https://www.facebook.com/natgeo/",
+        "startedDateTime": "2026-12-27T19:38:16.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": -1
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-27T19:38:16.000Z",
+        "time": -1,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://www.facebook.com/natgeo/",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "host",
+              "value": "www.facebook.com"
+            }
+          ],
+          "queryString": [],
+          "cookies": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "cache-control",
+              "value": "private, no-cache, no-store, must-revalidate"
+            },
+            {
+              "name": "strict-transport-security",
+              "value": "max-age=15552000; preload"
+            },
+            {
+              "name": "content-type",
+              "value": "text/html; charset=\"utf-8\""
+            },
+            {
+              "name": "x-fb-debug",
+              "value": "muzgDUg31njR5dJxbxI4lWlyC3nAv9EAOAIsNQggPKzilsyTwXK9DucD2JeIQRb9ase3qLkX/CfzEYTeLkwvsw=="
+            },
+            {
+              "name": "date",
+              "value": "Sun, 27 Dec 2026 19:38:17 GMT"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 478,
+            "mimeType": "text/html; charset=\"utf-8\"",
+            "text": "<!DOCTYPE html><html id=\"facebook\" lang=\"en\" dir=\"ltr\"><head><title>National Geographic</title><link rel=\"canonical\" href=\"https://www.facebook.com/natgeo/\" /><meta property=\"og:type\" content=\"video.other\" /><meta property=\"og:title\" content=\"National Geographic\" /><meta property=\"og:url\" content=\"https://www.facebook.com/natgeo/\" /><meta property=\"og:image\" content=\"https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=100044623170418\" /></head><body></body></html>"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": -1
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": -1,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}

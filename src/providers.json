@@ -1212,6 +1212,24 @@
       ]
     },
     {
+      "name": "facebook",
+      "label": "Facebook",
+      "category": "platform",
+      "detections": [
+        {
+          "type": "url",
+          "technique": "javascript",
+          "domain": "facebook.com",
+          "rules": [
+            {
+              "regex": "^https?://[^/?#]+/(?:login(?:\\.php|/)?|unified/login_via/app/?)\\?(?:[^#]*&)?next=",
+              "flags": "i"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "youtube",
       "label": "YouTube",
       "category": "platform",

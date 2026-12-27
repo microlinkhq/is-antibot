@@ -2,7 +2,7 @@
   <img src="https://antibot.microlink.io/static/banner.png" alt="is-antibot" fetchpriority="high">
   <br>
   <br>
-  <p><strong>is-antibot</strong> detects antibot and CAPTCHA challenges from 40+ providers using signals.</p>
+  <p><strong>is-antibot</strong> detects antibot and CAPTCHA challenges from 50+ providers using signals.</p>
 </div>
 
 
@@ -157,6 +157,7 @@ Each provider has unique fingerprints across one or more of these signals. The l
       <tr><td>Dribbble</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">Status Code</span></td></tr>
       <tr><td>Elsevier</td><td>Platform-specific</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
       <tr><td>F5 BIG-IP</td><td>Antibot</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
+      <tr><td>Facebook</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">URL</span></td></tr>
       <tr><td>Friendly Captcha</td><td>CAPTCHA</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
       <tr><td>FullStory Challenge</td><td>Antibot</td><td>2</td><td><span class="provider-chip">Cookies</span><span class="provider-chip">HTML</span></td></tr>
       <tr><td>FunCaptcha (Arkose Labs)</td><td>CAPTCHA</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
