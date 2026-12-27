@@ -4339,6 +4339,49 @@ const ONESHIELD_COLLECTOR =
 const ONESHIELD_CHALLENGE_HEAD =
   '<!DOCTYPE html><html lang="en"><head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="color-scheme" content="light dark">\n<meta name="description" content="An automatic security check is running. You will be redirected when it is complete.">\n<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">\n<title>Security check</title></head>'
 
+const EDGEONE_SCRIPT =
+  '<script>var e={zh:{a:"请求已被站点的安全策略拦截。",j:"由 Tencent Cloud EdgeOne 提供防护"},en:{a:"Restricted Access",j:"Protected by Tencent Cloud EdgeOne"}}</script>'
+
+const EDGEONE_FRONTED = {
+  server: 'TencentEdgeOne',
+  'eo-log-uuid': '9949041733800093006'
+}
+
+test('edgeone (block page on every status a site gives it, raw and rendered)', t => {
+  const pages = {
+    raw: `<!doctype html><html lang=zh-CN><title></title><body><div i18n=j></div>${EDGEONE_SCRIPT}`,
+    rendered: `<!DOCTYPE html><html lang="en"><head><title>Access Restricted</title><style>${'a{}'.repeat(
+      2000
+    )}</style></head><body><div i18n="j">Protected by Tencent Cloud EdgeOne</div>${EDGEONE_SCRIPT}</body></html>`
+  }
+  for (const [name, html] of Object.entries(pages)) {
+    for (const statusCode of [403, 488, 566, 567]) {
+      const result = isAntibot({ html, headers: EDGEONE_FRONTED, statusCode })
+      t.is(result.provider, 'edgeone', `${name} ${statusCode}`)
+      t.is(result.technique, 'waf', `${name} ${statusCode}`)
+    }
+  }
+})
+
+test('edgeone (a 403 of the site behind it is not a block)', t => {
+  const headers = { ...EDGEONE_FRONTED, 'eo-cache-status': 'MISS' }
+  t.is(
+    isAntibot({ html: 'Forbidden', headers, statusCode: 403 }).detected,
+    false
+  )
+})
+
+test('edgeone (an article quoting the block page is not a block)', t => {
+  const html = `<html><head><title>Access Restricted</title></head><body><p>请求已被站点的安全策略拦截。Protected by Tencent Cloud EdgeOne</p><pre>${EDGEONE_SCRIPT.replaceAll(
+    '<',
+    '&lt;'
+  )}</pre></body></html>`
+  t.is(
+    isAntibot({ html, headers: EDGEONE_FRONTED, statusCode: 200 }).detected,
+    false
+  )
+})
+
 const ONESHIELD_FRONTED = {
   statusCode: 200,
   headers: {
