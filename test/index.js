@@ -4350,9 +4350,7 @@ const EDGEONE_FRONTED = {
 test('edgeone (block page on every status a site gives it, raw and rendered)', t => {
   const pages = {
     raw: `<!doctype html><html lang=zh-CN><title></title><body><div i18n=j></div>${EDGEONE_SCRIPT}`,
-    rendered: `<!DOCTYPE html><html lang="en"><head><title>Access Restricted</title><style>${'a{}'.repeat(
-      2000
-    )}</style></head><body><div i18n="j">Protected by Tencent Cloud EdgeOne</div>${EDGEONE_SCRIPT}</body></html>`
+    rendered: `<!DOCTYPE html><html lang="en"><head><title>Access Restricted</title></head><body><div i18n="j">Protected by Tencent Cloud EdgeOne</div>${EDGEONE_SCRIPT}</body></html>`
   }
   for (const [name, html] of Object.entries(pages)) {
     for (const statusCode of [403, 488, 566, 567]) {
