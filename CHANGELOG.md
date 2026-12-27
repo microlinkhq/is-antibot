@@ -1,3 +1,9 @@
+## 2.8.7 (2026-12-27)
+
+### Bug Fixes
+
+* **providers:** gate the cf_clearance, reblaze and fullstory cookies by status ([#123](https://github.com/microlinkhq/is-antibot/issues/123)) ([d2e5ec6](https://github.com/microlinkhq/is-antibot/commit/d2e5ec63545cf362876fc3558e89ec0f687717d0))
+
 ## 2.8.6 (2026-12-26)
 
 ### Bug Fixes
