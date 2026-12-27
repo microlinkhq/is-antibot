@@ -685,7 +685,7 @@
       "name": "edgeone",
       "label": "Tencent EdgeOne",
       "category": "antibot",
-      "description": "Tencent Cloud EdgeOne, a CDN with a WAF: the page of a request its security policy refused, titled “Access Restricted” once a browser runs it. The site chooses its status (403, 488, 566 and 567 were captured), and every answer EdgeOne serves carries server:TencentEdgeOne and eo-log-uuid, a 403 of the site itself included, so neither tells a block. The page is told by the script that opens with its texts in Chinese, which it carries in every language and a browser leaves as it is.",
+      "description": "Tencent Cloud EdgeOne, a CDN with a WAF: the page of a request its security policy refused, titled “Access Restricted” once a browser runs it. The site chooses its status (403, 488, 566 and 567 were captured). Every answer through EdgeOne carries eo-log-uuid, and server:TencentEdgeOne is also on a 403 of the site itself, so neither header tells a block. The page is told by the script that opens with its texts in Chinese, which it carries in every language and a browser leaves as it is.",
       "detections": [
         {
           "type": "html",

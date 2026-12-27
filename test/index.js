@@ -4371,6 +4371,21 @@ test('edgeone (a 403 of the site behind it is not a block)', t => {
   )
 })
 
+test('edgeone (another script is not the block page)', t => {
+  const scripts = [
+    '<script>var e={zh:{a:"页面加载中"}}</script>',
+    '<script>var article={title:"请求已被站点的安全策略拦截。"}</script>'
+  ]
+  for (const html of scripts) {
+    const result = isAntibot({
+      html,
+      headers: EDGEONE_FRONTED,
+      statusCode: 403
+    })
+    t.is(result.detected, false, html)
+  }
+})
+
 test('edgeone (an article quoting the block page is not a block)', t => {
   const html = `<html><head><title>Access Restricted</title></head><body><p>请求已被站点的安全策略拦截。Protected by Tencent Cloud EdgeOne</p><pre>${EDGEONE_SCRIPT.replaceAll(
     '<',
