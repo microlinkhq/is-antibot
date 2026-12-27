@@ -2338,7 +2338,9 @@ test('facebook (a page redirected to its login wall)', t => {
     `https://www.facebook.com/login.php?rdid=cDeW1hC0D2U9HDdt&next=${next}`,
     `https://m.facebook.com/unified/login_via/app/?next=${next}&wtsid=rdr_0KMeqWpF6rzFVX0jy`,
     `https://mbasic.facebook.com/login/?next=${next}`,
-    `https://web.facebook.com/Login.php?next=${next}`
+    `https://web.facebook.com/Login.php?next=${next}`,
+    `http://www.facebook.com/login/?next=${next}`,
+    `https://m.facebook.com/unified/login_via/app?next=${next}`
   ]
   for (const url of urls) {
     for (const statusCode of [200, 400]) {
@@ -2374,6 +2376,9 @@ test('facebook (a login url no page was redirected to is not a wall)', t => {
     'https://www.facebook.com/loginx/?next=%2Fnatgeo',
     'https://www.facebook.com/natgeo/?next=%2Flogin%2F',
     'https://www.facebook.com/natgeo/login/?next=%2Fnatgeo',
+    'https://www.facebook.com/natgeo/?u=https://www.facebook.com/login/?next=1',
+    'https://www.facebook.com/login/?ref=homepage#&next=%2Fnatgeo',
+    'https://www.facebook.com/login/?source_next=1',
     'https://www.facebook.com/business/loginpage/?next=https%3A%2F%2Fbusiness.facebook.com%2F'
   ]
   for (const url of urls) {
