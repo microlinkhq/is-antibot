@@ -1,3 +1,9 @@
+## 2.9.0 (2026-12-27)
+
+### Features
+
+* detect Tencent EdgeOne's block page ([#126](https://github.com/microlinkhq/is-antibot/issues/126)) ([6039c0e](https://github.com/microlinkhq/is-antibot/commit/6039c0e2107b05fda4ea7ba27d13684b40dbd8b6))
+
 ## 2.8.9 (2026-12-27)
 
 ### Bug Fixes
