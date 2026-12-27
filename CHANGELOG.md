@@ -1,3 +1,9 @@
+## 2.8.9 (2026-12-27)
+
+### Bug Fixes
+
+* **akamai:** pass the access denied page of an expired signed URL ([#125](https://github.com/microlinkhq/is-antibot/issues/125)) ([10e2640](https://github.com/microlinkhq/is-antibot/commit/10e264047b7baa5eb3d678a292e7075c1b34a6ef))
+
 ## 2.8.8 (2026-12-27)
 
 ### Bug Fixes
