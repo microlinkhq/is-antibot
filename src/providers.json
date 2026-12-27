@@ -163,6 +163,7 @@
         {
           "type": "html",
           "technique": "waf",
+          "unlessHeaders": ["x-failure-reason"],
           "rules": [
             {
               "regex": "^\\s*(?:<!doctype[^>]*>\\s*)?<html\\b[^>]*>\\s*<head\\b[^>]*>\\s*<title\\b[^>]*>\\s*Access Denied\\s*</title>[\\s\\S]{0,4000}?Reference(?:\\s|&#32;)*(?:#|&#35;|:)\\s*\\d+(?:\\.|&#46;)[0-9a-f]{6,}(?:\\.|&#46;)\\d{9,}(?:\\.|&#46;)[0-9a-f]{4,}",
