@@ -1,3 +1,9 @@
+## 2.10.0 (2026-12-27)
+
+### Features
+
+* **facebook:** detect the login page a Facebook page redirects to ([#127](https://github.com/microlinkhq/is-antibot/issues/127)) ([62e243e](https://github.com/microlinkhq/is-antibot/commit/62e243e48e3448b9b4b569bb2cb0a521c9abb65c))
+
 ## 2.9.0 (2026-12-27)
 
 ### Features
