@@ -4298,6 +4298,51 @@ test('f5 (asm request rejected page)', t => {
   }
 })
 
+test('f5 (block page reworded by the site)', t => {
+  const injectedStyle = `<style>${'[data-ad-wrapper],\n'.repeat(
+    4000
+  )}{display:none!important}</style>`
+  const page = (body, head = '') =>
+    `<html><head><title>Request Rejected</title>${head}</head><body>${body}</body></html>`
+  const uuid = '8fff5343-f040-4321-bb25-57b28c8d21d1'
+  const cases = {
+    'support ID is': page(
+      `You are not authorized to view this page. Please consult with Support Team.<br><br>Support ID is:${F5_SUPPORT_ID}<br><br><a href="javascript:history.back();">[Go Back]</a>`
+    ),
+    'support ID': page(
+      `<div id="desc">${'Nếu chắc chắn đây là thao tác bình thường và hợp lệ, vui lòng liên hệ. '.repeat(
+        8
+      )}<b>Support ID:  ${F5_SUPPORT_ID}</b></div>`
+    ),
+    UUID: page(
+      `${F5_REJECTED_TEXT}<br/><br/>\nYour support ID is ${uuid}<br/><br/><a href='javascript:history.back();'>[Go Back]</a>`
+    ),
+    'injected style between the title and the body': page(
+      `${F5_REJECTED_TEXT}<br/><br/>\nYour support ID is ${uuid}`,
+      injectedStyle.repeat(2)
+    )
+  }
+  for (const [label, html] of Object.entries(cases)) {
+    const result = isAntibot({ html, statusCode: 200 })
+    t.is(result.provider, 'f5', label)
+    t.is(result.technique, 'waf', label)
+  }
+})
+
+test('f5 (a support ID on another page is not a block page)', t => {
+  const uuid = '8fff5343-f040-4321-bb25-57b28c8d21d1'
+  for (const html of [
+    `<html><head><title>Contact us</title></head><body>Support ID: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><head><title>Request Rejected · Issue #362</title></head><body>Your support ID is ${uuid}</body></html>`,
+    '<html><head><title>Request Rejected</title></head><body>Support ID: 4521</body></html>',
+    '<html><head><title>Request Rejected</title></head><body>Your support ID is 8fff5343</body></html>',
+    `<html><head><title>Request Rejected</title></head><body><p>Ticket ${uuid}</p></body></html>`,
+    `<html><body>Support ID: ${F5_SUPPORT_ID}<title>Request Rejected</title></body></html>`
+  ]) {
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
+  }
+})
+
 test('f5 (bot defense javascript challenge)', t => {
   for (const br of F5_BREAKS) {
     const html = `<!DOCTYPE html><html><head><script type="text/javascript">window["bobcmn"] = "10111011111010200000006";</script><script type="text/javascript" src="/TSPD/0830e4f322ab2000?type=11"></script>\n<noscript>Please enable JavaScript to view the page content.${br}Your support ID is: ${F5_SUPPORT_ID}.<link rel="stylesheet" href="/TSPD/?type=25" ></noscript></head><body></body></html>`
@@ -4372,8 +4417,13 @@ test('f5 (the regex stays linear and bounded on adversarial html)', t => {
     '<br>'.repeat(50000),
     '<title>Request Rejected</title>'.repeat(20000),
     `<title>Request Rejected</title>${' '.repeat(
-      401
+      1001
     )}Your support ID is: 12345678`,
+    '<title>Request Rejected</title><style>'.repeat(20000),
+    `<title>Request Rejected</title>${'<style>a</style>'.repeat(
+      20000
+    )}${' '.repeat(1001)}Support ID: 12345678`,
+    'Support ID: 12345678 '.repeat(20000),
     `<title>Request Rejected</title>${' '.repeat(
       100000
     )}Your support ID is: 12345678`,
@@ -4410,6 +4460,14 @@ test('f5 (the regex stays linear and bounded on adversarial html)', t => {
     t.is(isAntibot({ html, statusCode: 200 }).detected, false)
   }
   t.true(performance.now() - start < 500)
+})
+
+test('f5 (a 12 MiB style does not make the reworded page throw)', t => {
+  const style = `<style>${'a'.repeat(12 * 2 ** 20)}</style>`
+  const page = body =>
+    `<html><head><title>Request Rejected</title>${style}</head><body>${body}</body></html>`
+  t.is(isAntibot({ html: page('Contact us.') }).detected, false)
+  t.is(isAntibot({ html: page(`Support ID: ${F5_SUPPORT_ID}`) }).provider, 'f5')
 })
 
 const ONESHIELD_COLLECTOR =
