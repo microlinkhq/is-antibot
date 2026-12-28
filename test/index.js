@@ -79,6 +79,23 @@ test('vercel', t => {
   t.is(result.provider, 'vercel')
 })
 
+test('vercel (firewall denial)', t => {
+  const headers = { server: 'Vercel', 'x-vercel-mitigated': 'deny' }
+  const result = isAntibot({ headers, html: 'Forbidden', statusCode: 403 })
+  t.is(result.provider, 'vercel')
+  t.is(result.detection, 'headers')
+  t.is(result.technique, 'waf')
+})
+
+test('vercel (a 403 of the app behind it is not a block)', t => {
+  const headers = {
+    server: 'Vercel',
+    'x-vercel-id': 'cdg1::65n2x-1798441808295-101cf4522f5d'
+  }
+  const result = isAntibot({ headers, html: 'Forbidden', statusCode: 403 })
+  t.is(result.detected, false)
+})
+
 test('akamai (akamai-cache-status error)', t => {
   const headers = { 'akamai-cache-status': 'Error from child' }
   const result = isAntibot({ headers })

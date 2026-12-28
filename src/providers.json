@@ -106,6 +106,16 @@
               "equals": "challenge"
             }
           ]
+        },
+        {
+          "type": "headers",
+          "technique": "waf",
+          "rules": [
+            {
+              "header": "x-vercel-mitigated",
+              "equals": "deny"
+            }
+          ]
         }
       ]
     },
