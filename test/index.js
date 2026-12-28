@@ -4366,6 +4366,13 @@ test('f5 (block page reworded by the site)', t => {
     'digits in escaped angle brackets': page(
       `Support ID: &lt;${F5_SUPPORT_ID}&gt;`
     ),
+    'uppercase style element': page(
+      `<STYLE>${'a'.repeat(2000)}</STYLE>Your support ID is ${uuid}`
+    ),
+    'non-breaking space before the digits': page(
+      `Support ID:&nbsp; ${F5_SUPPORT_ID}`
+    ),
+    'non-breaking space before the UUID': page(`Support ID:&nbsp;${uuid}`),
     'UUID in angle brackets': page(`Your support ID is: <${uuid}>`),
     'UUID in escaped angle brackets': page(`Your support ID is &lt;${uuid}&gt;`)
   }
