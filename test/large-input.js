@@ -414,9 +414,11 @@ const overflowingQuantifiers = source => {
   return found
 }
 
-const ALL_REGEXES = JSON.stringify(providers, (key, value) =>
-  key === 'regex' || key === 'headerNamePattern' ? { source: value } : value
-)
+const ALL_REGEX_SOURCES = providers
+  .flatMap(({ detections }) => detections)
+  .flatMap(({ rules }) => rules)
+  .map(({ regex, headerNamePattern }) => regex ?? headerNamePattern)
+  .filter(Boolean)
 
 test('a repeated group or an open count is reported', t => {
   for (const source of [
@@ -449,11 +451,6 @@ test('a bounded repetition or a repeated character is not reported', t => {
 })
 
 test('no provider regex repeats a group or an open count without a limit', t => {
-  const sources = []
-  JSON.parse(ALL_REGEXES, (key, value) => {
-    if (key === 'source') sources.push(value)
-    return value
-  })
-  t.true(sources.length > 50)
-  t.deepEqual(sources.flatMap(overflowingQuantifiers), [])
+  t.true(ALL_REGEX_SOURCES.length > 50)
+  t.deepEqual(ALL_REGEX_SOURCES.flatMap(overflowingQuantifiers), [])
 })
