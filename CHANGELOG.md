@@ -1,3 +1,9 @@
+## 2.13.0 (2026-12-28)
+
+### Features
+
+* add inTurns to detect without holding the event loop ([#135](https://github.com/microlinkhq/is-antibot/issues/135)) ([47fa82a](https://github.com/microlinkhq/is-antibot/commit/47fa82a63db1b72c0dcd4e970d10a1972c005bc3))
+
 ## 2.12.1 (2026-12-28)
 
 ### Bug Fixes
