@@ -6,6 +6,11 @@ const path = require('path')
 
 const PROVIDERS_PATH = path.join(__dirname, '../providers')
 
+const cpuMilliseconds = () => {
+  const usage = process.threadCpuUsage?.()
+  return usage ? (usage.user + usage.system) / 1000 : performance.now()
+}
+
 const headersFromHAR = response =>
   response.headers.reduce((acc, header) => {
     const existing = acc[header.name]
@@ -45,4 +50,8 @@ const PROVIDER_FIXTURES = readdirSync(PROVIDERS_PATH)
     { failed: [], success: [] }
   )
 
-module.exports = { PROVIDER_FIXTURES, loadFixture }
+module.exports = {
+  cpuMilliseconds,
+  PROVIDER_FIXTURES,
+  loadFixture
+}
