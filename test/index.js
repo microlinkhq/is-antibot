@@ -2194,7 +2194,20 @@ test('cdnfly (the response that only loads the guard script)', t => {
     `${CDNFLY_LOADER}\n`,
     '<script src="/_guard/html.js?js=click_html"></script>',
     '<script src="/_guard/auto.js"></script>',
-    "<SCRIPT type='text/javascript' SRC='/_guard/auto.js'></SCRIPT>"
+    "<SCRIPT type='text/javascript' SRC='/_guard/auto.js'></SCRIPT>",
+    '<script src=/_guard/auto.js></script>',
+    '<script src=/_guard/auto.js ></script>',
+    '<script src = " /_guard/auto.js "></script>',
+    '<script src="/_guard/auto.js#top"></script>',
+    '<script/src="/_guard/auto.js"></script>',
+    '<script async data-a="x>" data-b=\'y\' data-c=z/ src="/_guard/auto.js"></script>',
+    '<script src="https://www.sdkedge.com/_guard/auto.js"></script>',
+    '<script src="http://www.sdkedge.com:8080/_guard/auto.js"></script>',
+    '<script src="//www.sdkedge.com/_guard/auto.js"></script>',
+    `\uFEFF \n${CDNFLY_LOADER}`,
+    `<!-- a - b -->\n${CDNFLY_LOADER}`,
+    `<!--a--><!DOCTYPE html><!--b--> <!--c--><html><!--d--><head><!--e-->${CDNFLY_LOADER}`,
+    `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">\n<html lang="en">\n<head profile="x">\n${CDNFLY_LOADER}`
   ]) {
     for (const headers of [CDNFLY_HEADERS, {}]) {
       const result = isAntibot({ html, headers, statusCode: 200 })
@@ -2212,6 +2225,12 @@ test('cdnfly (the rendered security check)', t => {
   }
 })
 
+test('cdnfly (the render that makes the script src absolute)', t => {
+  const html =
+    '<!DOCTYPE html><html><head><script src="https://www.sdkedge.com/_guard/html.js?js=delay_jump_html"></script><title>login</title><link rel="canonical" href="https://www.sdkedge.com/login"></head><body></body></html>'
+  t.is(isAntibot({ html, statusCode: 200 }).provider, 'cdnfly')
+})
+
 test('cdnfly (a page that links, quotes or later loads the path is not one)', t => {
   for (const html of [
     '<html><head><title>Docs</title></head><body><a href="/_guard/html.js?js=delay_jump_html">loader</a></body></html>',
@@ -2220,10 +2239,37 @@ test('cdnfly (a page that links, quotes or later loads the path is not one)', t 
     '<script src="/_guard/session.js"></script>',
     '<script src="/_guard/html.json"></script>',
     '<script src="/assets/_guard/html.js"></script>',
-    '<script data-src="/_guard/html.js"></script>'
+    '<script data-src="/_guard/html.js"></script>',
+    '<script data-a=" src=/_guard/auto.js "></script>',
+    '<script src="/app.js" src="/_guard/auto.js"></script>',
+    '<script src="https://a.com/assets/_guard/auto.js"></script>',
+    '<script src="https://a.com/?next=/_guard/auto.js"></script>',
+    '<script src=/_guard/auto.js/x></script>',
+    `<!--${CDNFLY_LOADER}-->`,
+    `<!-- a --><p></p>${CDNFLY_LOADER}`
   ]) {
     const result = isAntibot({ html, headers: CDNFLY_HEADERS, statusCode: 200 })
     t.is(result.detected, false, html)
+  }
+})
+
+test('cdnfly (a huge unfinished document does not overflow the rule)', t => {
+  const detect = isAntibot.createDetector({
+    providers: providers.filter(({ name }) => name === 'cdnfly')
+  })
+  const size = 20_000_000
+  for (const html of [
+    `<!--${'-'.repeat(size)}`,
+    `<!--${'x'.repeat(size)}`,
+    `${'<!--a-->'.repeat(size / 8)}x`,
+    `<script ${'a="'.repeat(size / 8)}`,
+    `<script a=${'b/'.repeat(size / 2)}`,
+    `<script${' '.repeat(size)}`,
+    `<script src="//${'a'.repeat(size)}`,
+    `<script ${'a'.repeat(size)}`,
+    `<script src=${' '.repeat(size)}`
+  ]) {
+    t.is(detect({ html }).detected, false, html.slice(0, 20))
   }
 })
 

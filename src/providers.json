@@ -469,14 +469,14 @@
       "name": "cdnfly",
       "label": "Cdnfly",
       "category": "antibot",
-      "description": "Cdnfly CDNs answer a 200 whose whole body is a /_guard/ script, which writes a “Security Check” page in place of the requested one. The rule reads that script only as the first element of the document, so the raw response and the rendered page match and a page that quotes or links the path does not.",
+      "description": "Cdnfly CDNs answer a 200 whose whole body is a /_guard/ script, which writes a “Security Check” page in place of the requested one. The rule reads that script only as the first element of the document, with a relative or absolute src, so the raw response and the rendered page match and a page that quotes or links the path does not.",
       "detections": [
         {
           "type": "html",
           "technique": "javascript",
           "rules": [
             {
-              "regex": "^\\s*(?:<!doctype[^<>]{0,100}>\\s*)?(?:<html\\b[^<>]{0,200}>\\s*)?(?:<head\\b[^<>]{0,200}>\\s*)?<script\\b[^<>]{0,200}?\\ssrc\\s*=\\s*[\"']?/_guard/(?:html|auto)\\.js(?=[?\"'\\s>])",
+              "regex": "^\\s*(?:(?=(<!--[^]*?-->))\\1\\s*){0,20}(?:<!doctype[^<>]{0,200}>\\s*(?:(?=(<!--[^]*?-->))\\2\\s*){0,20})?(?:<html\\b[^<>]{0,200}>\\s*(?:(?=(<!--[^]*?-->))\\3\\s*){0,20})?(?:<head\\b[^<>]{0,200}>\\s*(?:(?=(<!--[^]*?-->))\\4\\s*){0,20})?<script(?:[\\s/]+(?!src\\s*=)[^\\s\"'<>/=]+(?:\\s*=\\s*(?:\"[^\"]{0,200}\"|'[^']{0,200}'|[^\\s\"'<>]+(?![^\\s>])))?){0,20}[\\s/]+src\\s*=\\s*(?:[\"']\\s*)?(?:(?:https?:)?//[^\\s\"'<>/?#]+)?/_guard/(?:html|auto)\\.js(?=[?#\"'\\s>])",
               "flags": "i"
             }
           ]
