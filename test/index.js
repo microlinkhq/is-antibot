@@ -2204,6 +2204,9 @@ test('cdnfly (the response that only loads the guard script)', t => {
     '<script src="https://www.sdkedge.com/_guard/auto.js"></script>',
     '<script src="http://www.sdkedge.com:8080/_guard/auto.js"></script>',
     '<script src="//www.sdkedge.com/_guard/auto.js"></script>',
+    `<script data-a="${'x'.repeat(300)}" data-b='${'y'.repeat(
+      300
+    )}' src="/_guard/auto.js"></script>`,
     `\uFEFF \n${CDNFLY_LOADER}`,
     `<!-- a - b -->\n${CDNFLY_LOADER}`,
     `<!-->${CDNFLY_LOADER}`,
@@ -2249,6 +2252,8 @@ test('cdnfly (a page that links, quotes or later loads the path is not one)', t 
     '<script src="https://a.com/assets/_guard/auto.js"></script>',
     '<script src="https://a.com/?next=/_guard/auto.js"></script>',
     '<script src=/_guard/auto.js/x></script>',
+    '<script a=x/src=/_guard/auto.js></script>',
+    '<script src=/_guard/auto-js></script>',
     `<!--${CDNFLY_LOADER}-->`,
     `<!-- a --><p></p>${CDNFLY_LOADER}`,
     `<!-- a --!><p></p><!-- b -->${CDNFLY_LOADER}`
@@ -2273,6 +2278,7 @@ test('cdnfly (a huge unfinished document does not overflow the rule)', t => {
     `<script src="//${'a'.repeat(size)}`,
     `<script ${'a'.repeat(size)}`,
     `<script ${'a '.repeat(size / 2)}`,
+    `<script a="${'x'.repeat(size)}`,
     `<script src=${' '.repeat(size)}`
   ]) {
     t.is(detect({ html }).detected, false, html.slice(0, 20))
