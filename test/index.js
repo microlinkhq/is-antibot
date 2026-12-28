@@ -4704,6 +4704,14 @@ test('akamai (a 12 MiB style opening the body still matches)', t => {
   t.is(isAntibot({ html, statusCode: 403 }).provider, 'akamai')
 })
 
+test('akamai (a 12 MiB body attribute still matches)', t => {
+  const html = `<html>${AKAMAI_DENIED_BODY.replace(
+    '<BODY>',
+    `<BODY data-a="${'a'.repeat(12 * 2 ** 20)}">`
+  )}</html>`
+  t.is(isAntibot({ html, statusCode: 403 }).provider, 'akamai')
+})
+
 test('akamai (a body style or attribute with 1000 < still matches, 1001 does not)', t => {
   const page = open =>
     `<html>${AKAMAI_DENIED_BODY.replace('<BODY>', open)}</html>`
