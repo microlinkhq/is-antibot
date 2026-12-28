@@ -4715,32 +4715,22 @@ test('akamai (a 12 MiB body attribute still matches)', t => {
 test('akamai (a body style or attribute with 1000 < still matches, 1001 does not)', t => {
   const page = open =>
     `<html>${AKAMAI_DENIED_BODY.replace('<BODY>', open)}</html>`
-  t.is(
-    isAntibot({
-      html: page(`<BODY><style>${'<'.repeat(1000)}</style>`),
-      statusCode: 403
-    }).provider,
-    'akamai'
-  )
-  t.is(
-    isAntibot({
-      html: page(`<BODY data-a="${'<'.repeat(1000)}">`),
-      statusCode: 403
-    }).provider,
-    'akamai'
-  )
-  t.false(
-    isAntibot({
-      html: page(`<BODY><style>${'<'.repeat(1001)}</style>`),
-      statusCode: 403
-    }).detected
-  )
-  t.false(
-    isAntibot({
-      html: page(`<BODY data-a="${'<'.repeat(1001)}">`),
-      statusCode: 403
-    }).detected
-  )
+  for (const open of [
+    `<BODY><style>${'<'.repeat(1000)}</style>`,
+    `<BODY data-a="${'<'.repeat(1000)}">`
+  ]) {
+    t.is(
+      isAntibot({ html: page(open), statusCode: 403 }).provider,
+      'akamai',
+      open
+    )
+  }
+  for (const open of [
+    `<BODY><style>${'<'.repeat(1001)}</style>`,
+    `<BODY data-a="${'<'.repeat(1001)}">`
+  ]) {
+    t.false(isAntibot({ html: page(open), statusCode: 403 }).detected, open)
+  }
 })
 
 for (const [name, open, close] of [
