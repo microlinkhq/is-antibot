@@ -54,12 +54,13 @@ test.serial('answers the same as the synchronous detector', async t => {
 
 const turnsDuring = async run => {
   const stop = countTurns()
+  let turns
   try {
     await run()
-    return stop()
   } finally {
-    stop()
+    turns = stop()
   }
+  return turns
 }
 
 test.serial('lets the event loop turn between rules', async t => {
