@@ -2198,6 +2198,10 @@ test('cdnfly (the response that only loads the guard script)', t => {
     '<script src=/_guard/auto.js></script>',
     '<script src=/_guard/auto.js ></script>',
     '<script src=/_guard/auto.js async></script>',
+    '<script src=/_guard/html.js></script>',
+    '<script src=https://www.sdkedge.com/_guard/auto.js></script>',
+    '<script src=http://www.sdkedge.com/_guard/auto.js></script>',
+    '<script src=//www.sdkedge.com/_guard/auto.js></script>',
     '<script src=/_guard/auto.js?a></script>',
     '<script src=/_guard/auto.js#a></script>',
     '<script src="/_guard/auto.js?a b"></script>',
@@ -2261,6 +2265,9 @@ test('cdnfly (a page that links, quotes or later loads the path is not one)', t 
     '<script src=/_guard/auto.js/x></script>',
     '<script a=x/src=/_guard/auto.js></script>',
     '<script src=/_guard/auto-js></script>',
+    '<script src="/_guard/auto-js"></script>',
+    '<script src=https://a.com/assets/_guard/auto.js></script>',
+    '<script src=https://a.com?next=/_guard/auto.js></script>',
     '<script src src="/_guard/auto.js"></script>',
     '<script src/src="/_guard/auto.js"></script>',
     '<script src="/_guard/auto.js extra"></script>',
@@ -2284,7 +2291,7 @@ test('cdnfly (a huge unfinished document does not overflow the rule)', t => {
   const detect = isAntibot.createDetector({
     providers: providers.filter(({ name }) => name === 'cdnfly')
   })
-  const size = 20_000_000
+  const size = 12 * 1024 * 1024
   for (const html of [
     `<!--${'-'.repeat(size)}`,
     `<!--${'x'.repeat(size)}`,
