@@ -1,0 +1,89 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "microlink-api",
+      "version": "1.0.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "www.sdkedge.com/login",
+        "startedDateTime": "2026-12-28T13:18:20.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 100
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-28T13:18:20.000Z",
+        "time": 100,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://www.sdkedge.com/login",
+          "httpVersion": "http/1.1",
+          "cookies": [],
+          "headers": [],
+          "queryString": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 200,
+          "statusText": "",
+          "httpVersion": "http/1.1",
+          "headers": [
+            {
+              "name": "date",
+              "value": "Mon, 28 Dec 2026 13:18:20 GMT"
+            },
+            {
+              "name": "content-type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "connection",
+              "value": "keep-alive"
+            },
+            {
+              "name": "set-cookie",
+              "value": "guard=1c14a059kDhg179846390077; path=/;"
+            },
+            {
+              "name": "set-cookie",
+              "value": "_err=guardok-8|delay-1; path=/;"
+            },
+            {
+              "name": "cache-control",
+              "value": "no-cache, no-store, must-revalidate"
+            },
+            {
+              "name": "server",
+              "value": "cdnplus"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 58,
+            "mimeType": "text/html; charset=utf-8",
+            "text": "<script src=\"/_guard/html.js?js=delay_jump_html\"></script>"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 58
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 100,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}

@@ -466,6 +466,24 @@
       ]
     },
     {
+      "name": "cdnfly",
+      "label": "Cdnfly",
+      "category": "antibot",
+      "description": "Cdnfly CDNs answer a 200 whose whole body is a /_guard/ script, which writes a “Security Check” page in place of the requested one. The rule reads that script only as the first element of the document, so the raw response and the rendered page match and a page that quotes or links the path does not.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "rules": [
+            {
+              "regex": "^\\s*(?:<!doctype[^<>]{0,100}>\\s*)?(?:<html\\b[^<>]{0,200}>\\s*)?(?:<head\\b[^<>]{0,200}>\\s*)?<script\\b[^<>]{0,200}?\\ssrc\\s*=\\s*[\"']?/_guard/(?:html|auto)\\.js(?=[?\"'\\s>])",
+              "flags": "i"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "cheq",
       "label": "Cheq",
       "category": "antibot",

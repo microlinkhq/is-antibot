@@ -2180,6 +2180,62 @@ test('dribbble (403 with CloudFront error header stays dribbble)', t => {
 const ZHIHU_CHALLENGE =
   '<!DOCTYPE html><html lang="en"><head><meta id="zh-zse-ck" charset="UTF-8" content="2jB7S/s6eWM4wB7n"></head><body><div>知乎，让每一次点击都充满意义 —— 欢迎来到知乎，发现问题背后的世界。</div><script crossorigin="" src="https://static.zhihu.com/zse-ck/v4/08436d23a9e2a26ed98946f23cb5c33ee83a53d0f6f60ea1e7b6ea917299bb94.js"></script></body></html>'
 
+const CDNFLY_LOADER =
+  '<script src="/_guard/html.js?js=delay_jump_html"></script>'
+
+const CDNFLY_HEADERS = {
+  server: 'cdnplus',
+  'set-cookie': ['guard=af75eb64mQTi179846359284; path=/;']
+}
+
+test('cdnfly (the response that only loads the guard script)', t => {
+  for (const html of [
+    CDNFLY_LOADER,
+    `${CDNFLY_LOADER}\n`,
+    '<script src="/_guard/html.js?js=click_html"></script>',
+    '<script src="/_guard/auto.js"></script>',
+    "<SCRIPT type='text/javascript' SRC='/_guard/auto.js'></SCRIPT>"
+  ]) {
+    for (const headers of [CDNFLY_HEADERS, {}]) {
+      const result = isAntibot({ html, headers, statusCode: 200 })
+      t.is(result.provider, 'cdnfly', html)
+      t.is(result.detection, 'html', html)
+      t.is(result.technique, 'javascript', html)
+    }
+  }
+})
+
+test('cdnfly (the rendered security check)', t => {
+  const html = `<html><head>${CDNFLY_LOADER}\n\n<meta charset="UTF-8"><title>Security Check</title></head><body><span>Checking browser environment...</span><script type="text/javascript" src="/_guard/delay_jump.js"></script></body></html>`
+  for (const document of [html, `<!DOCTYPE html>\n${html}`]) {
+    t.is(isAntibot({ html: document, statusCode: 200 }).provider, 'cdnfly')
+  }
+})
+
+test('cdnfly (a page that links, quotes or later loads the path is not one)', t => {
+  for (const html of [
+    '<html><head><title>Docs</title></head><body><a href="/_guard/html.js?js=delay_jump_html">loader</a></body></html>',
+    `<html><head><meta charset="utf-8">${CDNFLY_LOADER}</head><body></body></html>`,
+    `<html><body><pre>${CDNFLY_LOADER}</pre></body></html>`,
+    '<script src="/_guard/session.js"></script>',
+    '<script src="/_guard/html.json"></script>',
+    '<script src="/assets/_guard/html.js"></script>',
+    '<script data-src="/_guard/html.js"></script>'
+  ]) {
+    const result = isAntibot({ html, headers: CDNFLY_HEADERS, statusCode: 200 })
+    t.is(result.detected, false, html)
+  }
+})
+
+test('cdnfly (a page titled Security Check without the guard script is not one)', t => {
+  const result = isAntibot({
+    html: '<!DOCTYPE html><html><head><title>Security Check</title></head><body><h2>Security Check</h2><p>Checking browser environment...</p></body></html>',
+    headers: CDNFLY_HEADERS,
+    statusCode: 200
+  })
+  t.is(result.detected, false)
+})
+
 test('zhihu (javascript challenge)', t => {
   const result = isAntibot({ html: ZHIHU_CHALLENGE, statusCode: 403 })
   t.is(result.provider, 'zhihu')
