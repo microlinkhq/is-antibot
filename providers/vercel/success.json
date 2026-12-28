@@ -1,0 +1,105 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "microlink-api",
+      "version": "1.0.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "",
+        "startedDateTime": "2026-12-28T07:10:08.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 100
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-28T07:10:08.000Z",
+        "time": 100,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://api.vercel.com/v2/user",
+          "httpVersion": "http/2.0",
+          "cookies": [],
+          "headers": [],
+          "queryString": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 403,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "access-control-allow-headers",
+              "value": "Authorization, Accept, Content-Type, DPoP"
+            },
+            {
+              "name": "access-control-allow-methods",
+              "value": "OPTIONS, GET, POST, PUT, PATCH, DELETE"
+            },
+            {
+              "name": "access-control-allow-origin",
+              "value": "*"
+            },
+            {
+              "name": "access-control-expose-headers",
+              "value": "WWW-Authenticate, DPoP-Nonce"
+            },
+            {
+              "name": "cache-control",
+              "value": "private, max-age=0"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "name": "date",
+              "value": "Mon, 28 Dec 2026 07:10:08 GMT"
+            },
+            {
+              "name": "server",
+              "value": "Vercel"
+            },
+            {
+              "name": "strict-transport-security",
+              "value": "max-age=63072000; includeSubDomains; preload"
+            },
+            {
+              "name": "x-vercel-id",
+              "value": "cdg1:cdg1:sfo1::65n2x-1798441808295-101cf4522f5d"
+            },
+            {
+              "name": "content-length",
+              "value": "109"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 109,
+            "mimeType": "application/json",
+            "text": "{\"error\":{\"code\":\"forbidden\",\"message\":\"The request is missing an authentication token\",\"missingToken\":true}}"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 109
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 100,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}

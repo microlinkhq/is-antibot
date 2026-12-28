@@ -103,7 +103,17 @@
           "rules": [
             {
               "header": "x-vercel-mitigated",
-              "equals": "challenge"
+              "oneOf": ["challenge"]
+            }
+          ]
+        },
+        {
+          "type": "headers",
+          "technique": "waf",
+          "rules": [
+            {
+              "header": "x-vercel-mitigated",
+              "oneOf": ["deny"]
             }
           ]
         }
