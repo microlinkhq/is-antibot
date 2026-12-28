@@ -2165,26 +2165,50 @@ test('zhihu (javascript challenge)', t => {
 test('zhihu (security check on a 403 and on the 200 it redirects to)', t => {
   const cases = {
     'https://www.zhihu.com/question/19550225': 403,
+    'https://zhuanlan.zhihu.com/p/19550225': 403,
     'https://www.zhihu.com/account/unhuman?type=U4E3Z1&need_login=true': 200
   }
-  for (const title of ['<title>', '<title data-rh="true">']) {
-    const html = `<html lang="zh"><head>${title}安全验证 - 知乎</title></head><body></body></html>`
+  for (const title of [
+    '<title>安全验证 - 知乎</title>',
+    '<title data-rh="true">安全验证 - 知乎</title>',
+    '<TITLE>安全验证 - 知乎</TITLE>',
+    '<title/data-rh="true">安全验证 - 知乎</title/>',
+    '<title>\n  安全验证  -\n  知乎\n</title >'
+  ]) {
+    const html = `<html lang="zh"><head>${title}</head><body></body></html>`
     for (const [url, statusCode] of Object.entries(cases)) {
       const result = isAntibot({ url, html, statusCode })
-      t.is(result.provider, 'zhihu', url)
-      t.is(result.technique, 'captcha', url)
+      t.is(result.provider, 'zhihu', title)
+      t.is(result.technique, 'captcha', title)
     }
   }
 })
 
 test('zhihu (a page about a security check is not one)', t => {
+  const url = 'https://www.zhihu.com/question/19550225'
   for (const html of [
     '<html><head><title data-rh="true">如何通过安全验证 - 知乎</title></head><body>安全验证 - 知乎</body></html>',
     '<html><head><title data-rh="true">安全验证 - 知乎专栏</title></head><body></body></html>',
-    '<html><head><title-card>安全验证 - 知乎</title></head><body></body></html>'
+    '<html><head><title-card>安全验证 - 知乎</title></head><body></body></html>',
+    '<html><head><title>安全验证 - 知乎</title-card></head><body></body></html>'
   ]) {
-    t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
+    t.is(isAntibot({ url, html, statusCode: 200 }).detected, false, html)
   }
+})
+
+test('zhihu (another site quoting the security check title is not one)', t => {
+  const html =
+    '<html><body><script>const title = "<title>安全验证 - 知乎</title>"</script></body></html>'
+  for (const url of ['https://example.com/', undefined]) {
+    t.is(isAntibot({ url, html, statusCode: 200 }).detected, false, url)
+  }
+})
+
+test('zhihu (the security check title is read without backtracking)', t => {
+  const html = `${'<title '.repeat(20000)}安全验证 - 知乎</title>`
+  const start = performance.now()
+  isAntibot({ url: 'https://www.zhihu.com/', html })
+  t.true(performance.now() - start < 500)
 })
 
 test('zhihu (a page that loads the challenge script is not a challenge)', t => {

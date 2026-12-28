@@ -1654,10 +1654,10 @@
         {
           "type": "html",
           "technique": "captcha",
+          "domain": "zhihu.com",
           "rules": [
             {
-              "regex": "<title(?:\\s[^>]*)?>安全验证 - 知乎</title>",
-              "flags": ""
+              "regex": "<title(?:[\\s/][^<>]*)?>\\s*安全验证\\s+-\\s+知乎\\s*</title(?:[\\s/][^<>]*)?>"
             }
           ]
         }
