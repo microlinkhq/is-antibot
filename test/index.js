@@ -3,7 +3,7 @@
 const test = require('ava')
 const path = require('path')
 
-const { loadFixture } = require('./util')
+const { cpuMilliseconds, loadFixture } = require('./util')
 const isAntibot = require('../src')
 const { providers } = require('../src/providers.json')
 
@@ -672,9 +672,9 @@ test('siteground (the regexes stay linear on adversarial html)', t => {
     'x.sgsubmit_url = "/.well-known/sgcaptcha/";'.repeat(20000),
     '<input /.well-known/captcha/ '.repeat(20000)
   ]) {
-    const start = performance.now()
+    const start = cpuMilliseconds()
     t.is(isAntibot({ html }).detected, false)
-    const elapsed = performance.now() - start
+    const elapsed = cpuMilliseconds() - start
     t.true(elapsed < LINEAR_SCAN_BUDGET_MS, html.slice(0, 80))
   }
 })
@@ -2428,9 +2428,9 @@ test('zhihu (another site quoting the security check title is not one)', t => {
 
 test('zhihu (the security check title is read without backtracking)', t => {
   const html = `${'<title '.repeat(20000)}安全验证 - 知乎</title>`
-  const start = performance.now()
+  const start = cpuMilliseconds()
   isAntibot({ url: 'https://www.zhihu.com/', html, statusCode: 403 })
-  t.true(performance.now() - start < 500)
+  t.true(cpuMilliseconds() - start < LINEAR_SCAN_BUDGET_MS)
 })
 
 test('zhihu (a page that loads the challenge script is not a challenge)', t => {
@@ -4477,7 +4477,7 @@ test('myra (a myracloud path outside a script src is not a challenge)', t => {
 test('myra (the challenge regex stays linear on adversarial html)', t => {
   const src =
     'https://www.myrasecurity.com/x-myracloud-73890d4b0f9c46e5feec832967babf01/'
-  const start = performance.now()
+  const start = cpuMilliseconds()
   for (const html of [
     `<p>${`a${src}`.repeat(5000)}</p>`,
     `<p ${` src=${src}`.repeat(3000)}></p>`,
@@ -4497,7 +4497,7 @@ test('myra (the challenge regex stays linear on adversarial html)', t => {
   ]) {
     t.is(isAntibot({ html, statusCode: 200 }).detected, false)
   }
-  t.true(performance.now() - start < 500)
+  t.true(cpuMilliseconds() - start < LINEAR_SCAN_BUDGET_MS)
 })
 
 test('ddos-guard (browser check page on a 403)', t => {
@@ -4753,7 +4753,7 @@ test('f5 (a page f5 fronts is not a challenge)', t => {
 })
 
 test('f5 (the regex stays linear and bounded on adversarial html)', t => {
-  const start = performance.now()
+  const start = cpuMilliseconds()
   for (const html of [
     'What code is in the image?</b>'.repeat(20000),
     `What code is in the image?</b>${' '.repeat(
@@ -4806,7 +4806,7 @@ test('f5 (the regex stays linear and bounded on adversarial html)', t => {
   ]) {
     t.is(isAntibot({ html, statusCode: 200 }).detected, false)
   }
-  t.true(performance.now() - start < 500)
+  t.true(cpuMilliseconds() - start < LINEAR_SCAN_BUDGET_MS)
 })
 
 test('f5 (a title repeated before a huge style is scanned once)', t => {
@@ -4816,9 +4816,9 @@ test('f5 (a title repeated before a huge style is scanned once)', t => {
   const style = `<style>${'a'.repeat(12 * 2 ** 20)}</style>`
   const scanTime = titles => {
     const html = `${'<title>Request Rejected</title>'.repeat(titles)}${style}`
-    const start = performance.now()
+    const start = cpuMilliseconds()
     t.false(new RegExp(regex).test(html))
-    return performance.now() - start
+    return cpuMilliseconds() - start
   }
   const oneTitle = scanTime(1)
   t.true(scanTime(2000) < oneTitle * 8 + 50)
@@ -5056,7 +5056,7 @@ test('oneshield (a page titled Security check quoting the notice is not a challe
 })
 
 test('oneshield (the regexes stay linear on adversarial html)', t => {
-  const start = performance.now()
+  const start = cpuMilliseconds()
   for (const html of [
     `<!-- OnePanel Security Check ${'a'.repeat(200000)}`,
     `<!-- OnePanel Security Check ${'/__oneshield_waf_challenge__ '.repeat(
@@ -5073,7 +5073,7 @@ test('oneshield (the regexes stay linear on adversarial html)', t => {
   ]) {
     t.is(isAntibot({ html }).detected, false)
   }
-  t.true(performance.now() - start < 500)
+  t.true(cpuMilliseconds() - start < LINEAR_SCAN_BUDGET_MS)
 })
 
 test('oneshield (a 12 MiB body does not make the regexes throw)', t => {

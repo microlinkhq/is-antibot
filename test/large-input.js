@@ -12,7 +12,7 @@ const testReportingEachResult = (title, assert) =>
     assert(t)
   })
 
-const HUGE_SIZE = 20 * 1024 * 1024
+const HUGE_SIZE = 32 * 1024 * 1024
 
 const fill = unit => unit.repeat(Math.ceil(HUGE_SIZE / unit.length))
 
@@ -44,7 +44,7 @@ for (const [shape, unfinished] of [
   ['tags with a src', () => fill('<script src=x')]
 ]) {
   testReportingEachResult(
-    `myra (20 MiB of ${shape} does not overflow the challenge regex)`,
+    `myra (32 MiB of ${shape} does not overflow the challenge regex)`,
     t => {
       t.is(detectMyra({ html: unfinished() }).detected, false)
     }
@@ -103,6 +103,16 @@ testReportingEachResult(
   }
 )
 
+const AKAMAI_TITLE = '<html><head><title>Access Denied</title></head>Reference'
+
+const AKAMAI_BODY =
+  "<body><h1>Access Denied</h1>You don't have permission to access this page.<p>Reference"
+
+const REJECTION =
+  'The requested URL was rejected. Please consult with your administrator.<br><br>Your support ID is: '
+
+const SGCAPTCHA_VALUE = '="/.well-known/sgcaptcha/"'
+
 const HTML_AND_URL_REGEXES = providers.flatMap(({ name, detections }) =>
   detections
     .filter(({ type }) => type === 'html' || type === 'url')
@@ -121,10 +131,42 @@ for (const [shape, unfinished] of [
   ['html attributes', () => `<html ${fill('a ')}`],
   ['a meta content', () => `<meta content='${fill('a')}`],
   ['a title', () => `<title>${fill('a')}`],
-  ['a style full of <', () => `<body><style>${fill('<a')}`]
+  ['a style full of <', () => `<body><style>${fill('<a')}`],
+  ['spaces after an akamai title', () => `${AKAMAI_TITLE}${fill(' ')}`],
+  ['spaces after an akamai body', () => `${AKAMAI_BODY}${fill(' ')}`],
+  ['empty styles opening a body', () => `<body>${fill('<style></style>')}`],
+  [
+    'spaces before a support ID',
+    () => `<title>Request Rejected</title> support ID:${fill(' ')}`
+  ],
+  ['a member chain', () => `${fill('top.')}location${SGCAPTCHA_VALUE}`],
+  [
+    'spaces before an assignment',
+    () => `location${fill(' ')}${SGCAPTCHA_VALUE}`
+  ],
+  [
+    'block comments before an assignment',
+    () => `location${fill('/**/')}${SGCAPTCHA_VALUE}`
+  ],
+  [
+    'line comments before an assignment',
+    () => `location${fill('//\n')}${SGCAPTCHA_VALUE}`
+  ],
+  [
+    'spaces after a member dot',
+    () => `x.${fill(' ')}location${SGCAPTCHA_VALUE}`
+  ],
+  ['a hex id', () => `_Incapsula_Resource?a=${fill('a')}`],
+  ['a reference hex group', () => `${AKAMAI_TITLE}#18.${fill('a')}`],
+  ['a reference timestamp', () => `${AKAMAI_BODY}#18.abcdef.${fill('1')}`],
+  ['a support ID', () => `<body>${REJECTION}${fill('1')}`],
+  [
+    'a reference suffix',
+    () => `${AKAMAI_TITLE}#18.abcdef.1633024855.${fill('a')}`
+  ]
 ]) {
   testReportingEachResult(
-    `no html or url regex throws on 20 MiB of ${shape}`,
+    `no html or url regex throws on 32 MiB of ${shape}`,
     t => {
       const html = unfinished()
       for (const [name, regex] of HTML_AND_URL_REGEXES) {
@@ -133,3 +175,245 @@ for (const [shape, unfinished] of [
     }
   )
 }
+
+const detects = (provider, html) =>
+  HTML_AND_URL_REGEXES.some(
+    ([name, regex]) => name === provider && regex.test(html)
+  )
+
+const REFERENCE_ID = '#18.abcdef.1633024855.1a2b'
+const REQUEST_REJECTED = `${REJECTION}12345678`
+const AKAMAI_H1 =
+  "<h1>Access Denied</h1>You don't have permission to access this page.<p>Reference"
+
+for (const [shape, provider, max, page] of [
+  [
+    'attributes before a src',
+    'myra',
+    500,
+    n => `<script${' a'.repeat(n)} src="${MYRA_CHALLENGE_SRC}">`
+  ],
+  [
+    '< in a single quoted value',
+    'myra',
+    1000,
+    n => `<script a='${'<'.repeat(n)}' src="${MYRA_CHALLENGE_SRC}">`
+  ],
+  [
+    '< in an unquoted value',
+    'myra',
+    1000,
+    n => `<script a=x${'<'.repeat(n)} src="${MYRA_CHALLENGE_SRC}">`
+  ],
+  [
+    '< in an unquoted src',
+    'myra',
+    1000,
+    n => `<script src=x${'<'.repeat(n)}${MYRA_CHALLENGE_SRC}>`
+  ],
+  [
+    'entities after an akamai title',
+    'akamai',
+    20,
+    n => `${AKAMAI_TITLE} ${'&#32; '.repeat(n)}${REFERENCE_ID}`
+  ],
+  [
+    'entities after an akamai body',
+    'akamai',
+    20,
+    n => `${AKAMAI_BODY} ${'&#32; '.repeat(n)}${REFERENCE_ID}`
+  ],
+  [
+    'styles before an akamai heading',
+    'akamai',
+    20,
+    n => `<body>${'<style></style> '.repeat(n)}${AKAMAI_H1}${REFERENCE_ID}`
+  ],
+  [
+    'entities before a numeric support ID',
+    'f5',
+    20,
+    n =>
+      `<title>Request Rejected</title> support ID: ${'&nbsp; '.repeat(
+        n
+      )}12345678`
+  ],
+  [
+    'entities before a UUID support ID',
+    'f5',
+    20,
+    n =>
+      `<title>Request Rejected</title> support ID: ${'&nbsp; '.repeat(
+        n
+      )}12345678-1234-1234-1234-123456789012`
+  ],
+  [
+    'styles before a rejection',
+    'f5',
+    20,
+    n => `<body>${'<style></style>'.repeat(n)}${REQUEST_REJECTED}`
+  ],
+  [
+    'window members before location',
+    'siteground',
+    10,
+    n => `${'window.'.repeat(n)}location${SGCAPTCHA_VALUE}`
+  ]
+]) {
+  testReportingEachResult(
+    `${provider} (${max} ${shape} match, one more does not)`,
+    t => {
+      t.true(detects(provider, page(max)))
+      t.false(detects(provider, page(max + 1)))
+    }
+  )
+}
+
+const MAX_SCRIPT_COMMENTS = 20
+
+const URL_STRING = '"/.well-known/sgcaptcha/"'
+
+for (const tokens of [
+  ['window', '.', 'location', '.', 'href', '=', URL_STRING],
+  ['self', '.', 'location', '=', URL_STRING],
+  ['location', '=', URL_STRING],
+  ['location', '.', 'replace', '(', URL_STRING],
+  ['sgsubmit_url', '=', URL_STRING]
+]) {
+  testReportingEachResult(
+    `siteground (${MAX_SCRIPT_COMMENTS} comments fit between any two tokens of ${tokens.join(
+      ''
+    )})`,
+    t => {
+      for (const comment of [' /* c */ ', ' // c\n ']) {
+        for (let gap = 1; gap < tokens.length; gap++) {
+          const hidesTheMemberDot =
+            tokens[gap - 1] === '.' && tokens[gap] === 'location'
+          const statement = count =>
+            [
+              ...tokens.slice(0, gap),
+              comment.repeat(count),
+              ...tokens.slice(gap)
+            ].join('')
+          t.true(
+            detects('siteground', statement(MAX_SCRIPT_COMMENTS)),
+            statement(1)
+          )
+          t.is(
+            detects('siteground', statement(MAX_SCRIPT_COMMENTS + 1)),
+            hidesTheMemberDot,
+            statement(1)
+          )
+        }
+      }
+    }
+  )
+}
+
+for (const member of ['location', 'sgsubmit_url']) {
+  testReportingEachResult(
+    `siteground (a member named ${member} is excluded across ${MAX_SCRIPT_COMMENTS} comments)`,
+    t => {
+      const assignment = count =>
+        `x.${'/* c */'.repeat(count)}${member}=${URL_STRING}`
+      t.false(detects('siteground', assignment(MAX_SCRIPT_COMMENTS)))
+      t.true(detects('siteground', assignment(MAX_SCRIPT_COMMENTS + 1)))
+    }
+  )
+}
+
+for (const [shape, provider, min, page] of [
+  [
+    'akamai title reference hex group',
+    'akamai',
+    6,
+    n => `${AKAMAI_TITLE}#18.${'a'.repeat(n)}.1633024855.1a2b`
+  ],
+  [
+    'akamai title reference timestamp',
+    'akamai',
+    9,
+    n => `${AKAMAI_TITLE}#18.abcdef.${'1'.repeat(n)}.1a2b`
+  ],
+  [
+    'akamai title reference suffix',
+    'akamai',
+    4,
+    n => `${AKAMAI_TITLE}#18.abcdef.1633024855.${'a'.repeat(n)}`
+  ],
+  [
+    'akamai body reference hex group',
+    'akamai',
+    6,
+    n => `${AKAMAI_BODY}#18.${'a'.repeat(n)}.1633024855.1a2b`
+  ],
+  [
+    'akamai body reference timestamp',
+    'akamai',
+    9,
+    n => `${AKAMAI_BODY}#18.abcdef.${'1'.repeat(n)}.1a2b`
+  ],
+  [
+    'akamai body reference suffix',
+    'akamai',
+    4,
+    n => `${AKAMAI_BODY}#18.abcdef.1633024855.${'a'.repeat(n)}`
+  ],
+  ['f5 support ID', 'f5', 8, n => `<body>${REJECTION}${'1'.repeat(n)}`],
+  [
+    'imperva first resource id',
+    'imperva',
+    8,
+    n => `_Incapsula_Resource?a=${'a'.repeat(n)},12345678`
+  ],
+  [
+    'imperva second resource id',
+    'imperva',
+    8,
+    n => `_Incapsula_Resource?a=12345678,${'a'.repeat(n)}`
+  ]
+]) {
+  testReportingEachResult(
+    `${provider} (a ${shape} needs ${min} characters and may be longer)`,
+    t => {
+      t.false(detects(provider, page(min - 1)))
+      t.true(detects(provider, page(min)))
+      t.true(detects(provider, page(min * 3)))
+    }
+  )
+}
+
+const UNBOUNDED_QUANTIFIER = /^(?:[*+]|\{\d+,\})/
+const OPEN_COUNT = /^\{\d+,\}/
+
+const overflowingQuantifiers = source => {
+  const found = []
+  for (let index = 0; index < source.length; index++) {
+    const rest = source.slice(index)
+    const skipped = /^(?:\\.|\[(?:\\.|[^\\\]])*\])/.exec(rest)
+    if (skipped) {
+      index += skipped[0].length - 1
+      continue
+    }
+    const repeatsGroup =
+      source[index] === ')' && UNBOUNDED_QUANTIFIER.test(rest.slice(1))
+    if (repeatsGroup || OPEN_COUNT.test(rest)) {
+      found.push(source.slice(Math.max(0, index - 30), index + 10))
+    }
+  }
+  return found
+}
+
+const ALL_REGEXES = JSON.stringify(providers, (key, value) =>
+  key === 'regex' || key === 'headerNamePattern' ? { source: value } : value
+)
+
+test('no provider regex repeats a group or an open count without a limit', t => {
+  const sources = []
+  JSON.parse(ALL_REGEXES, (key, value) => {
+    if (key === 'source') sources.push(value)
+    return value
+  })
+  t.true(sources.length > 50)
+  t.deepEqual(sources.flatMap(overflowingQuantifiers), [])
+})
