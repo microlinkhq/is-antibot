@@ -1,3 +1,9 @@
+## 2.11.3 (2026-12-28)
+
+### Bug Fixes
+
+* **vercel:** detect the firewall's denial ([#128](https://github.com/microlinkhq/is-antibot/issues/128)) ([6482d3a](https://github.com/microlinkhq/is-antibot/commit/6482d3a3a4708e20a12faa1f8a91af5613203414))
+
 ## 2.11.2 (2026-12-28)
 
 ### Bug Fixes
