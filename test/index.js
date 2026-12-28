@@ -2312,7 +2312,7 @@ test('cdnfly (a huge unfinished document does not overflow the rule)', t => {
   for (const html of [
     `<!--${'-'.repeat(size)}`,
     `<!--${'x'.repeat(size)}`,
-    `${'<!--a-->'.repeat(size / 8)}x`,
+    `${'<!--a-->'.repeat(size / 4)}x`,
     `<script ${'a="'.repeat(size / 8)}`,
     `<script a=${'b/'.repeat(size / 2)}`,
     `<script${' '.repeat(size)}`,
