@@ -1,3 +1,9 @@
+## 2.12.0 (2026-12-28)
+
+### Features
+
+* **cdnfly:** detect the /_guard/ challenge ([#133](https://github.com/microlinkhq/is-antibot/issues/133)) ([90c9e42](https://github.com/microlinkhq/is-antibot/commit/90c9e428ba9834b0ee38cf6a622cd1457d2569e4))
+
 ## 2.11.4 (2026-12-28)
 
 ### Bug Fixes
