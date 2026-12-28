@@ -191,7 +191,7 @@ Each provider has unique fingerprints across one or more of these signals. The l
       <tr><td>Vercel</td><td>Antibot</td><td>1</td><td><span class="provider-chip">Headers</span></td></tr>
       <tr><td>Weibo</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
       <tr><td>YouTube</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
-      <tr><td>Zhihu</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
+      <tr><td>Zhihu</td><td>Platform-specific</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
       <!-- providers:end -->
     </tbody>
   </table>

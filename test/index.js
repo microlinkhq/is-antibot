@@ -2162,26 +2162,60 @@ test('zhihu (javascript challenge)', t => {
   t.is(result.technique, 'javascript')
 })
 
-test('zhihu (security check on a 403 and on the 200 it redirects to)', t => {
-  const cases = {
-    'https://www.zhihu.com/question/19550225': 403,
-    'https://zhuanlan.zhihu.com/p/19550225': 403,
-    'https://www.zhihu.com/account/unhuman?type=U4E3Z1&need_login=true': 200
-  }
-  for (const title of [
-    '<title>安全验证 - 知乎</title>',
-    '<title data-rh="true">安全验证 - 知乎</title>',
-    '<TITLE>安全验证 - 知乎</TITLE>',
-    '<title/data-rh="true">安全验证 - 知乎</title/>',
-    '<title>\n  安全验证  -\n  知乎\n</title >'
+test('zhihu (security check title on a 403)', t => {
+  for (const url of [
+    'https://www.zhihu.com/question/19550225',
+    'https://zhuanlan.zhihu.com/p/19550225'
   ]) {
-    const html = `<html lang="zh"><head>${title}</head><body></body></html>`
-    for (const [url, statusCode] of Object.entries(cases)) {
-      const result = isAntibot({ url, html, statusCode })
+    for (const title of [
+      '<title>安全验证 - 知乎</title>',
+      '<title data-rh="true">安全验证 - 知乎</title>',
+      '<TITLE>安全验证 - 知乎</TITLE>',
+      '<title/data-rh="true">安全验证 - 知乎</title/>',
+      '<title>\n  安全验证  -\n  知乎\n</title >'
+    ]) {
+      const html = `<html lang="zh"><head>${title}</head><body></body></html>`
+      const result = isAntibot({ url, html, statusCode: 403 })
       t.is(result.provider, 'zhihu', title)
+      t.is(result.detection, 'html', title)
       t.is(result.technique, 'captcha', title)
     }
   }
+})
+
+test('zhihu (the redirect to the security check, whatever it answers)', t => {
+  for (const url of [
+    'https://www.zhihu.com/account/unhuman?type=U4E3Z1&need_login=true',
+    'https://www.zhihu.com/account/unhuman',
+    'http://www.zhihu.com/account/unhuman/',
+    'https://www.zhihu.com/account/unhuman#retry'
+  ]) {
+    const result = isAntibot({ url, html: '', statusCode: 200 })
+    t.is(result.provider, 'zhihu', url)
+    t.is(result.detection, 'url', url)
+    t.is(result.technique, 'captcha', url)
+  }
+})
+
+test('zhihu (a URL that only mentions the security check is not it)', t => {
+  for (const url of [
+    'https://www.zhihu.com/signin?next=/account/unhuman',
+    'https://www.zhihu.com/signin?next=https://www.zhihu.com/account/unhuman',
+    'https://www.zhihu.com/account/unhuman-help',
+    'https://www.zhihu.com/people/account/unhuman',
+    'https://example.com/account/unhuman'
+  ]) {
+    t.is(isAntibot({ url, statusCode: 200 }).detected, false, url)
+  }
+})
+
+test('zhihu (a page that is titled like the security check is not one)', t => {
+  const result = isAntibot({
+    url: 'https://zhuanlan.zhihu.com/p/19550225',
+    html: '<html><head><title data-rh="true">安全验证 - 知乎</title></head></html>',
+    statusCode: 200
+  })
+  t.is(result.detected, false)
 })
 
 test('zhihu (a page about a security check is not one)', t => {
@@ -2192,7 +2226,7 @@ test('zhihu (a page about a security check is not one)', t => {
     '<html><head><title-card>安全验证 - 知乎</title></head><body></body></html>',
     '<html><head><title>安全验证 - 知乎</title-card></head><body></body></html>'
   ]) {
-    t.is(isAntibot({ url, html, statusCode: 200 }).detected, false, html)
+    t.is(isAntibot({ url, html, statusCode: 403 }).detected, false, html)
   }
 })
 
@@ -2200,14 +2234,14 @@ test('zhihu (another site quoting the security check title is not one)', t => {
   const html =
     '<html><body><script>const title = "<title>安全验证 - 知乎</title>"</script></body></html>'
   for (const url of ['https://example.com/', undefined]) {
-    t.is(isAntibot({ url, html, statusCode: 200 }).detected, false, url)
+    t.is(isAntibot({ url, html, statusCode: 403 }).detected, false, url)
   }
 })
 
 test('zhihu (the security check title is read without backtracking)', t => {
   const html = `${'<title '.repeat(20000)}安全验证 - 知乎</title>`
   const start = performance.now()
-  isAntibot({ url: 'https://www.zhihu.com/', html })
+  isAntibot({ url: 'https://www.zhihu.com/', html, statusCode: 403 })
   t.true(performance.now() - start < 500)
 })
 
