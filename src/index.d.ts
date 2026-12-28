@@ -62,6 +62,7 @@ declare namespace isAntibot {
     | 'hostinger'
     | 'siteground'
     | 'tiktok'
+    | 'zhihu'
 
   interface Input {
     headers?: HeadersLike

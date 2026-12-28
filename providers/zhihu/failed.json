@@ -1,0 +1,117 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "microlink-api",
+      "version": "1.0.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "",
+        "startedDateTime": "2026-12-28T07:08:43.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 100
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-28T07:08:43.000Z",
+        "time": 100,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://zhuanlan.zhihu.com/p/341849765",
+          "httpVersion": "http/2.0",
+          "cookies": [],
+          "headers": [],
+          "queryString": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 403,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "server",
+              "value": "BLB/26.04.0.5"
+            },
+            {
+              "name": "content-type",
+              "value": "text/html"
+            },
+            {
+              "name": "vary",
+              "value": "Accept-Encoding"
+            },
+            {
+              "name": "access-control-allow-methods",
+              "value": "GET, PUT, DELETE, POST, GET, OPTIONS"
+            },
+            {
+              "name": "access-control-allow-credentials",
+              "value": "true"
+            },
+            {
+              "name": "vary",
+              "value": "Accept-Encoding"
+            },
+            {
+              "name": "referrer-policy",
+              "value": "no-referrer-when-downgrade"
+            },
+            {
+              "name": "x-secng-response",
+              "value": "0.0090000629425049"
+            },
+            {
+              "name": "content-encoding",
+              "value": "gzip"
+            },
+            {
+              "name": "alt-svc",
+              "value": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000,h3-Q050=\":443\"; ma=2592000,quic=\":443\"; ma=2592000; v=\"46,43\""
+            },
+            {
+              "name": "x-edge-timing",
+              "value": "0.252"
+            },
+            {
+              "name": "date",
+              "value": "Mon, 28 Dec 2026 07:08:43 GMT"
+            },
+            {
+              "name": "eo-log-uuid",
+              "value": "15856214471236122901"
+            },
+            {
+              "name": "eo-cache-status",
+              "value": "MISS"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 650,
+            "mimeType": "text/html",
+            "text": "    <!DOCTYPE html><html lang=\"en\"><head><meta id=\"zh-zse-ck\" charset=\"UTF-8\" content=\"abw7fhP6BhIv9evbhdX5/iSlFVlWWZs9NxLS2CSTP4q5Q6mUfXramTUgC26sedg5VV8Tf0VslFSgFlPPVQByn3mJSeI0mSCQ1/Kx7cEUjq3Yi/zRWDonR5QvzsVzmZug\"></head><body><div style=\"color:#535861;opacity: 0.1;display: flex;justify-content: center;\">知乎，让每一次点击都充满意义 —— 欢迎来到知乎，发现问题背后的世界。</div><script data-assets-tracker-config='{\"appName\":\"zse_ck\",\"trackJSRuntimeError\":true}' crossorigin=\"\" src=\"https://static.zhihu.com/zse-ck/v4/aa3031fc5e89b90e7fb84f9c03a0dea639f8f178b9405add58bdff6ed4425e56.js\"></script></body></html>\n\n"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 650
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 100,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}
