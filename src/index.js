@@ -475,10 +475,10 @@ const compileProviders = ({ providers = [] } = {}) => {
 
 const SLICE_MS = 20
 
-function * detectInSteps (
+const createDetectSession = (
   { detections, anyHtmlLiteral },
   { headers = {}, html = '', url = '', statusCode, asn } = {}
-) {
+) => {
   const getHeader = createGetHeader(headers)
   let hasCookieImpl
   const hasCookie = patterns => {
@@ -499,47 +499,68 @@ function * detectInSteps (
     return parsedUrl
   }
 
-  const context = {
-    html,
-    getHeader,
-    headerNames,
-    hasCookie,
-    htmlHas,
-    urlHas,
-    statusCode,
-    asn
-  }
-
-  for (const { provider, detection } of detections) {
-    yield
-    if (detection.domain || detection.domainWithoutSuffix) {
-      const parsed = getParsedUrl()
-      if (!parsed) continue
-      if (detection.domain && detection.domain !== parsed.domain) continue
-      if (
-        detection.domainWithoutSuffix &&
-        detection.domainWithoutSuffix !== parsed.domainWithoutSuffix
-      ) {
-        continue
-      }
+  return {
+    detections,
+    getParsedUrl,
+    context: {
+      html,
+      getHeader,
+      headerNames,
+      hasCookie,
+      htmlHas,
+      urlHas,
+      statusCode,
+      asn
     }
-    if (!detection.matches(context)) continue
-    return createResult(
-      true,
-      provider,
-      DETECTION[detection.type] || detection.type,
-      detection.technique
-    )
   }
+}
 
+const detectionMatches = (detection, context, getParsedUrl) => {
+  if (detection.domain || detection.domainWithoutSuffix) {
+    const parsed = getParsedUrl()
+    if (!parsed) return false
+    if (detection.domain && detection.domain !== parsed.domain) return false
+    if (
+      detection.domainWithoutSuffix &&
+      detection.domainWithoutSuffix !== parsed.domainWithoutSuffix
+    ) {
+      return false
+    }
+  }
+  return detection.matches(context)
+}
+
+const resultFor = (provider, detection) =>
+  createResult(
+    true,
+    provider,
+    DETECTION[detection.type] || detection.type,
+    detection.technique
+  )
+
+const detectWithProviders = (providers, input) => {
+  const { detections, context, getParsedUrl } = createDetectSession(
+    providers,
+    input
+  )
+  for (const { provider, detection } of detections) {
+    if (!detectionMatches(detection, context, getParsedUrl)) continue
+    return resultFor(provider, detection)
+  }
   return createResult(false, null, null)
 }
 
-const detectWithProviders = (providers, input) => {
-  const steps = detectInSteps(providers, input)
-  let step = steps.next()
-  while (!step.done) step = steps.next()
-  return step.value
+function * detectInSteps (providers, input) {
+  const { detections, context, getParsedUrl } = createDetectSession(
+    providers,
+    input
+  )
+  for (const { provider, detection } of detections) {
+    yield
+    if (!detectionMatches(detection, context, getParsedUrl)) continue
+    return resultFor(provider, detection)
+  }
+  return createResult(false, null, null)
 }
 
 const detectInTurns = async (providers, input, { sliceMs = SLICE_MS } = {}) => {

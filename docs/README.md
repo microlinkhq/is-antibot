@@ -119,7 +119,14 @@ const { detected, provider, detection } = isAntibot({ url, asn: 20940 })
 The detector is synchronous, so on a page of several megabytes it can hold the event loop for a while. `isAntibot.inTurns` takes the same input, answers the same result as a promise, and lets the event loop turn once 20ms are spent:
 
 ```js
-const { detected, provider } = await isAntibot.inTurns(response)
+const response = await fetch('https://example.com')
+
+const { detected, provider } = await isAntibot.inTurns({
+  headers: response.headers,
+  statusCode: response.status,
+  html: await response.text(),
+  url: response.url
+})
 ```
 
 ## How it works

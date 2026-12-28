@@ -85,6 +85,7 @@ test.serial('waits for a turn by default once 20ms are spent', async t => {
   await isAntibot.inTurns({ html: largePage }, EVERY_STEP)
   const everyRule = stop()
   t.is(await turnsWithClockStep(t, 20), everyRule)
+  t.true((await turnsWithClockStep(t, 19)) < everyRule)
 })
 
 test.serial('a slice starts again after each turn', async t => {
