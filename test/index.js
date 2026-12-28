@@ -4680,6 +4680,25 @@ test('f5 (a huge style does not make the reworded page throw)', t => {
   }
 })
 
+test('f5 (a 12 MiB style opening the body does not make the regex throw)', t => {
+  const html = `<html><body><style>${'a'.repeat(
+    12 * 2 ** 20
+  )}</style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`
+  t.is(isAntibot({ html, statusCode: 200 }).provider, 'f5')
+})
+
+for (const [name, open, close] of [
+  ['style', '<body><style>', '</style>'],
+  ['body attribute', '<body data-a="', '">']
+]) {
+  test(`no rule throws on a 12 MiB ${name} full of <`, t => {
+    const html = `<html>${open}${'<'.repeat(
+      12 * 2 ** 20
+    )}${close}page</body></html>`
+    t.false(isAntibot({ html, statusCode: 200 }).detected)
+  })
+}
+
 const ONESHIELD_COLLECTOR =
   '<script src="/_osh/collect.js" integrity="sha256-LYxVmGK2qXpYtySe2Jy/9l8Du1FVYkG3EQVXxv6FrxU=" async></script>'
 
