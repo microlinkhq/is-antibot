@@ -4391,7 +4391,9 @@ test('f5 (a support ID on another page is not a block page)', t => {
     '<html><head><title>Request Rejected</title></head><body>Support ID: 4521</body></html>',
     '<html><head><title>Request Rejected</title></head><body>Your support ID is 8fff5343</body></html>',
     `<html><head><title>Request Rejected</title></head><body><p>Ticket ${uuid}</p></body></html>`,
-    `<html><body>Support ID: ${F5_SUPPORT_ID}<title>Request Rejected</title></body></html>`
+    `<html><body>Support ID: ${F5_SUPPORT_ID}<title>Request Rejected</title></body></html>`,
+    `<html><head><title>Request Rejected</title><style>/* Support ID: ${F5_SUPPORT_ID} */</style></head><body></body></html>`,
+    `<html><head><title>Request Rejected</title><STYLE>/* Support ID: ${F5_SUPPORT_ID} */</STYLE></head><body></body></html>`
   ]) {
     t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
   }
