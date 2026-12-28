@@ -1,3 +1,9 @@
+## 2.11.2 (2026-12-28)
+
+### Bug Fixes
+
+* **zhihu:** detect the security check ([#131](https://github.com/microlinkhq/is-antibot/issues/131)) ([a6a8c74](https://github.com/microlinkhq/is-antibot/commit/a6a8c74fcb81c19f1bc22a6b2a486f52da55c94a))
+
 ## 2.11.1 (2026-12-28)
 
 ### Bug Fixes
