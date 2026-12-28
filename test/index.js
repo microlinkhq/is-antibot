@@ -81,7 +81,7 @@ test('vercel', t => {
 
 test('vercel (firewall denial)', t => {
   const headers = { server: 'Vercel', 'x-vercel-mitigated': 'deny' }
-  const result = isAntibot({ headers, html: 'Forbidden', statusCode: 403 })
+  const result = isAntibot({ headers })
   t.is(result.provider, 'vercel')
   t.is(result.detection, 'headers')
   t.is(result.technique, 'waf')
