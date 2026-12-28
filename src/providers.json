@@ -1639,7 +1639,7 @@
       "name": "zhihu",
       "label": "Zhihu",
       "category": "platform",
-      "description": "Zhihu answers a 403 page whose only content is a slogan and the script that solves its JavaScript challenge, in place of the requested question, answer or article.",
+      "description": "Zhihu answers a 403 page whose only content is a slogan and the script that solves its JavaScript challenge, in place of the requested question, answer or article. It can also answer its security check, titled “安全验证 - 知乎”, with a 403 or after a redirect to /account/unhuman with a 200.",
       "detections": [
         {
           "type": "html",
@@ -1648,6 +1648,16 @@
           "rules": [
             {
               "contains": "static.zhihu.com/zse-ck/"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "technique": "captcha",
+          "rules": [
+            {
+              "regex": "<title(?:\\s[^>]*)?>安全验证 - 知乎</title>",
+              "flags": ""
             }
           ]
         }

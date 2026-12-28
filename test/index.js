@@ -2162,6 +2162,31 @@ test('zhihu (javascript challenge)', t => {
   t.is(result.technique, 'javascript')
 })
 
+test('zhihu (security check on a 403 and on the 200 it redirects to)', t => {
+  const cases = {
+    'https://www.zhihu.com/question/19550225': 403,
+    'https://www.zhihu.com/account/unhuman?type=U4E3Z1&need_login=true': 200
+  }
+  for (const title of ['<title>', '<title data-rh="true">']) {
+    const html = `<html lang="zh"><head>${title}安全验证 - 知乎</title></head><body></body></html>`
+    for (const [url, statusCode] of Object.entries(cases)) {
+      const result = isAntibot({ url, html, statusCode })
+      t.is(result.provider, 'zhihu', url)
+      t.is(result.technique, 'captcha', url)
+    }
+  }
+})
+
+test('zhihu (a page about a security check is not one)', t => {
+  for (const html of [
+    '<html><head><title data-rh="true">如何通过安全验证 - 知乎</title></head><body>安全验证 - 知乎</body></html>',
+    '<html><head><title data-rh="true">安全验证 - 知乎专栏</title></head><body></body></html>',
+    '<html><head><title-card>安全验证 - 知乎</title></head><body></body></html>'
+  ]) {
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
+  }
+})
+
 test('zhihu (a page that loads the challenge script is not a challenge)', t => {
   t.is(isAntibot({ html: ZHIHU_CHALLENGE, statusCode: 200 }).detected, false)
 })
