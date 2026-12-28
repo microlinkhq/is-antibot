@@ -2321,8 +2321,8 @@ test('cdnfly (a huge unfinished document does not overflow the rule)', t => {
     `<script ${'a '.repeat(size / 2)}`,
     `<script a="${'x'.repeat(size)}`,
     `<script src=${' '.repeat(size)}`,
-    `<html ${'a"'.repeat(40)}`,
-    `<head ${'a"'.repeat(40)}`
+    `<html ${'a"'.repeat(40)} =${CDNFLY_LOADER}`,
+    `<head ${'a"'.repeat(40)} =${CDNFLY_LOADER}`
   ]) {
     t.is(detect({ html }).detected, false, html.slice(0, 20))
   }
