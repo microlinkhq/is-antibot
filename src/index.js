@@ -2,6 +2,7 @@
 
 const { splitSetCookieString } = require('cookie-es')
 const { parseUrl } = require('@metascraper/helpers')
+const { setImmediate: nextTurn } = require('timers/promises')
 const debug = require('debug-logfmt')('is-antibot')
 
 const providersData = require('./providers.json')
@@ -472,10 +473,12 @@ const compileProviders = ({ providers = [] } = {}) => {
   }
 }
 
-const detectWithProviders = (
+const SLICE_MS = 20
+
+function * detectInSteps (
   { detections, anyHtmlLiteral },
   { headers = {}, html = '', url = '', statusCode, asn } = {}
-) => {
+) {
   const getHeader = createGetHeader(headers)
   let hasCookieImpl
   const hasCookie = patterns => {
@@ -508,6 +511,7 @@ const detectWithProviders = (
   }
 
   for (const { provider, detection } of detections) {
+    yield
     if (detection.domain || detection.domainWithoutSuffix) {
       const parsed = getParsedUrl()
       if (!parsed) continue
@@ -529,6 +533,27 @@ const detectWithProviders = (
   }
 
   return createResult(false, null, null)
+}
+
+const detectWithProviders = (providers, input) => {
+  const steps = detectInSteps(providers, input)
+  let step = steps.next()
+  while (!step.done) step = steps.next()
+  return step.value
+}
+
+const detectInTurns = async (providers, input, { sliceMs = SLICE_MS } = {}) => {
+  const steps = detectInSteps(providers, input)
+  let sliceStart = performance.now()
+  let step = steps.next()
+  while (!step.done) {
+    if (performance.now() - sliceStart >= sliceMs) {
+      await nextTurn()
+      sliceStart = performance.now()
+    }
+    step = steps.next()
+  }
+  return step.value
 }
 
 const COMPILED_PROVIDERS = compileProviders(providersData)
@@ -563,7 +588,11 @@ const createDetector = providers => {
 const isAntibot = (input = {}) =>
   detectWithProviders(COMPILED_PROVIDERS, normalizeInput(input))
 
+const inTurns = (input = {}, opts) =>
+  detectInTurns(COMPILED_PROVIDERS, normalizeInput(input), opts)
+
 module.exports = isAntibot
+module.exports.inTurns = inTurns
 module.exports.debug = debug
 module.exports.createTestPattern = createTestPattern
 module.exports.createHasCookie = createHasCookie

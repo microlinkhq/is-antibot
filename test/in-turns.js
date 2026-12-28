@@ -1,0 +1,85 @@
+'use strict'
+
+const test = require('ava')
+
+const isAntibot = require('../src')
+
+const EVERY_STEP = { sliceMs: 0 }
+
+const largePage = `<html><body>${'<div class="card"><a href="/item">Item</a></div>'.repeat(
+  20000
+)}</body></html>`
+
+const countTurns = () => {
+  let turns = 0
+  let isCounting = true
+  const count = () => {
+    turns++
+    if (isCounting) setImmediate(count)
+  }
+  setImmediate(count)
+  return () => {
+    isCounting = false
+    return turns
+  }
+}
+
+test('answers the same as the synchronous detector', async t => {
+  const inputs = [
+    undefined,
+    { html: largePage },
+    { html: `${largePage}<script id="anubis_challenge"></script>` },
+    { headers: { 'cf-mitigated': 'challenge' } },
+    {
+      headers: { 'x-datadome': 'protected', server: 'DataDome' },
+      statusCode: 403
+    },
+    { url: 'https://www.linkedin.com/in/kikobeats/', statusCode: 999 }
+  ]
+  const detected = []
+  for (const input of inputs) {
+    const expected = isAntibot(input)
+    t.deepEqual(await isAntibot.inTurns(input, EVERY_STEP), expected)
+    detected.push(expected.detected)
+  }
+  t.true(detected.includes(true))
+  t.true(detected.includes(false))
+})
+
+test('lets the event loop turn between rules', async t => {
+  const stop = countTurns()
+  await isAntibot.inTurns({ html: largePage }, EVERY_STEP)
+  t.true(stop() > 10)
+})
+
+test('does not wait for a turn while its slice is not spent', async t => {
+  const stop = countTurns()
+  await isAntibot.inTurns({ html: largePage }, { sliceMs: Infinity })
+  t.is(stop(), 0)
+})
+
+const turnsWithClockStep = async (t, stepMs) => {
+  const { now } = performance
+  t.teardown(() => {
+    performance.now = now
+  })
+  let clock = 0
+  performance.now = () => (clock += stepMs)
+  const stop = countTurns()
+  await isAntibot.inTurns({ html: largePage })
+  performance.now = now
+  return stop()
+}
+
+test.serial('waits for a turn by default once 20ms are spent', async t => {
+  const stop = countTurns()
+  await isAntibot.inTurns({ html: largePage }, EVERY_STEP)
+  const everyRule = stop()
+  t.is(await turnsWithClockStep(t, 20), everyRule)
+})
+
+test.serial('a slice starts again after each turn', async t => {
+  const everyRule = await turnsWithClockStep(t, 20)
+  const everyOtherRule = await turnsWithClockStep(t, 10)
+  t.true(everyOtherRule < everyRule * 0.75)
+})
