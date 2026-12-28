@@ -2319,6 +2319,8 @@ test('cdnfly (a huge unfinished document does not overflow the rule)', t => {
     `<script src="//${'a'.repeat(size)}`,
     `<script ${'a'.repeat(size)}`,
     `<script ${'a '.repeat(size / 2)}`,
+    `<html ${'a '.repeat(size / 2)}=${CDNFLY_LOADER}`,
+    `<head ${'a '.repeat(size / 2)}=${CDNFLY_LOADER}`,
     `<script a="${'x'.repeat(size)}`,
     `<script src=${' '.repeat(size)}`,
     `<html ${'a"'.repeat(40)} =${CDNFLY_LOADER}`,
