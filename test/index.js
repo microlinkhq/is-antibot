@@ -2151,6 +2151,26 @@ test('dribbble (403 with CloudFront error header stays dribbble)', t => {
   t.is(result.provider, 'dribbble')
 })
 
+const ZHIHU_CHALLENGE =
+  '<!DOCTYPE html><html lang="en"><head><meta id="zh-zse-ck" charset="UTF-8" content="2jB7S/s6eWM4wB7n"></head><body><div>知乎，让每一次点击都充满意义 —— 欢迎来到知乎，发现问题背后的世界。</div><script crossorigin="" src="https://static.zhihu.com/zse-ck/v4/08436d23a9e2a26ed98946f23cb5c33ee83a53d0f6f60ea1e7b6ea917299bb94.js"></script></body></html>'
+
+test('zhihu (javascript challenge)', t => {
+  const result = isAntibot({ html: ZHIHU_CHALLENGE, statusCode: 403 })
+  t.is(result.provider, 'zhihu')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'javascript')
+})
+
+test('zhihu (a page that loads the challenge script is not a challenge)', t => {
+  t.is(isAntibot({ html: ZHIHU_CHALLENGE, statusCode: 200 }).detected, false)
+})
+
+test('zhihu (a 403 without the challenge script is not a challenge)', t => {
+  const html =
+    '<html><head><title>知乎</title><script src="https://static.zhihu.com/heifetz/main.js"></script></head><body>403</body></html>'
+  t.is(isAntibot({ html, statusCode: 403 }).detected, false)
+})
+
 test('douban (image cdn 418 without referer)', t => {
   const result = isAntibot({
     statusCode: 418,

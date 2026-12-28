@@ -28,7 +28,7 @@ Detected CAPTCHA providers:
 Detected platform-specific protections:
 
 - Houzz, Reddit, Google, LinkedIn, Instagram, Facebook, YouTube, Amazon
-- Weibo, Dribbble, Douban, Elsevier, TikTok
+- Weibo, Dribbble, Douban, Elsevier, TikTok, Zhihu
 
 Six detection signals:
 
