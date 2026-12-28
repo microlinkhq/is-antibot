@@ -4687,6 +4687,54 @@ test('f5 (a 12 MiB style opening the body does not make the regex throw)', t => 
   t.is(isAntibot({ html, statusCode: 200 }).provider, 'f5')
 })
 
+test('f5 (a style with 1000 < still matches, 1001 does not)', t => {
+  const page = count =>
+    `<html><body><style>${'<'.repeat(
+      count
+    )}</style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`
+  t.is(isAntibot({ html: page(1000), statusCode: 200 }).provider, 'f5')
+  t.false(isAntibot({ html: page(1001), statusCode: 200 }).detected)
+})
+
+test('akamai (a 12 MiB style opening the body still matches)', t => {
+  const html = `<html>${AKAMAI_DENIED_BODY.replace(
+    '<BODY>',
+    `<BODY><style>${'a'.repeat(12 * 2 ** 20)}</style>`
+  )}</html>`
+  t.is(isAntibot({ html, statusCode: 403 }).provider, 'akamai')
+})
+
+test('akamai (a body style or attribute with 1000 < still matches, 1001 does not)', t => {
+  const page = open =>
+    `<html>${AKAMAI_DENIED_BODY.replace('<BODY>', open)}</html>`
+  t.is(
+    isAntibot({
+      html: page(`<BODY><style>${'<'.repeat(1000)}</style>`),
+      statusCode: 403
+    }).provider,
+    'akamai'
+  )
+  t.is(
+    isAntibot({
+      html: page(`<BODY data-a="${'<'.repeat(1000)}">`),
+      statusCode: 403
+    }).provider,
+    'akamai'
+  )
+  t.false(
+    isAntibot({
+      html: page(`<BODY><style>${'<'.repeat(1001)}</style>`),
+      statusCode: 403
+    }).detected
+  )
+  t.false(
+    isAntibot({
+      html: page(`<BODY data-a="${'<'.repeat(1001)}">`),
+      statusCode: 403
+    }).detected
+  )
+})
+
 for (const [name, open, close] of [
   ['style', '<body><style>', '</style>'],
   ['body attribute', '<body data-a="', '">']
