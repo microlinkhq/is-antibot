@@ -4373,6 +4373,9 @@ test('f5 (block page reworded by the site)', t => {
       `Support ID:&nbsp; ${F5_SUPPORT_ID}`
     ),
     'non-breaking space before the UUID': page(`Support ID:&nbsp;${uuid}`),
+    'the template text after a script that writes a style': page(
+      `<script>document.write('<style>a{}<\\/style>')</script>Your support ID is: ${F5_SUPPORT_ID}`
+    ),
     'UUID in angle brackets': page(`Your support ID is: <${uuid}>`),
     'UUID in escaped angle brackets': page(`Your support ID is &lt;${uuid}&gt;`)
   }
