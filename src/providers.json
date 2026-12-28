@@ -103,7 +103,7 @@
           "rules": [
             {
               "header": "x-vercel-mitigated",
-              "equals": "challenge"
+              "oneOf": ["challenge"]
             }
           ]
         },
@@ -113,7 +113,7 @@
           "rules": [
             {
               "header": "x-vercel-mitigated",
-              "equals": "deny"
+              "oneOf": ["deny"]
             }
           ]
         }

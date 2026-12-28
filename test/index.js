@@ -87,6 +87,17 @@ test('vercel (firewall denial)', t => {
   t.is(result.technique, 'waf')
 })
 
+test('vercel (array header value)', t => {
+  for (const [value, technique] of [
+    ['challenge', 'javascript'],
+    ['deny', 'waf']
+  ]) {
+    const result = isAntibot({ headers: { 'x-vercel-mitigated': [value] } })
+    t.is(result.provider, 'vercel')
+    t.is(result.technique, technique)
+  }
+})
+
 test('vercel (a 403 of the app behind it is not a block)', t => {
   const headers = {
     server: 'Vercel',
