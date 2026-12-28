@@ -2180,6 +2180,166 @@ test('dribbble (403 with CloudFront error header stays dribbble)', t => {
 const ZHIHU_CHALLENGE =
   '<!DOCTYPE html><html lang="en"><head><meta id="zh-zse-ck" charset="UTF-8" content="2jB7S/s6eWM4wB7n"></head><body><div>知乎，让每一次点击都充满意义 —— 欢迎来到知乎，发现问题背后的世界。</div><script crossorigin="" src="https://static.zhihu.com/zse-ck/v4/08436d23a9e2a26ed98946f23cb5c33ee83a53d0f6f60ea1e7b6ea917299bb94.js"></script></body></html>'
 
+const CDNFLY_LOADER =
+  '<script src="/_guard/html.js?js=delay_jump_html"></script>'
+
+const CDNFLY_HEADERS = {
+  server: 'cdnplus',
+  'set-cookie': ['guard=af75eb64mQTi179846359284; path=/;']
+}
+
+test('cdnfly (the response that only loads the guard script)', t => {
+  for (const html of [
+    CDNFLY_LOADER,
+    `${CDNFLY_LOADER}\n`,
+    '<script src="/_guard/html.js?js=click_html"></script>',
+    '<script src="/_guard/auto.js"></script>',
+    "<SCRIPT type='text/javascript' SRC='/_guard/auto.js'></SCRIPT>",
+    '<script src=/_guard/auto.js></script>',
+    '<script src=/_guard/auto.js ></script>',
+    '<script src=/_guard/auto.js async></script>',
+    `<html a=x"><head b=y'>${CDNFLY_LOADER}`,
+    `<html x"y 'z / ><head a="1"b="2"/>${CDNFLY_LOADER}`,
+    '<script a=x" b\'c src="/_guard/auto.js"></script>',
+    `<html a="1"b="2"><head x"y 'z >${CDNFLY_LOADER}`,
+    `<html a='1'b="2"><head c='3'd>${CDNFLY_LOADER}`,
+    `<html lang = "en" ><head a = "b" >${CDNFLY_LOADER}`,
+    '<html a=x"src="><script src=/_guard/auto.js ></script>',
+    '<script src=/_guard/html.js></script>',
+    '<script src=https://www.sdkedge.com/_guard/auto.js></script>',
+    '<script src=http://www.sdkedge.com/_guard/auto.js></script>',
+    '<script src=//www.sdkedge.com/_guard/auto.js></script>',
+    '<script src=/_guard/auto.js?a></script>',
+    '<script src=/_guard/auto.js#a></script>',
+    '<script src="/_guard/auto.js?a b"></script>',
+    '<script src-x src="/_guard/auto.js"></script>',
+    '<script type="text/javascript"src="/_guard/auto.js"></script>',
+    '<script type=\'text/javascript\'src="/_guard/auto.js"></script>',
+    '<script data-a=\'x\'data-b="y"defer src="/_guard/auto.js"></script>',
+    '<script data-a="x"data-b="y" src="/_guard/auto.js"></script>',
+    `<html/><head/>${CDNFLY_LOADER}`,
+    `<html data-a="a>b" data-c='e>f'><head data-b='c>d'>${CDNFLY_LOADER}`,
+    '<script src = " /_guard/auto.js "></script>',
+    '<script src="/_guard/auto.js#top"></script>',
+    '<script/src="/_guard/auto.js"></script>',
+    '<script async data-a="x>" data-b=\'y\' data-c=z/ src="/_guard/auto.js"></script>',
+    '<script src="https://www.sdkedge.com/_guard/auto.js"></script>',
+    '<script src="http://www.sdkedge.com:8080/_guard/auto.js"></script>',
+    '<script src="//www.sdkedge.com/_guard/auto.js"></script>',
+    `<script data-a="${'x'.repeat(300)}" data-b='${'y'.repeat(
+      300
+    )}' src="/_guard/auto.js"></script>`,
+    `\uFEFF \n${CDNFLY_LOADER}`,
+    `<!-- a - b -->\n${CDNFLY_LOADER}`,
+    `<!-->${CDNFLY_LOADER}`,
+    `<!--->${CDNFLY_LOADER}`,
+    `<!-- a --!>${CDNFLY_LOADER}`,
+    '<script data-d = "x" src=\'/_guard/auto.js\'></script>',
+    `<!--a--><!DOCTYPE html><!--b--> <!--c--><html><!--d--><head><!--e-->${CDNFLY_LOADER}`,
+    `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">\n<html lang="en">\n<head profile="x">\n${CDNFLY_LOADER}`
+  ]) {
+    for (const headers of [CDNFLY_HEADERS, {}]) {
+      const result = isAntibot({ html, headers, statusCode: 200 })
+      t.is(result.provider, 'cdnfly', html)
+      t.is(result.detection, 'html', html)
+      t.is(result.technique, 'javascript', html)
+    }
+  }
+})
+
+test('cdnfly (the rendered security check)', t => {
+  const html = `<html><head>${CDNFLY_LOADER}\n\n<meta charset="UTF-8"><title>Security Check</title></head><body><span>Checking browser environment...</span><script type="text/javascript" src="/_guard/delay_jump.js"></script></body></html>`
+  for (const document of [html, `<!DOCTYPE html>\n${html}`]) {
+    t.is(isAntibot({ html: document, statusCode: 200 }).provider, 'cdnfly')
+  }
+})
+
+test('cdnfly (the render that makes the script src absolute)', t => {
+  const html =
+    '<!DOCTYPE html><html><head><script src="https://www.sdkedge.com/_guard/html.js?js=delay_jump_html"></script><title>login</title><link rel="canonical" href="https://www.sdkedge.com/login"></head><body></body></html>'
+  t.is(isAntibot({ html, statusCode: 200 }).provider, 'cdnfly')
+})
+
+test('cdnfly (a page that links, quotes or later loads the path is not one)', t => {
+  for (const html of [
+    '<html><head><title>Docs</title></head><body><a href="/_guard/html.js?js=delay_jump_html">loader</a></body></html>',
+    `<html><head><meta charset="utf-8">${CDNFLY_LOADER}</head><body></body></html>`,
+    `<html><body><pre>${CDNFLY_LOADER}</pre></body></html>`,
+    '<script src="/_guard/session.js"></script>',
+    '<script src="/_guard/html.json"></script>',
+    '<script src="/assets/_guard/html.js"></script>',
+    '<script data-src="/_guard/html.js"></script>',
+    '<script data-a=" src=/_guard/auto.js "></script>',
+    '<script src="/app.js" src="/_guard/auto.js"></script>',
+    '<script src="https://a.com/assets/_guard/auto.js"></script>',
+    '<script src="https://a.com/?next=/_guard/auto.js"></script>',
+    '<script src=/_guard/auto.js/x></script>',
+    '<script a=x/src=/_guard/auto.js></script>',
+    '<script src=/_guard/auto-js></script>',
+    '<html a=x"><meta>"><script src=/_guard/auto.js></script>',
+    "<head a=x'><meta>'><script src=/_guard/auto.js></script>",
+    '<script a"src=/_guard/auto.js></script>',
+    '<html a=x"b="><p>"><script src=/_guard/auto.js></script>',
+    '<head a=x"b="><p>"><script src=/_guard/auto.js></script>',
+    '<script a=x"src=/_guard/auto.js></script>',
+    '<html a=x "src="><script src=/_guard/auto.js >"></html>',
+    '<script src="/_guard/auto-js"></script>',
+    '<script src=https://a.com/assets/_guard/auto.js></script>',
+    '<script src=https://a.com?next=/_guard/auto.js></script>',
+    '<script src src="/_guard/auto.js"></script>',
+    '<script src/src="/_guard/auto.js"></script>',
+    '<script src="/_guard/auto.js extra"></script>',
+    '<script src="/_guard/auto.js\'"></script>',
+    "<script src='/_guard/auto.js\"'></script>",
+    '<script src=/_guard/auto.js"></script>',
+    `<html-x>${CDNFLY_LOADER}`,
+    `<head-x>${CDNFLY_LOADER}`,
+    '<html data-a="><script src=/_guard/auto.js >"></html>',
+    "<head data-a='><script src=/_guard/auto.js >'></head>",
+    `<!--${CDNFLY_LOADER}-->`,
+    `<!-- a --><p></p>${CDNFLY_LOADER}`,
+    `<!-- a --!><p></p><!-- b -->${CDNFLY_LOADER}`
+  ]) {
+    const result = isAntibot({ html, headers: CDNFLY_HEADERS, statusCode: 200 })
+    t.is(result.detected, false, html)
+  }
+})
+
+test('cdnfly (a huge unfinished document does not overflow the rule)', t => {
+  const detect = isAntibot.createDetector({
+    providers: providers.filter(({ name }) => name === 'cdnfly')
+  })
+  const size = 12 * 1024 * 1024
+  for (const html of [
+    `<!--${'-'.repeat(size)}`,
+    `<!--${'x'.repeat(size)}`,
+    `${'<!--a-->'.repeat(size / 4)}x`,
+    `<script ${'a="'.repeat(size / 8)}`,
+    `<script a=${'b/'.repeat(size / 2)}`,
+    `<script${' '.repeat(size)}`,
+    `<script src="//${'a'.repeat(size)}`,
+    `<script ${'a'.repeat(size)}`,
+    `<script ${'a '.repeat(size / 2)}`,
+    `<html ${'a '.repeat(size / 2)}=${CDNFLY_LOADER}`,
+    `<head ${'a '.repeat(size / 2)}=${CDNFLY_LOADER}`,
+    `<script a="${'x'.repeat(size)}`,
+    `<script src=${' '.repeat(size)}`,
+    `<html ${'a"'.repeat(40)} =${CDNFLY_LOADER}`,
+    `<head ${'a"'.repeat(40)} =${CDNFLY_LOADER}`
+  ]) {
+    t.is(detect({ html }).detected, false, html.slice(0, 20))
+  }
+})
+
+test('cdnfly (a page titled Security Check without the guard script is not one)', t => {
+  const result = isAntibot({
+    html: '<!DOCTYPE html><html><head><title>Security Check</title></head><body><h2>Security Check</h2><p>Checking browser environment...</p></body></html>',
+    headers: CDNFLY_HEADERS,
+    statusCode: 200
+  })
+  t.is(result.detected, false)
+})
+
 test('zhihu (javascript challenge)', t => {
   const result = isAntibot({ html: ZHIHU_CHALLENGE, statusCode: 403 })
   t.is(result.provider, 'zhihu')

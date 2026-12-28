@@ -14,7 +14,7 @@ It is designed for:
 Detected antibot systems:
 
 - Cloudflare, Kinsta, Vercel, Akamai, DataDome, PerimeterX, Shape Security
-- Kasada, Imperva / Incapsula, Reblaze, Cheq, Sucuri, ThreatMetrix
+- Kasada, Imperva / Incapsula, Reblaze, Cdnfly, Cheq, Sucuri, ThreatMetrix
 - Meetrics, Ocule, LiteSpeed, Imunify360, Myra Security, DDoS-Guard
 - F5 BIG-IP, Tencent EdgeOne, OnePanel OneShield, Anubis
 - FullStory Challenge, AWS WAF, CloudFront, Hostinger, SiteGround

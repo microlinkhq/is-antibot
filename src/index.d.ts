@@ -22,6 +22,7 @@ declare namespace isAntibot {
     | 'kasada'
     | 'imperva'
     | 'reblaze'
+    | 'cdnfly'
     | 'cheq'
     | 'sucuri'
     | 'threatmetrix'
