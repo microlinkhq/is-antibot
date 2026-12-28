@@ -1,3 +1,9 @@
+## 2.12.1 (2026-12-28)
+
+### Bug Fixes
+
+* a huge page no longer makes a provider regex throw ([#134](https://github.com/microlinkhq/is-antibot/issues/134)) ([9bf0071](https://github.com/microlinkhq/is-antibot/commit/9bf0071be6fc85fc6bbf460a55b2602cbc1fed82))
+
 ## 2.12.0 (2026-12-28)
 
 ### Features
