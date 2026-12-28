@@ -24,17 +24,23 @@ const countTurns = () => {
   }
 }
 
-test('answers the same as the synchronous detector', async t => {
+test.serial('answers the same as the synchronous detector', async t => {
+  t.deepEqual(await isAntibot.inTurns(), isAntibot())
   const inputs = [
     undefined,
     { html: largePage },
     { html: `${largePage}<script id="anubis_challenge"></script>` },
+    { body: '<script id="anubis_challenge"></script>' },
     { headers: { 'cf-mitigated': 'challenge' } },
+    { headers: new Headers({ 'cf-mitigated': 'challenge' }) },
     {
       headers: { 'x-datadome': 'protected', server: 'DataDome' },
       statusCode: 403
     },
-    { url: 'https://www.linkedin.com/in/kikobeats/', statusCode: 999 }
+    { url: 'https://www.linkedin.com/in/kikobeats/', statusCode: 999 },
+    { url: 'https://www.linkedin.com/in/kikobeats/', status: 999 },
+    { url: '\uFEFFhttps://www.linkedin.com/in/kikobeats/', statusCode: 999 },
+    { asn: 20940 }
   ]
   const detected = []
   for (const input of inputs) {
@@ -46,17 +52,20 @@ test('answers the same as the synchronous detector', async t => {
   t.true(detected.includes(false))
 })
 
-test('lets the event loop turn between rules', async t => {
+test.serial('lets the event loop turn between rules', async t => {
   const stop = countTurns()
   await isAntibot.inTurns({ html: largePage }, EVERY_STEP)
   t.true(stop() > 10)
 })
 
-test('does not wait for a turn while its slice is not spent', async t => {
-  const stop = countTurns()
-  await isAntibot.inTurns({ html: largePage }, { sliceMs: Infinity })
-  t.is(stop(), 0)
-})
+test.serial(
+  'does not wait for a turn while its slice is not spent',
+  async t => {
+    const stop = countTurns()
+    await isAntibot.inTurns({ html: largePage }, { sliceMs: Infinity })
+    t.is(stop(), 0)
+  }
+)
 
 const turnsWithClockStep = async (t, stepMs) => {
   const { now } = performance
