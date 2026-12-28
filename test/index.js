@@ -4351,6 +4351,21 @@ test('f5 (block page reworded by the site)', t => {
     'support ID and an uppercase UUID': page(
       `Support ID is ${uuid.toUpperCase()}`
     ),
+    'style holding a non-closing </styles': page(
+      `<style>a::before{content:"</styles>"}${'a'.repeat(
+        2000
+      )}</style>Your support ID is ${uuid}`
+    ),
+    'style closed with a slash': page(
+      `<style>${'a'.repeat(2000)}</style/>Your support ID is ${uuid}`
+    ),
+    'style closed with an attribute': page(
+      `<style>${'a'.repeat(2000)}</style data-end>Your support ID is ${uuid}`
+    ),
+    'digits in angle brackets': page(`Support ID: <${F5_SUPPORT_ID}>`),
+    'digits in escaped angle brackets': page(
+      `Support ID: &lt;${F5_SUPPORT_ID}&gt;`
+    ),
     'UUID in angle brackets': page(`Your support ID is: <${uuid}>`),
     'UUID in escaped angle brackets': page(`Your support ID is &lt;${uuid}&gt;`)
   }

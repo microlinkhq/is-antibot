@@ -678,7 +678,7 @@
               "flags": ""
             },
             {
-              "regex": "<title>Request Rejected</title>(?:<style(?:\\s[^>]*)?>[^<]*(?:<(?!/[Ss][Tt][Yy][Ll][Ee][\\s/>]|title>Request Rejected)[^<]*){0,1000}</[Ss][Tt][Yy][Ll][Ee]\\s*>|(?!<style[\\s>]|<title>Request Rejected)[\\s\\S]){0,1000}?[Ss]upport ID(?:(?: is)?:\\s*(?:<|&lt;)?\\d{8}|(?: is:?|:)\\s*(?:<|&lt;)?[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})",
+              "regex": "<title>Request Rejected</title>(?:<style(?:\\s[^>]*)?>[^<]*(?:<(?!/[Ss][Tt][Yy][Ll][Ee][\\s/>]|title>Request Rejected)[^<]*){0,1000}</[Ss][Tt][Yy][Ll][Ee](?:[\\s/][^<>]*)?>|(?!<style[\\s>]|<title>Request Rejected)[\\s\\S]){0,1000}?[Ss]upport ID(?:(?: is)?:\\s*(?:<|&lt;)?\\d{8}|(?: is:?|:)\\s*(?:<|&lt;)?[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})",
               "flags": ""
             }
           ]
