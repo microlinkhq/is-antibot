@@ -2188,12 +2188,15 @@ test('zhihu (the redirect to the security check, whatever it answers)', t => {
     'https://www.zhihu.com/account/unhuman?type=U4E3Z1&need_login=true',
     'https://www.zhihu.com/account/unhuman',
     'http://www.zhihu.com/account/unhuman/',
-    'https://www.zhihu.com/account/unhuman#retry'
+    'https://www.zhihu.com/account/unhuman#retry',
+    'HTTPS://WWW.ZHIHU.COM/account/unhuman'
   ]) {
-    const result = isAntibot({ url, html: '', statusCode: 200 })
-    t.is(result.provider, 'zhihu', url)
-    t.is(result.detection, 'url', url)
-    t.is(result.technique, 'captcha', url)
+    for (const statusCode of [200, 403]) {
+      const result = isAntibot({ url, html: '', statusCode })
+      t.is(result.provider, 'zhihu', url)
+      t.is(result.detection, 'url', url)
+      t.is(result.technique, 'captcha', url)
+    }
   }
 })
 
