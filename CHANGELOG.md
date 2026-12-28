@@ -1,3 +1,9 @@
+## 2.11.0 (2026-12-28)
+
+### Features
+
+* **zhihu:** detect the JavaScript challenge ([#129](https://github.com/microlinkhq/is-antibot/issues/129)) ([8ec7b51](https://github.com/microlinkhq/is-antibot/commit/8ec7b51717040fa0d9d69f1effa217b2822c9943))
+
 ## 2.10.0 (2026-12-27)
 
 ### Features
