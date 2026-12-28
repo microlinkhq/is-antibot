@@ -2203,7 +2203,7 @@ test('cdnfly (the response that only loads the guard script)', t => {
     '<script src="/_guard/auto.js?a b"></script>',
     '<script src-x src="/_guard/auto.js"></script>',
     `<html/><head/>${CDNFLY_LOADER}`,
-    `<html data-a="a>b"><head data-b='c>d'>${CDNFLY_LOADER}`,
+    `<html data-a="a>b" data-c='e>f'><head data-b='c>d'>${CDNFLY_LOADER}`,
     '<script src = " /_guard/auto.js "></script>',
     '<script src="/_guard/auto.js#top"></script>',
     '<script/src="/_guard/auto.js"></script>',
