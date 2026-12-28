@@ -105,10 +105,12 @@ testReportingEachResult(
 
 const AKAMAI_TITLE = '<html><head><title>Access Denied</title></head>Reference'
 
-const AKAMAI_BODY =
-  "<body><h1>Access Denied</h1>You don't have permission to access this page.<p>Reference"
+const AKAMAI_H1 =
+  "<h1>Access Denied</h1>You don't have permission to access this page.<p>Reference"
 
-const REJECTION =
+const AKAMAI_BODY = `<body>${AKAMAI_H1}`
+
+const REJECTION_UP_TO_SUPPORT_ID =
   'The requested URL was rejected. Please consult with your administrator.<br><br>Your support ID is: '
 
 const SGCAPTCHA_VALUE = '="/.well-known/sgcaptcha/"'
@@ -159,7 +161,7 @@ for (const [shape, unfinished] of [
   ['a hex id', () => `_Incapsula_Resource?a=${fill('a')}`],
   ['a reference hex group', () => `${AKAMAI_TITLE}#18.${fill('a')}`],
   ['a reference timestamp', () => `${AKAMAI_BODY}#18.abcdef.${fill('1')}`],
-  ['a support ID', () => `<body>${REJECTION}${fill('1')}`],
+  ['a support ID', () => `<body>${REJECTION_UP_TO_SUPPORT_ID}${fill('1')}`],
   [
     'a reference suffix',
     () => `${AKAMAI_TITLE}#18.abcdef.1633024855.${fill('a')}`
@@ -182,10 +184,7 @@ const detects = (provider, html) =>
   )
 
 const REFERENCE_ID = '#18.abcdef.1633024855.1a2b'
-const REQUEST_REJECTED = `${REJECTION}12345678`
-const AKAMAI_H1 =
-  "<h1>Access Denied</h1>You don't have permission to access this page.<p>Reference"
-
+const REQUEST_REJECTED = `${REJECTION_UP_TO_SUPPORT_ID}12345678`
 for (const [shape, provider, max, page] of [
   [
     'attributes before a src',
@@ -369,7 +368,12 @@ for (const [shape, provider, min, page] of [
     4,
     n => `${AKAMAI_BODY}#18.abcdef.1633024855.${'a'.repeat(n)}`
   ],
-  ['f5 support ID', 'f5', 8, n => `<body>${REJECTION}${'1'.repeat(n)}`],
+  [
+    'f5 support ID',
+    'f5',
+    8,
+    n => `<body>${REJECTION_UP_TO_SUPPORT_ID}${'1'.repeat(n)}`
+  ],
   [
     'imperva first resource id',
     'imperva',
