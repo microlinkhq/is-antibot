@@ -5,6 +5,7 @@ const path = require('path')
 
 const { loadFixture } = require('./util')
 const isAntibot = require('../src')
+const { providers } = require('../src/providers.json')
 
 test('cloudflare (cf-mitigated header)', t => {
   const headers = { 'cf-mitigated': 'challenge' }
@@ -4320,7 +4321,38 @@ test('f5 (block page reworded by the site)', t => {
     'injected style between the title and the body': page(
       `${F5_REJECTED_TEXT}<br/><br/>\nYour support ID is ${uuid}`,
       injectedStyle.repeat(2)
-    )
+    ),
+    'injected style at the start of the body': page(
+      `${injectedStyle}Your support ID is ${uuid}`
+    ),
+    'injected style after a line break in the head': page(
+      `Your support ID is ${uuid}`,
+      `\n<meta charset="utf-8">\n${injectedStyle}`
+    ),
+    'style with attributes, a less-than sign and an uppercase closing tag':
+      page(
+        `<style id="injected">a::before{content:"<<"} b::after{content:"</b>"}${'a'.repeat(
+          2000
+        )}</STYLE >Your support ID is ${uuid}`
+      ),
+    'style that mentions a title element': page(
+      `<style>/* <title> */${'a'.repeat(
+        2000
+      )}</style>Your support ID is ${uuid}`
+    ),
+    'inline SVG with its own title': page(
+      `<svg><title>Logo</title></svg>Your support ID is ${uuid}`
+    ),
+    'custom element named like a style': page(
+      `<style-guide></style-guide>Your support ID is ${uuid}`
+    ),
+    'support ID, colon and UUID': page(`Support ID: ${uuid}`),
+    'support ID is, colon and UUID': page(`Support ID is: ${uuid}`),
+    'support ID and an uppercase UUID': page(
+      `Support ID is ${uuid.toUpperCase()}`
+    ),
+    'UUID in angle brackets': page(`Your support ID is: <${uuid}>`),
+    'UUID in escaped angle brackets': page(`Your support ID is &lt;${uuid}&gt;`)
   }
   for (const [label, html] of Object.entries(cases)) {
     const result = isAntibot({ html, statusCode: 200 })
@@ -4420,6 +4452,7 @@ test('f5 (the regex stays linear and bounded on adversarial html)', t => {
       1001
     )}Your support ID is: 12345678`,
     '<title>Request Rejected</title><style>'.repeat(20000),
+    '<title>Request Rejected</title><style '.repeat(20000),
     `<title>Request Rejected</title>${'<style>a</style>'.repeat(
       20000
     )}${' '.repeat(1001)}Support ID: 12345678`,
@@ -4462,12 +4495,35 @@ test('f5 (the regex stays linear and bounded on adversarial html)', t => {
   t.true(performance.now() - start < 500)
 })
 
-test('f5 (a 12 MiB style does not make the reworded page throw)', t => {
+test('f5 (a title repeated before a huge style is scanned once)', t => {
+  const { regex } = providers
+    .find(({ name }) => name === 'f5')
+    .detections[0].rules.at(-1)
+  const style = `<style>${'a'.repeat(12 * 2 ** 20)}</style>`
+  const scanTime = titles => {
+    const html = `${'<title>Request Rejected</title>'.repeat(titles)}${style}`
+    const start = performance.now()
+    t.false(new RegExp(regex).test(html))
+    return performance.now() - start
+  }
+  const oneTitle = scanTime(1)
+  t.true(scanTime(2000) < oneTitle * 8 + 50)
+})
+
+test('f5 (a huge style does not make the reworded page throw)', t => {
   const style = `<style>${'a'.repeat(12 * 2 ** 20)}</style>`
   const page = body =>
     `<html><head><title>Request Rejected</title>${style}</head><body>${body}</body></html>`
   t.is(isAntibot({ html: page('Contact us.') }).detected, false)
   t.is(isAntibot({ html: page(`Support ID: ${F5_SUPPORT_ID}`) }).provider, 'f5')
+  for (const styles of [
+    `<style>${'<'.repeat(2 ** 22)}`,
+    `<style>${'<a'.repeat(2 ** 22)}</style>`,
+    '<style></style>'.repeat(2 ** 21)
+  ]) {
+    const html = `<title>Request Rejected</title>${styles}`
+    t.is(isAntibot({ html }).detected, false)
+  }
 })
 
 const ONESHIELD_COLLECTOR =
