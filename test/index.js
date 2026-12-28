@@ -5,6 +5,7 @@ const path = require('path')
 
 const { loadFixture } = require('./util')
 const isAntibot = require('../src')
+const { providers } = require('../src/providers.json')
 
 test('cloudflare (cf-mitigated header)', t => {
   const headers = { 'cf-mitigated': 'challenge' }
@@ -4275,6 +4276,7 @@ const F5_SUPPORT_ID = '16553738617634932359'
 const F5_REJECTED_TEXT =
   'The requested URL was rejected. Please consult with your administrator.'
 const F5_REJECTED = `${F5_REJECTED_TEXT}<br><br>`
+const F5_UUID = '8fff5343-f040-4321-bb25-57b28c8d21d1'
 const F5_BREAKS = ['<br>', '<br/>', '<br />', '<BR>', '<Br>']
 
 test('f5 (asm request rejected page)', t => {
@@ -4315,6 +4317,104 @@ test('f5 (asm request rejected page)', t => {
     t.is(result.provider, 'f5', label)
     t.is(result.detection, 'html', label)
     t.is(result.technique, 'waf', label)
+  }
+})
+
+test('f5 (block page reworded by the site)', t => {
+  const injectedStyle = `<style>${'[data-ad-wrapper],\n'.repeat(
+    4000
+  )}{display:none!important}</style>`
+  const pastWindow = 'a'.repeat(2000)
+  const page = (body, head = '') =>
+    `<html><head><title>Request Rejected</title>${head}</head><body>${body}</body></html>`
+  const cases = {
+    'support ID is': page(
+      `You are not authorized to view this page. Please consult with Support Team.<br><br>Support ID is:${F5_SUPPORT_ID}<br><br><a href="javascript:history.back();">[Go Back]</a>`
+    ),
+    'support ID': page(
+      `<div id="desc">${'Nếu chắc chắn đây là thao tác bình thường và hợp lệ, vui lòng liên hệ. '.repeat(
+        8
+      )}<b>Support ID:  ${F5_SUPPORT_ID}</b></div>`
+    ),
+    UUID: page(
+      `${F5_REJECTED_TEXT}<br/><br/>\nYour support ID is ${F5_UUID}<br/><br/><a href='javascript:history.back();'>[Go Back]</a>`
+    ),
+    'injected style between the title and the body': page(
+      `${F5_REJECTED_TEXT}<br/><br/>\nYour support ID is ${F5_UUID}`,
+      injectedStyle.repeat(2)
+    ),
+    'injected style at the start of the body': page(
+      `${injectedStyle}Your support ID is ${F5_UUID}`
+    ),
+    'injected style after a line break in the head': page(
+      `Your support ID is ${F5_UUID}`,
+      `\n<meta charset="utf-8">\n${injectedStyle}`
+    ),
+    'style with attributes, a less-than sign and an uppercase closing tag':
+      page(
+        `<style id="injected">a::before{content:"<<"} b::after{content:"</b>"}${pastWindow}</STYLE >Your support ID is ${F5_UUID}`
+      ),
+    'style that mentions a title element': page(
+      `<style>/* <title> */${pastWindow}</style>Your support ID is ${F5_UUID}`
+    ),
+    'inline SVG with its own title': page(
+      `<svg><title>Logo</title></svg>Your support ID is ${F5_UUID}`
+    ),
+    'custom element named like a style': page(
+      `<style-guide></style-guide>Your support ID is ${F5_UUID}`
+    ),
+    'support ID, colon and UUID': page(`Support ID: ${F5_UUID}`),
+    'support ID is, colon and UUID': page(`Support ID is: ${F5_UUID}`),
+    'support ID and an uppercase UUID': page(
+      `Support ID is ${F5_UUID.toUpperCase()}`
+    ),
+    'style holding a non-closing </styles': page(
+      `<style>a::before{content:"</styles>"}${pastWindow}</style>Your support ID is ${F5_UUID}`
+    ),
+    'style closed with a slash': page(
+      `<style>${pastWindow}</style/>Your support ID is ${F5_UUID}`
+    ),
+    'style closed with an attribute': page(
+      `<style>${pastWindow}</style data-end>Your support ID is ${F5_UUID}`
+    ),
+    'digits in angle brackets': page(`Support ID: <${F5_SUPPORT_ID}>`),
+    'digits in escaped angle brackets': page(
+      `Support ID: &lt;${F5_SUPPORT_ID}&gt;`
+    ),
+    'uppercase style element': page(
+      `<STYLE>${pastWindow}</STYLE>Your support ID is ${F5_UUID}`
+    ),
+    'non-breaking space before the digits': page(
+      `Support ID:&nbsp; ${F5_SUPPORT_ID}`
+    ),
+    'non-breaking space before the UUID': page(`Support ID:&nbsp;${F5_UUID}`),
+    'the template text after a script that writes a style': page(
+      `<script>document.write('<style>a{}<\\/style>')</script>Your support ID is: ${F5_SUPPORT_ID}`
+    ),
+    'UUID in angle brackets': page(`Your support ID is: <${F5_UUID}>`),
+    'UUID in escaped angle brackets': page(
+      `Your support ID is &lt;${F5_UUID}&gt;`
+    )
+  }
+  for (const [label, html] of Object.entries(cases)) {
+    const result = isAntibot({ html, statusCode: 200 })
+    t.is(result.provider, 'f5', label)
+    t.is(result.technique, 'waf', label)
+  }
+})
+
+test('f5 (a support ID on another page is not a block page)', t => {
+  for (const html of [
+    `<html><head><title>Contact us</title></head><body>Support ID: ${F5_SUPPORT_ID}</body></html>`,
+    `<html><head><title>Request Rejected · Issue #362</title></head><body>Your support ID is ${F5_UUID}</body></html>`,
+    '<html><head><title>Request Rejected</title></head><body>Support ID: 4521</body></html>',
+    '<html><head><title>Request Rejected</title></head><body>Your support ID is 8fff5343</body></html>',
+    `<html><head><title>Request Rejected</title></head><body><p>Ticket ${F5_UUID}</p></body></html>`,
+    `<html><body>Support ID: ${F5_SUPPORT_ID}<title>Request Rejected</title></body></html>`,
+    `<html><head><title>Request Rejected</title><style>/* Support ID: ${F5_SUPPORT_ID} */</style></head><body></body></html>`,
+    `<html><head><title>Request Rejected</title><STYLE>/* Support ID: ${F5_SUPPORT_ID} */</STYLE></head><body></body></html>`
+  ]) {
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
   }
 })
 
@@ -4392,8 +4492,14 @@ test('f5 (the regex stays linear and bounded on adversarial html)', t => {
     '<br>'.repeat(50000),
     '<title>Request Rejected</title>'.repeat(20000),
     `<title>Request Rejected</title>${' '.repeat(
-      401
+      1001
     )}Your support ID is: 12345678`,
+    '<title>Request Rejected</title><style>'.repeat(20000),
+    '<title>Request Rejected</title><style '.repeat(20000),
+    `<title>Request Rejected</title>${'<style>a</style>'.repeat(
+      20000
+    )}${' '.repeat(1001)}Support ID: 12345678`,
+    'Support ID: 12345678 '.repeat(20000),
     `<title>Request Rejected</title>${' '.repeat(
       100000
     )}Your support ID is: 12345678`,
@@ -4430,6 +4536,37 @@ test('f5 (the regex stays linear and bounded on adversarial html)', t => {
     t.is(isAntibot({ html, statusCode: 200 }).detected, false)
   }
   t.true(performance.now() - start < 500)
+})
+
+test('f5 (a title repeated before a huge style is scanned once)', t => {
+  const { regex } = providers
+    .find(({ name }) => name === 'f5')
+    .detections[0].rules.at(-1)
+  const style = `<style>${'a'.repeat(12 * 2 ** 20)}</style>`
+  const scanTime = titles => {
+    const html = `${'<title>Request Rejected</title>'.repeat(titles)}${style}`
+    const start = performance.now()
+    t.false(new RegExp(regex).test(html))
+    return performance.now() - start
+  }
+  const oneTitle = scanTime(1)
+  t.true(scanTime(2000) < oneTitle * 8 + 50)
+})
+
+test('f5 (a huge style does not make the reworded page throw)', t => {
+  const style = `<style>${'a'.repeat(12 * 2 ** 20)}</style>`
+  const page = body =>
+    `<html><head><title>Request Rejected</title>${style}</head><body>${body}</body></html>`
+  t.is(isAntibot({ html: page('Contact us.') }).detected, false)
+  t.is(isAntibot({ html: page(`Support ID: ${F5_SUPPORT_ID}`) }).provider, 'f5')
+  for (const styles of [
+    `<style>${'<'.repeat(2 ** 22)}`,
+    `<style>${'<a'.repeat(2 ** 22)}</style>`,
+    '<style></style>'.repeat(2 ** 21)
+  ]) {
+    const html = `<title>Request Rejected</title>${styles}`
+    t.is(isAntibot({ html }).detected, false)
+  }
 })
 
 const ONESHIELD_COLLECTOR =
