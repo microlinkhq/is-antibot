@@ -243,9 +243,9 @@ for (const [shape, provider, max, page] of [
     'f5',
     20,
     n =>
-      `<title>Request Rejected</title> support ID: ${'&nbsp; '.repeat(
+      `<title>Request Rejected</title> support ID is ${'&nbsp; '.repeat(
         n
-      )}12345678-1234-1234-1234-123456789012`
+      )}abcdef12-1234-1234-1234-123456789012`
   ],
   [
     'styles before a rejection',
@@ -268,6 +268,16 @@ for (const [shape, provider, max, page] of [
     }
   )
 }
+
+testReportingEachResult(
+  'myra (the 1001st segment before a src does not match)',
+  t => {
+    const page = tail =>
+      `<script${' a'.repeat(500)}${tail} src="${MYRA_CHALLENGE_SRC}">`
+    t.true(detects('myra', page('')))
+    t.false(detects('myra', page('<')))
+  }
+)
 
 const MAX_SCRIPT_COMMENTS = 20
 
@@ -374,7 +384,7 @@ for (const [shape, provider, min, page] of [
   ]
 ]) {
   testReportingEachResult(
-    `${provider} (a ${shape} needs ${min} characters and may be longer)`,
+    `${provider} (the ${shape} needs ${min} characters and may be longer)`,
     t => {
       t.false(detects(provider, page(min - 1)))
       t.true(detects(provider, page(min)))
@@ -407,6 +417,36 @@ const overflowingQuantifiers = source => {
 const ALL_REGEXES = JSON.stringify(providers, (key, value) =>
   key === 'regex' || key === 'headerNamePattern' ? { source: value } : value
 )
+
+test('a repeated group or an open count is reported', t => {
+  for (const source of [
+    '(?:ab)*',
+    '(ab)+',
+    '(?:ab){2,}',
+    'a{4,}',
+    '[0-9]{8,}',
+    '(?:a)*?',
+    '[)](?:a)+'
+  ]) {
+    t.true(overflowingQuantifiers(source).length > 0, source)
+  }
+})
+
+test('a bounded repetition or a repeated character is not reported', t => {
+  for (const source of [
+    'a*b+',
+    '[ab]*',
+    '(?:ab){0,20}',
+    '(?:ab)?',
+    'a{8}',
+    '\\)*',
+    '[)*]',
+    '[\\]a{2,}]',
+    'a\\{2,}'
+  ]) {
+    t.deepEqual(overflowingQuantifiers(source), [], source)
+  }
+})
 
 test('no provider regex repeats a group or an open count without a limit', t => {
   const sources = []

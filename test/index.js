@@ -641,6 +641,33 @@ test('siteground (the well-known captcha path outside an image source is not a c
 
 const LINEAR_SCAN_BUDGET_MS = 1000
 
+const SLEEP_MS = 100
+
+const millisecondsSlept = () => {
+  const start = cpuMilliseconds()
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, SLEEP_MS)
+  return cpuMilliseconds() - start
+}
+
+const testWithThreadCpuUsage = process.threadCpuUsage ? test.serial : test.skip
+
+testWithThreadCpuUsage('the linearity clock ignores time off the CPU', t => {
+  t.true(millisecondsSlept() < SLEEP_MS / 2)
+})
+
+test.serial(
+  'the linearity clock is the wall clock without threadCpuUsage',
+  t => {
+    const { threadCpuUsage } = process
+    process.threadCpuUsage = undefined
+    try {
+      t.true(millisecondsSlept() > SLEEP_MS / 2)
+    } finally {
+      process.threadCpuUsage = threadCpuUsage
+    }
+  }
+)
+
 test('siteground (the regexes stay linear on adversarial html)', t => {
   for (const html of [
     `<meta http-equiv=refresh ${'content=0 /.well-known/sgcaptchaX '.repeat(
