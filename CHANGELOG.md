@@ -1,3 +1,9 @@
+## 2.11.1 (2026-12-28)
+
+### Bug Fixes
+
+* **f5:** detect a Request Rejected page the site reworded ([#130](https://github.com/microlinkhq/is-antibot/issues/130)) ([bc98ef7](https://github.com/microlinkhq/is-antibot/commit/bc98ef7dad35c6b6d3d5d3215d0ba45bca1380fc))
+
 ## 2.11.0 (2026-12-28)
 
 ### Features
