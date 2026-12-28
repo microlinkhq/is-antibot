@@ -702,7 +702,7 @@
           "technique": "waf",
           "rules": [
             {
-              "regex": "(?<=What code is in the image\\?</b>[\\s\\S]{0,400}|Please enable JavaScript to view the page content\\.<[Bb][Rr]\\s*/?>|<title>Request Rejected</title>[\\s\\S]{0,400}|<body(?:\\s[^>]*)?>(?:<iframe(?:\\s[^>]*)?></iframe>|<style(?:\\s[^>]*)?>[^<]*(?:<(?!/[Ss][Tt][Yy][Ll][Ee][\\s/>])[^<]*){0,1000}</style>){0,20}The requested URL was rejected\\. Please consult with your administrator\\.(?:<[Bb][Rr]\\s*/?>){2})Your support ID is:\\s*(?:<|&lt;)?\\d{8}",
+              "regex": "Your support ID is:(?<=(?:What code is in the image\\?</b>[\\s\\S]{0,400}|Please enable JavaScript to view the page content\\.<[Bb][Rr]\\s*/?>|<title>Request Rejected</title>[\\s\\S]{0,400}|<body(?:\\s[^>]*)?>(?:<iframe(?:\\s[^>]*)?></iframe>|<style(?:\\s[^>]*)?>[^<]*(?:<(?!/[Ss][Tt][Yy][Ll][Ee][\\s/>])[^<]*){0,1000}</style>){0,20}The requested URL was rejected\\. Please consult with your administrator\\.(?:<[Bb][Rr]\\s*/?>){2})Your support ID is:)\\s*(?:<|&lt;)?\\d{8}",
               "flags": ""
             },
             {
