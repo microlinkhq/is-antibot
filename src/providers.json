@@ -181,7 +181,7 @@
               "flags": "i"
             },
             {
-              "regex": "<body(?:\\s[^<>]*(?:<(?!body)[^<>]*)*)?>\\s*(?:<style(?:\\s[^>]*)?>[^<]*(?:<(?!/style|body)[^<]*)*</style>\\s*)*<h1>Access Denied</h1>\\s*You don't have permission to access (?:[^<]*on this server|this page)\\.<p>\\s*(?:(?:</p>)?<h4>)?Reference(?:\\s|&#32;)*(?:#|&#35;|:)\\s*\\d+(?:\\.|&#46;)[0-9a-f]{6,}(?:\\.|&#46;)\\d{9,}(?:\\.|&#46;)[0-9a-f]{4,}",
+              "regex": "<body(?:\\s[^<>]*(?:<(?!body)[^<>]*){0,1000})?>\\s*(?:<style(?:\\s[^>]*)?>[^<]*(?:<(?!/style|body)[^<]*){0,1000}</style>\\s*)*<h1>Access Denied</h1>\\s*You don't have permission to access (?:[^<]*on this server|this page)\\.<p>\\s*(?:(?:</p>)?<h4>)?Reference(?:\\s|&#32;)*(?:#|&#35;|:)\\s*\\d+(?:\\.|&#46;)[0-9a-f]{6,}(?:\\.|&#46;)\\d{9,}(?:\\.|&#46;)[0-9a-f]{4,}",
               "flags": "i"
             }
           ]
@@ -684,7 +684,7 @@
           "technique": "waf",
           "rules": [
             {
-              "regex": "(?<=What code is in the image\\?</b>[\\s\\S]{0,400}|Please enable JavaScript to view the page content\\.<[Bb][Rr]\\s*/?>|<title>Request Rejected</title>[\\s\\S]{0,400}|<body(?:\\s[^>]*)?>(?:<iframe(?:\\s[^>]*)?></iframe>|<style(?:\\s[^>]*)?>(?:[^<]|<(?!/[Ss][Tt][Yy][Ll][Ee][\\s/>]))*</style>)*The requested URL was rejected\\. Please consult with your administrator\\.(?:<[Bb][Rr]\\s*/?>){2})Your support ID is:\\s*(?:<|&lt;)?\\d{8,}",
+              "regex": "(?<=What code is in the image\\?</b>[\\s\\S]{0,400}|Please enable JavaScript to view the page content\\.<[Bb][Rr]\\s*/?>|<title>Request Rejected</title>[\\s\\S]{0,400}|<body(?:\\s[^>]*)?>(?:<iframe(?:\\s[^>]*)?></iframe>|<style(?:\\s[^>]*)?>[^<]*(?:<(?!/[Ss][Tt][Yy][Ll][Ee][\\s/>])[^<]*){0,1000}</style>)*The requested URL was rejected\\. Please consult with your administrator\\.(?:<[Bb][Rr]\\s*/?>){2})Your support ID is:\\s*(?:<|&lt;)?\\d{8,}",
               "flags": ""
             },
             {

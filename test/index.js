@@ -4680,6 +4680,71 @@ test('f5 (a huge style does not make the reworded page throw)', t => {
   }
 })
 
+test('f5 (a 12 MiB style opening the body does not make the regex throw)', t => {
+  const html = `<html><body><style>${'a'.repeat(
+    12 * 2 ** 20
+  )}</style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`
+  t.is(isAntibot({ html, statusCode: 200 }).provider, 'f5')
+})
+
+test('f5 (a style with 1000 < still matches, 1001 does not)', t => {
+  const page = count =>
+    `<html><body><style>${'<'.repeat(
+      count
+    )}</style>${F5_REJECTED}Your support ID is: ${F5_SUPPORT_ID}</body></html>`
+  t.is(isAntibot({ html: page(1000), statusCode: 200 }).provider, 'f5')
+  t.false(isAntibot({ html: page(1001), statusCode: 200 }).detected)
+})
+
+test('akamai (a 12 MiB style opening the body still matches)', t => {
+  const html = `<html>${AKAMAI_DENIED_BODY.replace(
+    '<BODY>',
+    `<BODY><style>${'a'.repeat(12 * 2 ** 20)}</style>`
+  )}</html>`
+  t.is(isAntibot({ html, statusCode: 403 }).provider, 'akamai')
+})
+
+test('akamai (a 12 MiB body attribute still matches)', t => {
+  const html = `<html>${AKAMAI_DENIED_BODY.replace(
+    '<BODY>',
+    `<BODY data-a="${'a'.repeat(12 * 2 ** 20)}">`
+  )}</html>`
+  t.is(isAntibot({ html, statusCode: 403 }).provider, 'akamai')
+})
+
+test('akamai (a body style or attribute with 1000 < still matches, 1001 does not)', t => {
+  const page = open =>
+    `<html>${AKAMAI_DENIED_BODY.replace('<BODY>', open)}</html>`
+  for (const open of [
+    `<BODY><style>${'<'.repeat(1000)}</style>`,
+    `<BODY data-a="${'<'.repeat(1000)}">`
+  ]) {
+    t.is(
+      isAntibot({ html: page(open), statusCode: 403 }).provider,
+      'akamai',
+      open
+    )
+  }
+  for (const open of [
+    `<BODY><style>${'<'.repeat(1001)}</style>`,
+    `<BODY data-a="${'<'.repeat(1001)}">`
+  ]) {
+    t.false(isAntibot({ html: page(open), statusCode: 403 }).detected, open)
+  }
+})
+
+for (const [name, open, close] of [
+  ['style', '<body><style>', '</style>'],
+  ['body attribute', '<body data-a="', '">']
+]) {
+  test(`no rule throws on a 12 MiB ${name} full of <`, t => {
+    const html = `<html>${open}${'<'.repeat(
+      12 * 2 ** 20
+    )}${close}page</body></html>`
+    t.false(isAntibot({ html, statusCode: 200 }).detected)
+  })
+}
+
 const ONESHIELD_COLLECTOR =
   '<script src="/_osh/collect.js" integrity="sha256-LYxVmGK2qXpYtySe2Jy/9l8Du1FVYkG3EQVXxv6FrxU=" async></script>'
 
