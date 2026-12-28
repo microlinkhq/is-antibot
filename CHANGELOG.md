@@ -1,3 +1,9 @@
+## 2.11.4 (2026-12-28)
+
+### Bug Fixes
+
+* a large style or body tag no longer makes the F5 and Akamai rules throw ([#132](https://github.com/microlinkhq/is-antibot/issues/132)) ([2785405](https://github.com/microlinkhq/is-antibot/commit/27854056adb9f20c1ea7a4beb0238845e1e509b7))
+
 ## 2.11.3 (2026-12-28)
 
 ### Bug Fixes
