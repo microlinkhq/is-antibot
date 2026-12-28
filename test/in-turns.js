@@ -52,18 +52,33 @@ test.serial('answers the same as the synchronous detector', async t => {
   t.true(detected.includes(false))
 })
 
-test.serial('lets the event loop turn between rules', async t => {
+const turnsDuring = async run => {
   const stop = countTurns()
-  await isAntibot.inTurns({ html: largePage }, EVERY_STEP)
-  t.true(stop() > 10)
+  try {
+    await run()
+    return stop()
+  } finally {
+    stop()
+  }
+}
+
+test.serial('lets the event loop turn between rules', async t => {
+  t.true(
+    (await turnsDuring(() =>
+      isAntibot.inTurns({ html: largePage }, EVERY_STEP)
+    )) > 10
+  )
 })
 
 test.serial(
   'does not wait for a turn while its slice is not spent',
   async t => {
-    const stop = countTurns()
-    await isAntibot.inTurns({ html: largePage }, { sliceMs: Infinity })
-    t.is(stop(), 0)
+    t.is(
+      await turnsDuring(() =>
+        isAntibot.inTurns({ html: largePage }, { sliceMs: Infinity })
+      ),
+      0
+    )
   }
 )
 
@@ -74,16 +89,17 @@ const turnsWithClockStep = async (t, stepMs) => {
   })
   let clock = 0
   performance.now = () => (clock += stepMs)
-  const stop = countTurns()
-  await isAntibot.inTurns({ html: largePage })
-  performance.now = now
-  return stop()
+  try {
+    return await turnsDuring(() => isAntibot.inTurns({ html: largePage }))
+  } finally {
+    performance.now = now
+  }
 }
 
 test.serial('waits for a turn by default once 20ms are spent', async t => {
-  const stop = countTurns()
-  await isAntibot.inTurns({ html: largePage }, EVERY_STEP)
-  const everyRule = stop()
+  const everyRule = await turnsDuring(() =>
+    isAntibot.inTurns({ html: largePage }, EVERY_STEP)
+  )
   t.is(await turnsWithClockStep(t, 20), everyRule)
   t.true((await turnsWithClockStep(t, 19)) < everyRule)
 })
