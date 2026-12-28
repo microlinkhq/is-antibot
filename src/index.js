@@ -2,6 +2,7 @@
 
 const { splitSetCookieString } = require('cookie-es')
 const { parseUrl } = require('@metascraper/helpers')
+const { setImmediate: nextTurn } = require('timers/promises')
 const debug = require('debug-logfmt')('is-antibot')
 
 const providersData = require('./providers.json')
@@ -472,7 +473,9 @@ const compileProviders = ({ providers = [] } = {}) => {
   }
 }
 
-const detectWithProviders = (
+const SLICE_MS = 20
+
+const createDetectSession = (
   { detections, anyHtmlLiteral },
   { headers = {}, html = '', url = '', statusCode, asn } = {}
 ) => {
@@ -496,39 +499,82 @@ const detectWithProviders = (
     return parsedUrl
   }
 
-  const context = {
-    html,
-    getHeader,
-    headerNames,
-    hasCookie,
-    htmlHas,
-    urlHas,
-    statusCode,
-    asn
-  }
-
-  for (const { provider, detection } of detections) {
-    if (detection.domain || detection.domainWithoutSuffix) {
-      const parsed = getParsedUrl()
-      if (!parsed) continue
-      if (detection.domain && detection.domain !== parsed.domain) continue
-      if (
-        detection.domainWithoutSuffix &&
-        detection.domainWithoutSuffix !== parsed.domainWithoutSuffix
-      ) {
-        continue
-      }
+  return {
+    detections,
+    getParsedUrl,
+    context: {
+      html,
+      getHeader,
+      headerNames,
+      hasCookie,
+      htmlHas,
+      urlHas,
+      statusCode,
+      asn
     }
-    if (!detection.matches(context)) continue
-    return createResult(
-      true,
-      provider,
-      DETECTION[detection.type] || detection.type,
-      detection.technique
-    )
   }
+}
 
+const detectionMatches = (detection, context, getParsedUrl) => {
+  if (detection.domain || detection.domainWithoutSuffix) {
+    const parsed = getParsedUrl()
+    if (!parsed) return false
+    if (detection.domain && detection.domain !== parsed.domain) return false
+    if (
+      detection.domainWithoutSuffix &&
+      detection.domainWithoutSuffix !== parsed.domainWithoutSuffix
+    ) {
+      return false
+    }
+  }
+  return detection.matches(context)
+}
+
+const resultFor = (provider, detection) =>
+  createResult(
+    true,
+    provider,
+    DETECTION[detection.type] || detection.type,
+    detection.technique
+  )
+
+const detectWithProviders = (providers, input) => {
+  const { detections, context, getParsedUrl } = createDetectSession(
+    providers,
+    input
+  )
+  for (const { provider, detection } of detections) {
+    if (!detectionMatches(detection, context, getParsedUrl)) continue
+    return resultFor(provider, detection)
+  }
   return createResult(false, null, null)
+}
+
+function * detectInSteps (providers, input) {
+  const { detections, context, getParsedUrl } = createDetectSession(
+    providers,
+    input
+  )
+  for (const { provider, detection } of detections) {
+    yield
+    if (!detectionMatches(detection, context, getParsedUrl)) continue
+    return resultFor(provider, detection)
+  }
+  return createResult(false, null, null)
+}
+
+const detectInTurns = async (providers, input, { sliceMs = SLICE_MS } = {}) => {
+  const steps = detectInSteps(providers, input)
+  let sliceStart = performance.now()
+  let step = steps.next()
+  while (!step.done) {
+    if (performance.now() - sliceStart >= sliceMs) {
+      await nextTurn()
+      sliceStart = performance.now()
+    }
+    step = steps.next()
+  }
+  return step.value
 }
 
 const COMPILED_PROVIDERS = compileProviders(providersData)
@@ -563,7 +609,11 @@ const createDetector = providers => {
 const isAntibot = (input = {}) =>
   detectWithProviders(COMPILED_PROVIDERS, normalizeInput(input))
 
+const inTurns = (input = {}, opts) =>
+  detectInTurns(COMPILED_PROVIDERS, normalizeInput(input), opts)
+
 module.exports = isAntibot
+module.exports.inTurns = inTurns
 module.exports.debug = debug
 module.exports.createTestPattern = createTestPattern
 module.exports.createHasCookie = createHasCookie

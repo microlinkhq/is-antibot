@@ -113,6 +113,8 @@ declare namespace isAntibot {
     detections: DetectorDetection[]
   }
 
+  function inTurns(input?: Input, opts?: { sliceMs?: number }): Promise<Result>
+
   function createDetector(config?: {
     providers?: DetectorProvider[]
   }): (input?: Input) => Result

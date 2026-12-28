@@ -114,6 +114,21 @@ const { detected, provider, detection } = isAntibot({ url, asn: 20940 })
 
 `asn` is only read when there is no `statusCode`, so leave `statusCode` out only when no response arrived: an origin that answered is judged by its answer. Both `20940` and `'AS20940'` are accepted.
 
+### Large pages
+
+The detector is synchronous, so on a page of several megabytes it can hold the event loop for a while. `isAntibot.inTurns` takes the same input, answers the same result as a promise, and lets the event loop turn once 20ms are spent:
+
+```js
+const response = await fetch('https://example.com')
+
+const { detected, provider } = await isAntibot.inTurns({
+  headers: response.headers,
+  statusCode: response.status,
+  html: await response.text(),
+  url: response.url
+})
+```
+
 ## How it works
 
 At a high level, **is-antibot** classifies challenge responses using:
