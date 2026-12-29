@@ -110,18 +110,22 @@ const fastestRun = (regex, input, stopBelowMs = 0) => {
   return fastest
 }
 
+const growthOf = (regex, build) => {
+  const largeMs = fastestRun(regex, build(LARGE_SIZE), NOISE_FLOOR_MS)
+  if (largeMs < NOISE_FLOOR_MS) return null
+  const smallMs = fastestRun(regex, build(SMALL_SIZE))
+  return largeMs / smallMs > MAX_GROWTH_RATIO ? { largeMs, smallMs } : null
+}
+
 const superlinearGrowth = ({ name, source, regex }) => {
   for (const build of repeatedInputs(source)) {
-    const large = build(LARGE_SIZE)
-    const largeMs = fastestRun(regex, large, NOISE_FLOOR_MS)
-    if (largeMs < NOISE_FLOOR_MS) continue
-    const smallMs = fastestRun(regex, build(SMALL_SIZE))
-    if (largeMs / smallMs > MAX_GROWTH_RATIO) {
+    const growth = growthOf(regex, build) && growthOf(regex, build)
+    if (growth) {
       return `${name}: ${JSON.stringify(
-        large.slice(0, 40)
-      )}… took ${largeMs.toFixed(
+        build(LARGE_SIZE).slice(0, 40)
+      )}… took ${growth.largeMs.toFixed(
         1
-      )}ms at ${LARGE_SIZE} characters and ${smallMs.toFixed(
+      )}ms at ${LARGE_SIZE} characters and ${growth.smallMs.toFixed(
         1
       )}ms at ${SMALL_SIZE}`
     }
@@ -194,6 +198,18 @@ test('one slow run of a fast pattern is noise, not growth', t => {
     }
   }
   t.is(superlinearGrowth({ name: 'noisy', source: 'ab', regex }), null)
+})
+
+test('a slow measurement that does not repeat is noise, not growth', t => {
+  let slowRuns = RUNS
+  const regex = {
+    test: input => {
+      if (input.length >= LARGE_SIZE && slowRuns-- > 0) {
+        spin(NOISE_FLOOR_MS * 2)
+      }
+    }
+  }
+  t.is(superlinearGrowth({ name: 'stalled', source: 'ab', regex }), null)
 })
 
 test('an input that runs under the noise floor runs once', t => {
