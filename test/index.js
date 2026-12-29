@@ -2811,6 +2811,8 @@ test('facebook (a login redirect the browser never parses is the page)', t => {
     `<!-- ${LOGIN_REFRESH} --><p>Post content</p>`,
     `<!--\n${LOGIN_REFRESH}\n-->`,
     `<!-- ${LOGIN_REFRESH}`,
+    `<script>const a = '${LOGIN_REFRESH}'`,
+    `<!-- ${LOGIN_REFRESH} --><!-- ${LOGIN_REFRESH} -->`,
     `<SCRIPT type="text/javascript">const a = '${LOGIN_REFRESH}'</SCRIPT>`,
     `<script>const a = '</scripts>${LOGIN_REFRESH}'</script>`,
     `<script>const a = '<!--'; const b = '${LOGIN_REFRESH}'</script >`,
