@@ -1571,6 +1571,7 @@
           "type": "headers",
           "technique": "waf",
           "statusCodes": [403, 502, 503, 504],
+          "unlessHtml": ["\"kahootHostname\":\"kahoot.it\""],
           "rules": [
             {
               "header": "x-cache",
