@@ -2687,6 +2687,57 @@ test('facebook (a page that links to its login is the page)', t => {
   t.is(result.provider, null)
 })
 
+const facebookLoginRedirect = loginUrl =>
+  '<html><head><title>Redirecting...</title><script type="text/javascript" nonce="zIheIyUB">window.location.replace("https:\\/\\/www.facebook.com\\/login\\/?next=https\\u00253A\\u00252F\\u00252Fwww.facebook.com");</script>' +
+  `<meta http-equiv="refresh" content="0;url=${loginUrl}" /></head><body></body></html>`
+
+test('facebook (a page that only redirects to the login wall)', t => {
+  const item = 'https://www.facebook.com/marketplace/item/1863422195023782/'
+  const next = encodeURIComponent(item)
+  const loginUrls = [
+    `https://www.facebook.com/login/?next=${next}`,
+    `https://www.facebook.com/login?next=${next}`,
+    `https://web.facebook.com/login/?next=${next}`
+  ]
+  for (const loginUrl of loginUrls) {
+    const result = isAntibot({
+      url: item,
+      html: facebookLoginRedirect(loginUrl),
+      statusCode: 200
+    })
+    t.is(result.provider, 'facebook', loginUrl)
+    t.is(result.detection, 'html', loginUrl)
+    t.is(result.technique, 'javascript', loginUrl)
+  }
+})
+
+test('facebook (a page that redirects elsewhere or quotes the redirect is the page)', t => {
+  const url = 'https://www.facebook.com/natgeo/posts/1'
+  const login = 'https://www.facebook.com/login/?next=%2Fnatgeo'
+  const pages = [
+    facebookLoginRedirect('https://www.facebook.com/natgeo/'),
+    facebookLoginRedirect('https://www.facebook.com/natgeo/?next=%2Flogin%2F'),
+    '<html><head><title>Facebook</title><noscript><meta http-equiv="refresh" content="0; URL=/natgeo/posts/1?_fb_noscript=1" /></noscript></head><body></body></html>',
+    `<html><head><title>Facebook</title></head><body><p>&lt;meta http-equiv="refresh" content="0;url=${login}"&gt;</p></body></html>`,
+    `<html><head><title>Facebook</title></head><body><script>{"text":"<meta http-equiv=\\"refresh\\" content=\\"0;url=${login}\\">"}</script></body></html>`
+  ]
+  for (const html of pages) {
+    const result = isAntibot({ url, html, statusCode: 200 })
+    t.is(result.detected, false, html)
+    t.is(result.provider, null, html)
+  }
+})
+
+test('facebook (the login redirect of another site is not its wall)', t => {
+  const result = isAntibot({
+    url: 'https://example.com/share',
+    html: facebookLoginRedirect('https://www.facebook.com/login/?next=%2F'),
+    statusCode: 200
+  })
+  t.is(result.detected, false)
+  t.is(result.provider, null)
+})
+
 test('facebook (a login url no page was redirected to is not a wall)', t => {
   const urls = [
     'https://www.facebook.com/login/',
