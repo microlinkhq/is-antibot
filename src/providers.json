@@ -1178,6 +1178,17 @@
               "contains": "consent.google.com"
             }
           ]
+        },
+        {
+          "type": "html",
+          "technique": "waf",
+          "statusCodes": [403, 429, 503],
+          "rules": [
+            {
+              "regex": "<title>Sorry\\.\\.\\.</title>(?:[^<]|<(?!title>)){0,4000}?your computer or network may be sending automated queries",
+              "flags": "i"
+            }
+          ]
         }
       ]
     },
