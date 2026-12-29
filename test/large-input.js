@@ -266,6 +266,15 @@ for (const [shape, provider, max, page] of [
     n => `<body>${'<style></style>'.repeat(n)}${REQUEST_REJECTED}`
   ],
   [
+    'angle brackets in style attributes',
+    'f5',
+    1000,
+    n =>
+      `<title>Request Rejected</title><style x="${'<'.repeat(
+        n
+      )}">b{}</style>Support ID: 12345678`
+  ],
+  [
     'window members before location',
     'siteground',
     10,
@@ -343,6 +352,98 @@ for (const member of ['location', 'sgsubmit_url']) {
     }
   )
 }
+
+testReportingEachResult(
+  'siteground (a comment naming a redirect token does not unhide a member)',
+  t => {
+    for (const member of ['location', 'sgsubmit_url']) {
+      for (const comment of ['/* location */', '// window\n']) {
+        t.false(detects('siteground', `x.${comment}${member}=${URL_STRING}`))
+      }
+    }
+  }
+)
+
+testReportingEachResult(
+  'siteground (a comment between redirect tokens cannot name a redirect word)',
+  t => {
+    const statements = comment => [
+      `location.replace ${comment} (${URL_STRING}`,
+      `sgsubmit_url ${comment} =${URL_STRING}`
+    ]
+    for (const word of ['href', 'replace', 'assign', 'note']) {
+      for (const source of statements(`/* ${word} */`)) {
+        t.true(detects('siteground', source), source)
+      }
+    }
+    for (const word of [
+      'window',
+      'self',
+      'top',
+      'parent',
+      'globalThis',
+      'document',
+      'location',
+      'sgsubmit_url'
+    ]) {
+      for (const comment of [`/* ${word} */`, `// ${word} x\n`]) {
+        for (const source of statements(comment)) {
+          t.false(detects('siteground', source), source)
+        }
+      }
+    }
+  }
+)
+
+testReportingEachResult(
+  'f5 (style attributes stop at a second rejection title)',
+  t => {
+    const title = '<title>Request Rejected'
+    const html = `${title}</title><style x="${title}">b{}</style>Support ID: 12345678`
+    t.false(detects('f5', html))
+  }
+)
+
+testReportingEachResult(
+  'siteground (a < inside an attribute does not end the tag)',
+  t => {
+    const attributes = 'x=a<b alt="<b" title=\'<b\' y=c<d'
+    for (const html of [
+      `<input ${attributes} type=image ${attributes} src=/.well-known/captcha>`,
+      '<img srcset="a<b.png 1x, /.well-known/captcha 2x">',
+      '<img srcset="s.png 1x, /.well-known/captcha 2x">',
+      `<meta ${attributes} http-equiv=refresh ${attributes} content="0;/.well-known/sgcaptcha/">`
+    ]) {
+      t.true(detects('siteground', html), html)
+    }
+  }
+)
+
+testReportingEachResult(
+  'instagram (meta tags that each walk to the same far end stay linear)',
+  t => {
+    const html = `<title>Instagram</title>${'="<meta " '.repeat(40000)}>`
+    const url = 'https://www.instagram.com/p/Dg7MHNGGFCW/'
+    const start = cpuMilliseconds()
+    t.true(isAntibot({ url, html, statusCode: 200 }).detected)
+    t.true(cpuMilliseconds() - start < LINEAR_SCAN_BUDGET_MS)
+  }
+)
+
+testReportingEachResult(
+  'f5 (a style tag with long attributes before the support ID)',
+  t => {
+    const style = `<style nonce="${
+      'a<'.repeat(1000) + 'a'.repeat(5000)
+    }">b{}</style>`
+    t.true(
+      detects(
+        'f5',
+        `<title>Request Rejected</title>${style}Support ID: 12345678`
+      )
+    )
+  }
+)
 
 for (const [shape, provider, min, page] of [
   [

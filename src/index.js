@@ -26,18 +26,63 @@ const SHELL_OG_TITLES = new Map([
   ['instagram', /^(?:login\s*[•·]\s*)?instagram$/i]
 ])
 const META_TAG_UP_TO_FIRST_ANGLE = /<meta\b[^>]*>/gi
-const PLAIN_RUN = /[^<>=]+(?![^<>=])/.source
-const QUOTED_VALUE = /=\s*(?:"[^"]*"|'[^']*')/.source
-const BARE_EQUALS = /=(?!\s*["'])/.source
+const META_TAG_OPENING = /<meta\b/gi
+const META_TAG_SEGMENT = /[^<>=]+|=\s*(?:"[^"]*"|'[^']*')|=(?!\s*["'])/y
 const MAX_META_TAG_SEGMENTS = 1000
-const META_TAG_PAST_QUOTED_ANGLES = new RegExp(
-  `<meta\\b(?:${PLAIN_RUN}|${QUOTED_VALUE}|${BARE_EQUALS}){0,${MAX_META_TAG_SEGMENTS}}>`,
-  'gi'
-)
-const META_TAG_PATTERNS = [
-  META_TAG_UP_TO_FIRST_ANGLE,
-  META_TAG_PAST_QUOTED_ANGLES
-]
+const SEGMENTS_PER_REMEMBERED_POSITION = 32
+const NEVER_CLOSES = { segments: Infinity }
+
+const createFindClose = markup => {
+  const closeByPosition = new Map()
+  return from => {
+    const remembered = []
+    let position = from
+    let walked = 0
+    let close
+    while (!(close = closeByPosition.get(position))) {
+      if (markup[position] === '>') {
+        close = { segments: 0, end: position + 1 }
+        break
+      }
+      META_TAG_SEGMENT.lastIndex = position
+      if (!META_TAG_SEGMENT.test(markup)) {
+        close = NEVER_CLOSES
+        break
+      }
+      if (walked && walked % SEGMENTS_PER_REMEMBERED_POSITION === 0) {
+        remembered.push({ position, walked })
+      }
+      position = META_TAG_SEGMENT.lastIndex
+      walked++
+    }
+    const segments = walked + close.segments
+    for (const step of remembered) {
+      closeByPosition.set(step.position, {
+        segments: segments - step.walked,
+        end: close.end
+      })
+    }
+    return { segments, end: close.end }
+  }
+}
+
+function * metaTagsPastQuotedAngles (markup) {
+  const findClose = createFindClose(markup)
+  let consumed = 0
+  for (const { 0: opening, index } of markup.matchAll(META_TAG_OPENING)) {
+    if (index < consumed) continue
+    const { segments, end } = findClose(index + opening.length)
+    if (segments > MAX_META_TAG_SEGMENTS) continue
+    consumed = end
+    yield markup.slice(index, end)
+  }
+}
+
+function * metaTagsUpToFirstAngle (markup) {
+  for (const [tag] of markup.matchAll(META_TAG_UP_TO_FIRST_ANGLE)) yield tag
+}
+
+const META_TAG_READERS = [metaTagsUpToFirstAngle, metaTagsPastQuotedAngles]
 
 const metaAttributes = tag => {
   const attributes = new Map()
@@ -70,8 +115,8 @@ const hasPostOpenGraph = (html, shellTitle) => {
   let hasTitle = false
   let hasImage = false
   const closedMarkup = html.slice(0, html.lastIndexOf('>') + 1)
-  for (const pattern of META_TAG_PATTERNS) {
-    for (const [tag] of closedMarkup.matchAll(pattern)) {
+  for (const readMetaTags of META_TAG_READERS) {
+    for (const tag of readMetaTags(closedMarkup)) {
       const attributes = metaAttributes(tag)
       const key = openGraphKey(attributes)
       if (!key) continue

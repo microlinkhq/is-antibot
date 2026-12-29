@@ -55,6 +55,7 @@
   "devDependencies": {
     "@commitlint/cli": "latest",
     "@commitlint/config-conventional": "latest",
+    "@eslint-community/regexpp": "^4.12.4",
     "ava": "7",
     "browser-sync": "latest",
     "c8": "latest",
@@ -111,6 +112,7 @@
   "ava": {
     "files": [
       "test/**/*.js",
+      "!test/pattern-inputs.js",
       "!test/util.js"
     ]
   },

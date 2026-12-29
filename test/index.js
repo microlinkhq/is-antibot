@@ -2839,6 +2839,11 @@ for (const [shape, tags] of [
   [
     'empty value before the tag end',
     '<meta property="og:title" content="A post" data-x= >' + INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'a quoted > on a tag of exactly 1000 segments',
+    `<meta property="og:title" content="a > b"${'=x'.repeat(498)}>` +
+      INSTAGRAM_IMAGE_TAG
   ]
 ]) {
   test(`instagram (post open graph with ${shape} is metadata)`, t => {
@@ -2891,6 +2896,20 @@ for (const [shape, tags] of [
   [
     'only another named meta tag beside the image',
     '<meta name="author" content="A post">' + INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'a quoted > on a tag of 1001 segments',
+    `<meta property="og:title" content="a > b"${'=x'.repeat(498)}=>` +
+      INSTAGRAM_IMAGE_TAG
+  ],
+  [
+    'an og:image inside the value of another meta tag',
+    INSTAGRAM_TITLE_TAG +
+      '<meta content="<meta property=og:image content=https://x.test/p.jpg>">'
+  ],
+  [
+    'a quoted > before an unterminated quote',
+    INSTAGRAM_IMAGE_TAG + '<meta property="og:title" content="a > b" x=">'
   ],
   [
     'an og key spelled inside another value',
