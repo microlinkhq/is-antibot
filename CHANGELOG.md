@@ -1,3 +1,9 @@
+## 2.13.3 (2026-12-29)
+
+### Bug Fixes
+
+* **facebook:** detect the page that only redirects to the login wall ([#140](https://github.com/microlinkhq/is-antibot/issues/140)) ([8e57728](https://github.com/microlinkhq/is-antibot/commit/8e57728eefc6e1ea4da1d0942cf8ca7ea053f6e5))
+
 ## 2.13.2 (2026-12-29)
 
 ### Performance Improvements
