@@ -2734,6 +2734,8 @@ test('facebook (the login redirect in any spelling a browser follows)', t => {
     `<meta http-equiv="refresh" content="0 url=${login}">`,
     `<meta http-equiv="refresh" content="0;${login}">`,
     `<meta http-equiv="refresh" content="0.0;url=${login}">`,
+    `<meta http-equiv="refresh" content="00;url=${login}">`,
+    `<meta http-equiv="refresh" content=".0;url=${login}">`,
     `<meta http-equiv="refresh" content="0; url='${login}'">`,
     `<meta\nhttp-equiv="refresh"\ncontent="0;url=${login}">`,
     `<meta/http-equiv="refresh"/content="0;url=${login}">`,

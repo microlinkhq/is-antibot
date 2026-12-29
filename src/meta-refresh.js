@@ -6,7 +6,7 @@ const ATTRIBUTE =
 const COMMENT_END = /--!?>/g
 const ABRUPT_COMMENT_END = /-?>/y
 const IMMEDIATE_REFRESH =
-  /^\s*0(?:\.[\d.]*)?(?:\s*[;,]\s*|\s+)(?:url\s*=\s*)?["']?/i
+  /^\s*(?:0+(?:\.[\d.]*)?|\.[\d.]*)(?:\s*[;,]\s*|\s+)(?:url\s*=\s*)?["']?/i
 const REFRESH_HINT = /http-equiv/i
 
 const RAW_TEXT_CLOSINGS = new Map(
