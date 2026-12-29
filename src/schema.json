@@ -332,7 +332,7 @@
         },
         "metaRefresh": {
           "const": true,
-          "description": "Test the regex against the target of each immediate meta refresh in the html, not against the whole document. Refreshes inside comments, templates and raw text elements are ignored."
+          "description": "Test the regex against the target of each immediate meta refresh in the html, not against the whole document. Refreshes inside comments, templates and raw text elements are ignored. Cannot be combined with unlessOpenGraph."
         }
       }
     },

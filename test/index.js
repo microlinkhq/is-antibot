@@ -2863,6 +2863,24 @@ test('facebook (a login redirect next to comments and scripts is a wall)', t => 
   }
 })
 
+test('a metaRefresh rule cannot set unlessOpenGraph', t => {
+  const providers = [
+    {
+      name: 'refresh',
+      detections: [
+        {
+          type: 'html',
+          rules: [{ regex: 'wall', metaRefresh: true, unlessOpenGraph: true }]
+        }
+      ]
+    }
+  ]
+  t.throws(() => isAntibot.createDetector({ providers }), {
+    instanceOf: TypeError,
+    message: 'A metaRefresh rule cannot set unlessOpenGraph'
+  })
+})
+
 test('facebook (the login redirect of another site is not its wall)', t => {
   const result = isAntibot({
     url: 'https://example.com/share',

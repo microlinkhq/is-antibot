@@ -393,7 +393,12 @@ const compileTextPattern = (rule, shellTitle) => {
     rule.contains !== undefined
       ? { type: 'contains', value: rule.contains.toLowerCase() }
       : createRegExp(rule.regex, rule.flags ?? 'i')
-  if (rule.metaRefresh) return { type: META_REFRESH, pattern }
+  if (rule.metaRefresh) {
+    if (rule.unlessOpenGraph) {
+      throw new TypeError('A metaRefresh rule cannot set unlessOpenGraph')
+    }
+    return { type: META_REFRESH, pattern }
+  }
   if (!rule.unlessOpenGraph) return pattern
   return { type: OPEN_GRAPH, pattern, shellTitle }
 }
