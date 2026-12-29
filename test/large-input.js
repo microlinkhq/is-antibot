@@ -358,9 +358,14 @@ testReportingEachResult(
 testReportingEachResult(
   'siteground (a comment between redirect tokens cannot name a redirect word)',
   t => {
+    const statements = comment => [
+      `location.replace ${comment} (${URL_STRING}`,
+      `sgsubmit_url ${comment} =${URL_STRING}`
+    ]
     for (const word of ['href', 'replace', 'assign', 'note']) {
-      const source = `location.replace /* ${word} */ (${URL_STRING}`
-      t.true(detects('siteground', source), source)
+      for (const source of statements(`/* ${word} */`)) {
+        t.true(detects('siteground', source), source)
+      }
     }
     for (const word of [
       'window',
@@ -372,11 +377,47 @@ testReportingEachResult(
       'location',
       'sgsubmit_url'
     ]) {
-      for (const comment of [`/* ${word} */`, `// ${word}\n`]) {
-        const source = `location.replace ${comment} (${URL_STRING}`
-        t.false(detects('siteground', source), source)
+      for (const comment of [`/* ${word} */`, `// ${word} x\n`]) {
+        for (const source of statements(comment)) {
+          t.false(detects('siteground', source), source)
+        }
       }
     }
+  }
+)
+
+testReportingEachResult(
+  'f5 (style attributes stop at a second rejection title)',
+  t => {
+    const title = '<title>Request Rejected'
+    const html = `${title}</title><style x="${title}">b{}</style>Support ID: 12345678`
+    t.false(detects('f5', html))
+  }
+)
+
+testReportingEachResult(
+  'siteground (a < inside an attribute does not end the tag)',
+  t => {
+    const attributes = 'x=a<b alt="<b" title=\'<b\' y=c<d'
+    for (const html of [
+      `<input ${attributes} type=image ${attributes} src=/.well-known/captcha>`,
+      '<img srcset="a<b.png 1x, /.well-known/captcha 2x">',
+      '<img srcset="s.png 1x, /.well-known/captcha 2x">',
+      `<meta ${attributes} http-equiv=refresh ${attributes} content="0;/.well-known/sgcaptcha/">`
+    ]) {
+      t.true(detects('siteground', html), html)
+    }
+  }
+)
+
+testReportingEachResult(
+  'instagram (meta tags that each walk to the same far end stay linear)',
+  t => {
+    const html = `<title>Instagram</title>${'="<meta " '.repeat(40000)}>`
+    const url = 'https://www.instagram.com/p/Dg7MHNGGFCW/'
+    const start = cpuMilliseconds()
+    t.true(isAntibot({ url, html, statusCode: 200 }).detected)
+    t.true(cpuMilliseconds() - start < LINEAR_SCAN_BUDGET_MS)
   }
 )
 
