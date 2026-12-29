@@ -1,7 +1,6 @@
 'use strict'
 
 const { setImmediate } = require('node:timers/promises')
-const test = require('ava')
 const { statSync, readdirSync, existsSync } = require('fs')
 const { readFile } = require('fs/promises')
 const path = require('path')
@@ -16,7 +15,7 @@ const cpuMilliseconds = () => {
 }
 
 const testReportingEachResult = (title, assert) =>
-  test.serial(title, async t => {
+  require('ava').serial(title, async t => {
     await setImmediate()
     assert(t)
   })
