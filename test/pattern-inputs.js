@@ -110,14 +110,12 @@ const variantsOf = (pattern, source, shape) => {
   const variants = [atomsOf(pattern, source, () => 0, shape)]
   for (const chosen of branching) {
     for (let index = 1; index < chosen.alternatives.length; index++) {
-      const choose = node => (node === chosen ? index : 0)
-      const reachingChosen = node =>
-        node.alternatives.findIndex(alternative =>
+      const towardsChosen = node => {
+        if (node === chosen) return index
+        const towards = node.alternatives.findIndex(alternative =>
           nodesOf(alternative).includes(chosen)
         )
-      const towardsChosen = node => {
-        const towards = reachingChosen(node)
-        return towards === -1 ? choose(node) : towards
+        return Math.max(0, towards)
       }
       variants.push(atomsOf(pattern, source, towardsChosen, shape))
     }
