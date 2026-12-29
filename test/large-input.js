@@ -266,6 +266,15 @@ for (const [shape, provider, max, page] of [
     n => `<body>${'<style></style>'.repeat(n)}${REQUEST_REJECTED}`
   ],
   [
+    'angle brackets in style attributes',
+    'f5',
+    1000,
+    n =>
+      `<title>Request Rejected</title><style x="${'<'.repeat(
+        n
+      )}">b{}</style>Support ID: 12345678`
+  ],
+  [
     'window members before location',
     'siteground',
     10,
