@@ -356,6 +356,31 @@ testReportingEachResult(
 )
 
 testReportingEachResult(
+  'siteground (a comment between redirect tokens cannot name a redirect word)',
+  t => {
+    for (const word of ['href', 'replace', 'assign', 'note']) {
+      const source = `location.replace /* ${word} */ (${URL_STRING}`
+      t.true(detects('siteground', source), source)
+    }
+    for (const word of [
+      'window',
+      'self',
+      'top',
+      'parent',
+      'globalThis',
+      'document',
+      'location',
+      'sgsubmit_url'
+    ]) {
+      for (const comment of [`/* ${word} */`, `// ${word}\n`]) {
+        const source = `location.replace ${comment} (${URL_STRING}`
+        t.false(detects('siteground', source), source)
+      }
+    }
+  }
+)
+
+testReportingEachResult(
   'f5 (a style tag with long attributes before the support ID)',
   t => {
     const style = `<style nonce="${
