@@ -2783,6 +2783,60 @@ test('facebook (a page that redirects elsewhere or quotes the redirect is the pa
   }
 })
 
+const INERT_ELEMENTS = [
+  'script',
+  'style',
+  'template',
+  'textarea',
+  'title',
+  'xmp',
+  'iframe',
+  'noembed',
+  'noframes',
+  'plaintext'
+]
+
+const LOGIN_REFRESH =
+  '<meta http-equiv="refresh" content="0;url=/login/?next=%2Fnatgeo">'
+
+const detectFacebookPost = html =>
+  isAntibot({
+    url: 'https://www.facebook.com/natgeo/posts/1',
+    html,
+    statusCode: 200
+  })
+
+test('facebook (a login redirect the browser never parses is the page)', t => {
+  const pages = [
+    `<!-- ${LOGIN_REFRESH} --><p>Post content</p>`,
+    `<!--\n${LOGIN_REFRESH}\n-->`,
+    `<!-- ${LOGIN_REFRESH}`,
+    `<SCRIPT type="text/javascript">const a = '${LOGIN_REFRESH}'</SCRIPT>`,
+    `<script>const a = '</scripts>${LOGIN_REFRESH}'</script>`,
+    `<script>const a = '<!--'; const b = '${LOGIN_REFRESH}'</script >`,
+    ...INERT_ELEMENTS.map(name => `<${name}>${LOGIN_REFRESH}</${name}>`)
+  ]
+  for (const html of pages) {
+    t.is(detectFacebookPost(html).detected, false, html)
+  }
+})
+
+test('facebook (a login redirect next to comments and scripts is a wall)', t => {
+  const pages = [
+    `<!-- a -->${LOGIN_REFRESH}<!-- b -->`,
+    `<!-->${LOGIN_REFRESH}<p>-->`,
+    `<!--->${LOGIN_REFRESH}<p>-->`,
+    `<script>a()</script>${LOGIN_REFRESH}<script>b()</script>`,
+    `<script>const a = '<!--'</script>${LOGIN_REFRESH}<p>-->`,
+    `<!-- <script> -->${LOGIN_REFRESH}<p></script>`,
+    `<scripts>${LOGIN_REFRESH}</scripts>`,
+    `<noscript>${LOGIN_REFRESH}</noscript>`
+  ]
+  for (const html of pages) {
+    t.is(detectFacebookPost(html).provider, 'facebook', html)
+  }
+})
+
 test('facebook (the login redirect of another site is not its wall)', t => {
   const result = isAntibot({
     url: 'https://example.com/share',

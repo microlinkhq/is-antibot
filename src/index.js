@@ -16,7 +16,9 @@ const DETECTION = {
   asn: 'asn'
 }
 
-const OPEN_GRAPH = 'openGraph'
+const GUARDED = 'guarded'
+const INERT_MARKUP =
+  /<!--(?:-?>|[\s\S]*?(?:-->|$))|<(script|style|template|textarea|title|xmp|iframe|noembed|noframes|plaintext)(?=[\s/>])[^<>]*>[\s\S]*?(?:<\/\1(?=[\s/>])|$)/gi
 const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
 const META_ATTRIBUTE =
   /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|["'][\s\S]*|([^\t\n\f\r >]+)))?/g
@@ -128,6 +130,8 @@ const hasPostOpenGraph = (html, shellTitle) => {
   return hasTitle && hasImage
 }
 
+const withoutInertMarkup = html => html.replace(INERT_MARKUP, ' ')
+
 const createGetHeader = headers => {
   if (typeof headers.get === 'function') return name => headers.get(name)
   const byName = new Map()
@@ -166,8 +170,8 @@ const createCompiledTestPattern = (value, anyLiteral) => {
     return hasAnyLiteral && lowerValue.indexOf(literal) !== -1
   }
   return pattern => {
-    const inner =
-      pattern && pattern.type === OPEN_GRAPH ? pattern.pattern : pattern
+    const guarded = pattern?.type === GUARDED
+    const inner = guarded ? pattern.pattern : pattern
     let matched = false
     if (inner instanceof RegExp) {
       matched = inner.test(value)
@@ -176,15 +180,13 @@ const createCompiledTestPattern = (value, anyLiteral) => {
     } else if (inner) {
       matched = lowerValue.indexOf(String(inner).toLowerCase()) !== -1
     }
-    if (!matched) return false
-    if (
-      pattern &&
-      pattern.type === OPEN_GRAPH &&
-      hasPostOpenGraph(value, pattern.shellTitle)
-    ) {
+    if (!matched || !guarded) return matched
+    if (pattern.unlessInert && !inner.test(withoutInertMarkup(value))) {
       return false
     }
-    return true
+    return !(
+      pattern.unlessOpenGraph && hasPostOpenGraph(value, pattern.shellTitle)
+    )
   }
 }
 
@@ -388,8 +390,9 @@ const compileTextPattern = (rule, shellTitle) => {
     rule.contains !== undefined
       ? { type: 'contains', value: rule.contains.toLowerCase() }
       : createRegExp(rule.regex, rule.flags ?? 'i')
-  if (!rule.unlessOpenGraph) return pattern
-  return { type: OPEN_GRAPH, pattern, shellTitle }
+  const { unlessOpenGraph, unlessInert } = rule
+  if (!unlessOpenGraph && !unlessInert) return pattern
+  return { type: GUARDED, pattern, unlessOpenGraph, unlessInert, shellTitle }
 }
 
 const compileTextDetection = (detection, getPatternTester, shellTitle) => {

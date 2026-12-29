@@ -329,6 +329,10 @@
         "unlessOpenGraph": {
           "const": true,
           "description": "Suppress the match when the document already has a non-empty og:title and an og:image with an absolute http or https URL. For the instagram provider, its shell og:title does not count."
+        },
+        "unlessInert": {
+          "const": true,
+          "description": "Suppress the match when it only happens inside an HTML comment or inside an element whose content the browser does not parse as markup: script, style, template, textarea, title, xmp, iframe, noembed, noframes or plaintext."
         }
       }
     },
