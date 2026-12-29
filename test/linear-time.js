@@ -5,125 +5,61 @@ const test = require('ava')
 const isAntibot = require('../src')
 const { providers } = require('../src/providers.json')
 const schema = require('../src/schema.json')
+const { inputsFor, build } = require('./pattern-inputs')
 const { cpuMilliseconds, testReportingEachResult } = require('./util')
 
-const SCREEN_SIZES = [8 * 1024, 32 * 1024]
-const GROWTH_SIZES = [32 * 1024, 64 * 1024, 128 * 1024]
-const NOISE_FLOOR_MS = 1
-const SUSPECT_SCREEN_GROWTH = 8
-const MAX_DOUBLING_GROWTH = 3
+const SCREEN_SIZE = 2 * 1024
+const BUDGET_SIZES = [1, 16, 64, 256, 1024].map(kilobytes => kilobytes * 1024)
+const BUDGET_MS_PER_16K = 5
+const MIN_BUDGET_MS = 5
+const SLOWEST_KEPT = 16
 const RUNS_PER_SIZE = 3
+const FIVE_MINUTES_MS = 5 * 60 * 1000
+const HOPELESS_SCREEN_MS = 100
 
-const REPEATED_FRAGMENTS = [
-  '<title ',
-  '<a ',
-  '<script ',
-  '<meta ',
-  '<body ',
-  '<style ',
-  '<',
-  '>',
-  '<a="',
-  '<!--',
-  '/*',
-  '&#32;',
-  ' ',
-  '\n',
-  'a',
-  '1',
-  '"',
-  "'",
-  '=',
-  '="',
-  '/',
-  '.',
-  '-'
-]
-const TAILS = ['', '>']
-
-const literalsOf = source => {
-  const literals = new Set()
-  let current = ''
-  const end = () => {
-    if (current.length > 1 || /[<>"'=]/.test(current)) literals.add(current)
-    current = ''
-  }
-  const tokens =
-    /\\(.)|\[(?:\\.|[^\]\\])*\]|\(\?(?:<?[=!]|:)|\{[\d,]+\}|[?*]|[()|^$.+]|([^])/g
-  for (const [token, escaped, plain] of source.matchAll(tokens)) {
-    if (plain) current += plain
-    else if (escaped && !/[a-z\d]/i.test(escaped)) current += escaped
-    else {
-      if (/^[?*{]/.test(token)) current = current.slice(0, -1)
-      end()
-    }
-  }
-  end()
-  return [...literals]
-}
-
-const repeatTo = (unit, size) =>
-  unit.repeat(Math.ceil(size / unit.length)).slice(0, size)
-
-const flatten = text => {
+const timeOnce = (run, input, size) => {
+  const text = build(input, size)
   text.indexOf('\u0000')
-  return text
-}
-
-const inputsFor = literals => {
-  const units = new Set(REPEATED_FRAGMENTS)
-  literals.forEach((literal, index) => {
-    const upToHere = literals.slice(0, index + 1)
-    units
-      .add(literal)
-      .add(`${literal} `)
-      .add(upToHere.join(''))
-      .add(`${upToHere.join(' ')} `)
-  })
-  const markers = new Set([
-    '',
-    literals.join(' '),
-    literals.slice(0, 1).join('')
-  ])
-  return [...markers].flatMap(marker =>
-    [...units].flatMap(unit => TAILS.map(tail => ({ marker, unit, tail })))
-  )
-}
-
-const timeOnce = (run, { marker, unit, tail }, size) => {
-  const text = flatten(marker + repeatTo(unit, size) + tail)
   const start = cpuMilliseconds()
   run(text)
   return cpuMilliseconds() - start
 }
 
-const median = (run, input, size) =>
-  Array.from({ length: RUNS_PER_SIZE }, () => timeOnce(run, input, size)).sort(
-    (a, b) => a - b
-  )[RUNS_PER_SIZE >> 1]
-
-const looksSuperlinear = (run, input) => {
-  const [small, large] = SCREEN_SIZES
-  const largeTime = timeOnce(run, input, large)
-  if (largeTime < NOISE_FLOOR_MS) return false
-  return largeTime > SUSPECT_SCREEN_GROWTH * timeOnce(run, input, small)
+const slowestInputs = (run, inputs) => {
+  let slowest = []
+  for (const input of inputs) {
+    const time = timeOnce(run, input, SCREEN_SIZE)
+    if (slowest.length === SLOWEST_KEPT && time <= slowest.at(-1).time) continue
+    slowest = [...slowest, { input, time }]
+      .sort((a, b) => b.time - a.time)
+      .slice(0, SLOWEST_KEPT)
+    if (time > HOPELESS_SCREEN_MS) break
+  }
+  return slowest.map(({ input }) => input)
 }
 
-const keepsGrowing = (run, input) => {
-  let previous = median(run, input, GROWTH_SIZES[0])
-  for (const size of GROWTH_SIZES.slice(1)) {
-    const current = median(run, input, size)
-    if (current < NOISE_FLOOR_MS) return false
-    if (current <= MAX_DOUBLING_GROWTH * previous) return false
-    previous = current
+const budgetFor = size =>
+  Math.max(MIN_BUDGET_MS, (BUDGET_MS_PER_16K * size) / (16 * 1024))
+
+const exceedsBudget = (run, input, size) => {
+  for (let attempt = 0; attempt < RUNS_PER_SIZE; attempt++) {
+    if (timeOnce(run, input, size) <= budgetFor(size)) return false
   }
   return true
 }
 
-const superlinearInput = (run, literals) =>
-  inputsFor(literals).find(
-    input => looksSuperlinear(run, input) && keepsGrowing(run, input)
-  )
+const overBudget = (run, inputs) => {
+  const slowest = slowestInputs(run, inputs)
+  for (const size of BUDGET_SIZES) {
+    const input = slowest.find(input => exceedsBudget(run, input, size))
+    if (input) return { size, ...input }
+  }
+}
+
+const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const inputsForLiterals = literals =>
+  inputsFor(literals.map(escapeRegExp).join(''), 'i')
 
 const regexRunner = regex => text => {
   regex.lastIndex = 0
@@ -142,7 +78,7 @@ const regexSubjects = detections.flatMap(({ name, type, rules }) =>
     .filter(({ source }) => source)
     .map(({ rule, source }) => ({
       title: `${name} ${type} ${source.slice(0, 80)}`,
-      literals: literalsOf(source),
+      inputs: () => inputsFor(source, flagsFor(type, rule)),
       run: regexRunner(new RegExp(source, flagsFor(type, rule)))
     }))
 )
@@ -206,9 +142,13 @@ const detectorSubjects = [
   setCookieSubject
 ]
 
-const testLinear = ({ title, literals, run }) =>
+const testLinear = ({ title, literals, inputs, run }) =>
   testReportingEachResult(`linear time: ${title}`, t => {
-    t.is(superlinearInput(run, literals), undefined)
+    t.timeout(FIVE_MINUTES_MS)
+    t.is(
+      overBudget(run, inputs ? inputs() : inputsForLiterals(literals)),
+      undefined
+    )
   })
 
 regexSubjects.forEach(testLinear)
@@ -239,22 +179,17 @@ test('patterns are measured with the flags the detector gives them', t => {
   t.is(flagsFor('html', { flags: '' }), '')
 })
 
-test('literals are the text a pattern spells out', t => {
-  t.deepEqual(
-    literalsOf(
-      '^(?=[\\s\\S]*?window\\._px)<title\\b[^<>]*>\\s*Human\\??\\d(?:ab|c)="x{0,3}'
-    ),
-    ['window._px', '<title', '>', 'Human', 'ab', '="']
-  )
-})
-
 for (const source of [
+  '<img src=\\s*\\s*x',
+  '(?:<img|<source)\\b[^<>"]{0,100}srcset=\\s*(?:[^>"]*,)?x',
   '<title\\b[^>]*>\\s*x',
   '<section\\b[^>]*>\\s*x',
+  '(?<=(?=<b\\b[^>"]{0,1000}(?:"[^"]{0,2000}"[^>"]{0,1000}){0,10}d=)<b[^>"]{0,1000}(?:"[^"]{0,2000}"[^>"]{0,1000}){0,10}c=)z',
   '^(?=[\\s\\S]*?px-marker)(?=[\\s\\S]*?<section\\b[^>]*>\\s*x)'
 ]) {
   testReportingEachResult(`the measurement rejects ${source}`, t => {
     const run = regexRunner(new RegExp(source, 'i'))
-    t.not(superlinearInput(run, literalsOf(source)), undefined)
+    t.timeout(FIVE_MINUTES_MS)
+    t.not(overBudget(run, inputsFor(source, 'i')), undefined)
   })
 }
