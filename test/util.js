@@ -6,6 +6,8 @@ const path = require('path')
 
 const PROVIDERS_PATH = path.join(__dirname, '../providers')
 
+const LINEAR_SCAN_BUDGET_MS = 1000
+
 const cpuMilliseconds = () => {
   const usage = process.threadCpuUsage?.()
   return usage ? (usage.user + usage.system) / 1000 : performance.now()
@@ -52,6 +54,7 @@ const PROVIDER_FIXTURES = readdirSync(PROVIDERS_PATH)
 
 module.exports = {
   cpuMilliseconds,
+  LINEAR_SCAN_BUDGET_MS,
   PROVIDER_FIXTURES,
   loadFixture
 }

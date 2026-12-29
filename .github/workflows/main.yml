@@ -62,6 +62,16 @@ jobs:
         uses: coverallsapp/github-action@main
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Setup the oldest supported Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22.13.0
+      - name: Test on the oldest supported Node.js
+        run: npm run test:oldest
+      - name: Restore Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
       - name: Release
         id: release
         env:

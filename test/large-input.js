@@ -5,7 +5,7 @@ const test = require('ava')
 
 const isAntibot = require('../src')
 const { providers } = require('../src/providers.json')
-const { cpuMilliseconds } = require('./util')
+const { cpuMilliseconds, LINEAR_SCAN_BUDGET_MS } = require('./util')
 
 const testReportingEachResult = (title, assert) =>
   test.serial(title, async t => {
@@ -15,7 +15,6 @@ const testReportingEachResult = (title, assert) =>
 
 const HUGE_SIZE = 32 * 1024 * 1024
 const LINEAR_SCAN_SIZE = 20 * 1024 * 1024
-const LINEAR_SCAN_BUDGET_MS = 1000
 
 const fill = unit => unit.repeat(Math.ceil(HUGE_SIZE / unit.length))
 

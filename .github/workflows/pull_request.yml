@@ -44,4 +44,4 @@ jobs:
         with:
           node-version: 22.13.0
       - name: Test on the oldest supported Node.js
-        run: npx ava --concurrency 1 --timeout 1m
+        run: npm run test:oldest
