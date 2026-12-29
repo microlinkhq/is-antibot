@@ -522,7 +522,8 @@ test('document-wide html lookaheads match either order and scan forward', t => {
         'window._pxAppId <div id="px-captcha">',
         '<div id="px-captcha"></div> window._pxAppId',
         'WINDOW._PXAPPID PX-CAPTCHA',
-        'window._pxAppId <title lang="en">Robot or human?</title>'
+        'window._pxAppId <title lang="en">Robot or human?</title>',
+        'window._pxAppId <title data-a="<titles">Robot or human?</title>'
       ],
       no: ['window._pxAppId', 'px-captcha', '<title>Robot or human?</title>']
     },
@@ -589,7 +590,8 @@ test('document-wide html lookaheads match either order and scan forward', t => {
       yes: [
         '_fs-ch- <title>Client Challenge</title>',
         '<title>Client Challenge</title> _fs-ch-',
-        '_fs-ch- <title lang="en">Client Challenge</title>'
+        '_fs-ch- <title lang="en">Client Challenge</title>',
+        '_fs-ch- <title data-a="<titles">Client Challenge</title>'
       ],
       no: ['_fs-ch-', '<title>Client Challenge</title>']
     }

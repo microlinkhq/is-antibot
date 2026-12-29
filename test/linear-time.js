@@ -3,6 +3,7 @@
 const test = require('ava')
 
 const { providers } = require('../src/providers.json')
+const { $defs } = require('../src/schema.json')
 const { cpuMilliseconds } = require('./util')
 
 const SMALL_SIZE = 8 * 1024
@@ -13,6 +14,13 @@ const NOISE_FLOOR_MS = 16
 const RUNS = 3
 
 const TEXT_DETECTIONS = new Set(['html', 'url'])
+const REGEX_KEYS = [
+  ...new Set(
+    Object.values($defs).flatMap(({ properties = {} }) =>
+      Object.keys(properties).filter(key => properties[key].format === 'regex')
+    )
+  )
+]
 const GENERIC_UNITS = [' ', '\n', 'a', '<', '"', '=', '/']
 const UNIT_SUFFIXES = ['', ' ', 'a', '"', '>', '/']
 const ESCAPED_CLASS = /^[dDsSwWbBnrtfv0-9kpPux]$/
@@ -60,16 +68,14 @@ const literalFragments = source => {
 const PROVIDER_REGEXES = providers.flatMap(({ name, detections }) =>
   detections.flatMap(({ type, rules }) =>
     rules.flatMap(rule =>
-      ['regex', 'headerNamePattern']
-        .filter(key => typeof rule[key] === 'string')
-        .map(key => ({
-          name,
-          source: rule[key],
-          regex: new RegExp(
-            rule[key],
-            rule.flags ?? (TEXT_DETECTIONS.has(type) ? 'i' : '')
-          )
-        }))
+      REGEX_KEYS.filter(key => typeof rule[key] === 'string').map(key => ({
+        name,
+        source: rule[key],
+        regex: new RegExp(
+          rule[key],
+          rule.flags ?? (TEXT_DETECTIONS.has(type) ? 'i' : '')
+        )
+      }))
     )
   )
 )

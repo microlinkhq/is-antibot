@@ -119,6 +119,30 @@ testReportingEachResult(
   }
 )
 
+const UNCLOSED_TITLE = '<title '
+
+for (const [provider, marker] of [
+  ['perimeterx', 'window._pxAppId'],
+  ['fullstory-challenge', '_fs-ch-']
+]) {
+  const detect = isAntibot.createDetector({
+    providers: providers.filter(({ name }) => name === provider)
+  })
+
+  testReportingEachResult(
+    `${provider} (20 MiB of unclosed title tags are scanned in under a second)`,
+    t => {
+      const titles = UNCLOSED_TITLE.repeat(
+        LINEAR_SCAN_SIZE / UNCLOSED_TITLE.length
+      )
+      const html = `${marker} ${titles}`
+      const start = cpuMilliseconds()
+      t.false(detect({ html }).detected)
+      t.true(cpuMilliseconds() - start < LINEAR_SCAN_BUDGET_MS)
+    }
+  )
+}
+
 const AKAMAI_TITLE = '<html><head><title>Access Denied</title></head>Reference'
 
 const AKAMAI_H1 =
@@ -149,6 +173,10 @@ for (const [shape, unfinished] of [
   ['html attributes', () => `<html ${fill('a ')}`],
   ['a meta content', () => `<meta content='${fill('a')}`],
   ['a title', () => `<title>${fill('a')}`],
+  [
+    'a title tag full of <',
+    () => `window._pxAppId _fs-ch- <title ${fill('<')}`
+  ],
   ['a style full of <', () => `<body><style>${fill('<a')}`],
   ['spaces after an akamai title', () => `${AKAMAI_TITLE}${fill(' ')}`],
   ['spaces after an akamai body', () => `${AKAMAI_BODY}${fill(' ')}`],
@@ -273,6 +301,18 @@ for (const [shape, provider, max, page] of [
     'siteground',
     10,
     n => `${'window.'.repeat(n)}location${SGCAPTCHA_VALUE}`
+  ],
+  [
+    '< in a title attribute',
+    'perimeterx',
+    1000,
+    n => `window._pxAppId <title a="${'<'.repeat(n)}">Robot or human?</title>`
+  ],
+  [
+    '< in a title attribute',
+    'fullstory-challenge',
+    1000,
+    n => `_fs-ch- <title a="${'<'.repeat(n)}">Client Challenge</title>`
   ]
 ]) {
   testReportingEachResult(
