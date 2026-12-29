@@ -1,11 +1,11 @@
 'use strict'
 
-const { setImmediate } = require('node:timers/promises')
 const test = require('ava')
 
 const isAntibot = require('../src')
 const { providers } = require('../src/providers.json')
-const { cpuMilliseconds } = require('./util')
+const schema = require('../src/schema.json')
+const { cpuMilliseconds, testReportingEachResult } = require('./util')
 
 const SCREEN_SIZES = [8 * 1024, 32 * 1024]
 const GROWTH_SIZES = [32 * 1024, 64 * 1024, 128 * 1024]
@@ -80,7 +80,11 @@ const inputsFor = literals => {
       .add(upToHere.join(''))
       .add(`${upToHere.join(' ')} `)
   })
-  const markers = new Set(['', literals.join(' '), literals[0] ?? ''])
+  const markers = new Set([
+    '',
+    literals.join(' '),
+    literals.slice(0, 1).join('')
+  ])
   return [...markers].flatMap(marker =>
     [...units].flatMap(unit => TAILS.map(tail => ({ marker, unit, tail })))
   )
@@ -126,40 +130,50 @@ const regexRunner = regex => text => {
   return regex.test(text)
 }
 
-const regexSubjects = providers.flatMap(({ name, detections }) =>
-  detections.flatMap(({ type, rules }) =>
-    rules
-      .map(rule => ({ rule, source: rule.regex ?? rule.headerNamePattern }))
-      .filter(({ source }) => source)
-      .map(({ rule, source }) => ({
-        title: `${name} ${type} ${source.slice(0, 80)}`,
-        literals: literalsOf(source),
-        run: regexRunner(
-          new RegExp(source, rule.flags ?? (type === 'headers' ? '' : 'i'))
-        )
-      }))
-  )
+const flagsFor = (type, { flags }) => flags ?? (type === 'headers' ? '' : 'i')
+
+const detections = providers.flatMap(provider =>
+  provider.detections.map(detection => ({ ...detection, name: provider.name }))
 )
 
-const detectOpenGraph = isAntibot.createDetector({
-  providers: [
-    {
-      name: 'open-graph',
-      detections: [
-        {
-          type: 'html',
-          rules: [{ contains: 'shell-marker', unlessOpenGraph: true }]
-        }
-      ]
-    }
-  ]
-})
+const regexSubjects = detections.flatMap(({ name, type, rules }) =>
+  rules
+    .map(rule => ({ rule, source: rule.regex ?? rule.headerNamePattern }))
+    .filter(({ source }) => source)
+    .map(({ rule, source }) => ({
+      title: `${name} ${type} ${source.slice(0, 80)}`,
+      literals: literalsOf(source),
+      run: regexRunner(new RegExp(source, flagsFor(type, rule)))
+    }))
+)
 
-const htmlLiterals = providers
-  .flatMap(({ detections }) => detections)
-  .filter(({ type }) => type === 'html')
-  .flatMap(({ rules }) => rules)
-  .flatMap(({ contains }) => contains ?? [])
+const rulesOfType = wanted =>
+  detections.filter(({ type }) => type === wanted).flatMap(({ rules }) => rules)
+
+const containsOfType = type =>
+  rulesOfType(type).flatMap(({ contains }) => contains ?? [])
+
+const READ_HEADERS = rulesOfType('headers').flatMap(
+  ({ header }) => header ?? []
+)
+
+const openGraphDetector = name =>
+  isAntibot.createDetector({
+    providers: [
+      {
+        name,
+        detections: [
+          {
+            type: 'html',
+            rules: [{ contains: 'shell-marker', unlessOpenGraph: true }]
+          }
+        ]
+      }
+    ]
+  })
+
+const detectOpenGraph = openGraphDetector('open-graph')
+const detectInstagram = openGraphDetector('instagram')
 
 const detectorSubjects = [
   {
@@ -168,23 +182,91 @@ const detectorSubjects = [
     run: html => detectOpenGraph({ html: `shell-marker${html}` })
   },
   {
+    title: 'the shell title reader',
+    literals: ['login', '•', 'instagram'],
+    run: title =>
+      detectInstagram({
+        html: `shell-marker<meta property="og:title" content="login${title}"><meta property="og:image" content="https://example.com/post.png">`
+      })
+  },
+  {
     title: 'every provider on one page',
-    literals: htmlLiterals,
+    literals: containsOfType('html'),
     run: html => isAntibot({ html, statusCode: 403 })
+  },
+  {
+    title: 'every provider on one url',
+    literals: ['https://', ...containsOfType('url')],
+    run: url => isAntibot({ url })
+  },
+  {
+    title: 'every provider on one set-cookie header',
+    literals: [
+      ...rulesOfType('cookies').map(({ cookie }) => cookie),
+      ', ',
+      '; '
+    ],
+    run: cookie => isAntibot({ headers: { 'set-cookie': cookie } })
+  },
+  {
+    title: 'every provider on one header value',
+    literals: ['challenge', '0;url='],
+    run: value =>
+      isAntibot({
+        headers: Object.fromEntries(READ_HEADERS.map(name => [name, value]))
+      })
+  },
+  {
+    title: 'every provider on one header name',
+    literals: ['x-', '-a'],
+    run: name => isAntibot({ headers: { [name]: '1' } })
   }
 ]
 
 const testLinear = ({ title, literals, run }) =>
-  test.serial(`linear time: ${title}`, async t => {
-    await setImmediate()
+  testReportingEachResult(`linear time: ${title}`, t => {
     t.is(superlinearInput(run, literals), undefined)
   })
 
 regexSubjects.forEach(testLinear)
 detectorSubjects.forEach(testLinear)
 
-test.serial('the measurement rejects a quadratic pattern', async t => {
-  await setImmediate()
-  const run = regexRunner(/<title\b[^>]*>\s*x/i)
-  t.not(superlinearInput(run, literalsOf('<title\\b[^>]*>\\s*x')), undefined)
+const PATTERN_KEYS = new Set(
+  Object.values(schema.$defs).flatMap(({ properties = {} }) =>
+    Object.keys(properties).filter(key => properties[key].format === 'regex')
+  )
+)
+
+test('every pattern the schema allows is measured', t => {
+  const patterns = detections
+    .flatMap(({ rules }) => rules)
+    .flatMap(rule => [...PATTERN_KEYS].filter(key => key in rule))
+  t.is(regexSubjects.length, patterns.length)
 })
+
+test('patterns are measured with the flags the detector gives them', t => {
+  t.is(flagsFor('headers', {}), '')
+  t.is(flagsFor('html', {}), 'i')
+  t.is(flagsFor('url', {}), 'i')
+  t.is(flagsFor('html', { flags: '' }), '')
+})
+
+test('literals are the text a pattern spells out', t => {
+  t.deepEqual(
+    literalsOf(
+      '^(?=[\\s\\S]*?window\\._px)<title\\b[^<>]*>\\s*Human\\??\\d(?:ab|c)="x{0,3}'
+    ),
+    ['window._px', '<title', '>', 'Human', 'ab', '="']
+  )
+})
+
+for (const source of [
+  '<title\\b[^>]*>\\s*x',
+  '<section\\b[^>]*>\\s*x',
+  '^(?=[\\s\\S]*?px-marker)(?=[\\s\\S]*?<section\\b[^>]*>\\s*x)'
+]) {
+  testReportingEachResult(`the measurement rejects ${source}`, t => {
+    const run = regexRunner(new RegExp(source, 'i'))
+    t.not(superlinearInput(run, literalsOf(source)), undefined)
+  })
+}

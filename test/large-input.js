@@ -1,17 +1,14 @@
 'use strict'
 
-const { setImmediate } = require('node:timers/promises')
 const test = require('ava')
 
 const isAntibot = require('../src')
 const { providers } = require('../src/providers.json')
-const { cpuMilliseconds, LINEAR_SCAN_BUDGET_MS } = require('./util')
-
-const testReportingEachResult = (title, assert) =>
-  test.serial(title, async t => {
-    await setImmediate()
-    assert(t)
-  })
+const {
+  cpuMilliseconds,
+  LINEAR_SCAN_BUDGET_MS,
+  testReportingEachResult
+} = require('./util')
 
 const HUGE_SIZE = 32 * 1024 * 1024
 const LINEAR_SCAN_SIZE = 20 * 1024 * 1024

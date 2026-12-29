@@ -521,7 +521,8 @@ test('document-wide html lookaheads match either order and scan forward', t => {
       yes: [
         'window._pxAppId <div id="px-captcha">',
         '<div id="px-captcha"></div> window._pxAppId',
-        'WINDOW._PXAPPID PX-CAPTCHA'
+        'WINDOW._PXAPPID PX-CAPTCHA',
+        'window._pxAppId <title data-rh="true">Robot or human?</title>'
       ],
       no: ['window._pxAppId', 'px-captcha', '<title>Robot or human?</title>']
     },
@@ -587,7 +588,8 @@ test('document-wide html lookaheads match either order and scan forward', t => {
       provider: 'fullstory-challenge',
       yes: [
         '_fs-ch- <title>Client Challenge</title>',
-        '<title>Client Challenge</title> _fs-ch-'
+        '<title>Client Challenge</title> _fs-ch-',
+        '_fs-ch- <title data-rh="true">Client Challenge</title>'
       ],
       no: ['_fs-ch-', '<title>Client Challenge</title>']
     }
