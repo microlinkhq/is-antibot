@@ -4,6 +4,7 @@ const { RegExpParser } = require('@eslint-community/regexpp')
 
 const MAX_ATOMS_PER_WINDOW = 16
 const ANCHOR = /[a-z_]{4,}/i
+const ENDS_IN_ANCHOR = /[a-z_]{4,}$/i
 const MAX_REPEATS_TO_SATURATE = 64
 const CLASS_REPRESENTATIVES = [
   'a',
@@ -172,6 +173,9 @@ const fillTo = (unit, size) =>
   unit.repeat(Math.ceil(size / unit.length)).slice(0, size)
 
 const COMMENTS_PER_LEVEL = 20
+const REPEATS_BEFORE_ANCHOR = 50
+const FILL_AFTER_ANCHOR = 700
+const FILLERS = [',', ' ', 'a', '/']
 
 const nestedInComments = word => {
   const lines = `//${word}\n`.repeat(COMMENTS_PER_LEVEL)
@@ -215,7 +219,30 @@ const inputsFor = (source, flags = '') => {
 
   const nested = openings.map(word => ({ unit: nestedInComments(word) }))
 
+  const reachingAnAnchor = anchored.filter(unit => ENDS_IN_ANCHOR.test(unit))
+  const attributes = unique(
+    variants.flatMap(words =>
+      words.flatMap((word, index) =>
+        ANCHOR.test(word) ? [word, word + (words[index + 1] ?? '')] : []
+      )
+    )
+  )
+  const sandwiched = heads.flatMap(head =>
+    attributes.flatMap(attribute =>
+      reachingAnAnchor.flatMap(nearMiss =>
+        FILLERS.map(filler => ({
+          unit:
+            head +
+            ` ${attribute}`.repeat(REPEATS_BEFORE_ANCHOR) +
+            nearMiss +
+            filler.repeat(FILL_AFTER_ANCHOR)
+        }))
+      )
+    )
+  )
+
   return [
+    ...sandwiched,
     ...repeated,
     ...afterMarker,
     ...saturated,
