@@ -178,7 +178,7 @@ Each provider has unique fingerprints across one or more of these signals. The l
       <tr><td>FullStory Challenge</td><td>Antibot</td><td>2</td><td><span class="provider-chip">Cookies</span><span class="provider-chip">HTML</span></td></tr>
       <tr><td>FunCaptcha (Arkose Labs)</td><td>CAPTCHA</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
       <tr><td>GeeTest</td><td>CAPTCHA</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
-      <tr><td>Google</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">URL</span></td></tr>
+      <tr><td>Google</td><td>Platform-specific</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
       <tr><td>hCaptcha</td><td>CAPTCHA</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
       <tr><td>Hostinger</td><td>Antibot</td><td>2</td><td><span class="provider-chip">Headers</span><span class="provider-chip">HTML</span></td></tr>
       <tr><td>Houzz</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">Status Code</span></td></tr>

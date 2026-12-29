@@ -1570,6 +1570,33 @@ test('recaptcha (url with recaptcha/api)', t => {
   t.is(result.provider, 'recaptcha')
 })
 
+const GOOGLE_SORRY_PAGE =
+  '<html><head><meta http-equiv="content-type" content="text/html; charset=utf-8"/><title>Sorry...</title><style> body { font-family: verdana, arial, sans-serif; } </style></head><body><div><h1 style="font-size: 150%;">We\'re sorry...</h1><p>... but your computer or network may be sending automated queries. To protect our users, we can\'t process your request right now.</p></div></body></html>'
+
+test('google (automated queries page)', t => {
+  for (const statusCode of [403, 429, 503]) {
+    const result = isAntibot({ html: GOOGLE_SORRY_PAGE, statusCode })
+    t.is(result.detected, true)
+    t.is(result.provider, 'google')
+    t.is(result.detection, 'html')
+    t.is(result.technique, 'waf')
+  }
+})
+
+test('google (automated queries text on a content page is not a block)', t => {
+  t.is(isAntibot({ html: GOOGLE_SORRY_PAGE, statusCode: 200 }).detected, false)
+})
+
+test('google (a 403 with only the title or only the sentence is not a block)', t => {
+  const pages = [
+    GOOGLE_SORRY_PAGE.replace('sending automated queries', 'offline'),
+    GOOGLE_SORRY_PAGE.replace('Sorry...', 'What does this error mean?')
+  ]
+  for (const html of pages) {
+    t.is(isAntibot({ html, statusCode: 403 }).detected, false)
+  }
+})
+
 test('recaptcha (url with google.com/recaptcha)', t => {
   const url = 'https://google.com/recaptcha/enterprise.js'
   const result = isAntibot({ url })
