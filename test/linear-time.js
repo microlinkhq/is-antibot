@@ -2,6 +2,7 @@
 
 const test = require('ava')
 
+const { createDetector } = require('../src')
 const { providers } = require('../src/providers.json')
 const { $defs } = require('../src/schema.json')
 const { cpuMilliseconds } = require('./util')
@@ -13,9 +14,6 @@ const MAX_GROWTH_RATIO = GROWTH * 2
 const NOISE_FLOOR_MS = 16
 const RUNS = 3
 
-const TEXT_DETECTIONS = new Set(['html', 'url'])
-const flagsOf = (type, rule) =>
-  rule.flags ?? (TEXT_DETECTIONS.has(type) ? 'i' : '')
 const REGEX_KEYS = [
   ...new Set(
     Object.values($defs).flatMap(({ properties = {} }) =>
@@ -67,17 +65,25 @@ const literalFragments = source => {
   return [...new Set(fragments)]
 }
 
-const PROVIDER_REGEXES = providers.flatMap(({ name, detections }) =>
-  detections.flatMap(({ type, rules }) =>
-    rules.flatMap(rule =>
-      REGEX_KEYS.filter(key => typeof rule[key] === 'string').map(key => ({
-        name,
-        source: rule[key],
-        regex: new RegExp(rule[key], flagsOf(type, rule))
-      }))
-    )
-  )
-)
+const compiledBy = provider => {
+  const NativeRegExp = global.RegExp
+  const compiled = []
+  global.RegExp = new Proxy(NativeRegExp, {
+    construct: (Target, args) => {
+      const regex = new Target(...args)
+      compiled.push({ name: provider.name, source: regex.source, regex })
+      return regex
+    }
+  })
+  try {
+    createDetector({ providers: [provider] })
+  } finally {
+    global.RegExp = NativeRegExp
+  }
+  return compiled
+}
+
+const COMPILED_REGEXES = providers.flatMap(compiledBy)
 
 const repeatedInputs = source => {
   const fragments = literalFragments(source)
@@ -161,11 +167,22 @@ test('the literal fragments of a pattern are its plain runs', t => {
   }
 })
 
-test('a rule without flags ignores case only when it reads text', t => {
-  t.is(flagsOf('html', {}), 'i')
-  t.is(flagsOf('url', {}), 'i')
-  t.is(flagsOf('headers', {}), '')
-  t.is(flagsOf('html', { flags: '' }), '')
+test('every pattern in providers.json is among the compiled ones', t => {
+  const compiled = new Set(COMPILED_REGEXES.map(({ source }) => source))
+  const declared = providers.flatMap(({ detections }) =>
+    detections.flatMap(({ rules }) =>
+      rules.flatMap(rule =>
+        REGEX_KEYS.filter(key => key in rule).map(
+          key => new RegExp(rule[key]).source
+        )
+      )
+    )
+  )
+  t.true(declared.length > 50)
+  t.deepEqual(
+    declared.filter(source => !compiled.has(source)),
+    []
+  )
 })
 
 test('one slow run of a fast pattern is noise, not growth', t => {
@@ -202,7 +219,6 @@ test('a pattern that backtracks over a repeated fragment is reported', t => {
   )
 })
 
-test('every provider regex runs in linear time on repeated input', t => {
-  t.true(PROVIDER_REGEXES.length > 50)
-  t.deepEqual(PROVIDER_REGEXES.map(superlinearGrowth).filter(Boolean), [])
+test('every compiled provider regex runs in linear time on repeated input', t => {
+  t.deepEqual(COMPILED_REGEXES.map(superlinearGrowth).filter(Boolean), [])
 })
