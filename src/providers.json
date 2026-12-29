@@ -1265,7 +1265,7 @@
           "domain": "facebook.com",
           "rules": [
             {
-              "regex": "<meta http-equiv=\"refresh\" content=\"0;url=https://[a-z]+\\.facebook\\.com/login/?\\?next=",
+              "regex": "<meta\\b(?=[^<>]*[\\s\"'/]http-equiv\\s*=\\s*[\"']?refresh[\"'\\s/>])[^<>]*[\\s\"'/]content\\s*=\\s*(?:[\"']\\s*)?0(?:\\s*[;,]\\s*|\\s+)(?:url\\s*=\\s*)?[\"']?(?:(?:https?:)?//(?:[a-z0-9-]{1,63}\\.){0,8}facebook\\.com)?/(?:login(?:\\.php|/)?|unified/login_via/app/?)\\?(?:[^\"'#<>\\s]*&(?:amp;)?)?next=",
               "flags": "i"
             }
           ]

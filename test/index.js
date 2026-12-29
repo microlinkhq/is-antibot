@@ -2697,7 +2697,18 @@ test('facebook (a page that only redirects to the login wall)', t => {
   const loginUrls = [
     `https://www.facebook.com/login/?next=${next}`,
     `https://www.facebook.com/login?next=${next}`,
-    `https://web.facebook.com/login/?next=${next}`
+    `https://web.facebook.com/login/?next=${next}`,
+    `https://facebook.com/login/?next=${next}`,
+    `https://en-gb.facebook.com/login/?next=${next}`,
+    `http://www.facebook.com/login/?next=${next}`,
+    `//www.facebook.com/login/?next=${next}`,
+    `/login/?next=${next}`,
+    `https://www.facebook.com/login.php?next=${next}`,
+    `https://m.facebook.com/unified/login_via/app/?next=${next}`,
+    `https://m.facebook.com/unified/login_via/app?next=${next}`,
+    `https://www.facebook.com/login.php?rdid=cDeW1hC0D2U9HDdt&amp;next=${next}`,
+    `https://www.facebook.com/login.php?rdid=cDeW1hC0D2U9HDdt&next=${next}`,
+    `https://www.facebook.com/Login.PHP?next=${next}`
   ]
   for (const loginUrl of loginUrls) {
     const result = isAntibot({
@@ -2711,12 +2722,53 @@ test('facebook (a page that only redirects to the login wall)', t => {
   }
 })
 
+test('facebook (the login redirect in any spelling a browser follows)', t => {
+  const login = '/login/?next=%2Fnatgeo'
+  const tags = [
+    `<META HTTP-EQUIV="Refresh" CONTENT="0; URL=${login}">`,
+    `<meta http-equiv='refresh' content='0;url=${login}'>`,
+    `<meta http-equiv=refresh content=0;url=${login}>`,
+    `<meta content="0;url=${login}" http-equiv="refresh" />`,
+    `<meta id="r" http-equiv = "refresh" content = " 0 ; url = ${login}">`,
+    `<meta http-equiv="refresh" content="0,url=${login}">`,
+    `<meta http-equiv="refresh" content="0 url=${login}">`,
+    `<meta http-equiv="refresh" content="0;${login}">`,
+    `<meta http-equiv="refresh" content="0; url='${login}'">`,
+    `<meta\nhttp-equiv="refresh"\ncontent="0;url=${login}">`,
+    `<meta/http-equiv="refresh"/content="0;url=${login}">`
+  ]
+  for (const tag of tags) {
+    const result = isAntibot({
+      url: 'https://www.facebook.com/natgeo',
+      html: `<html><head>${tag}</head><body></body></html>`,
+      statusCode: 200
+    })
+    t.is(result.provider, 'facebook', tag)
+  }
+})
+
 test('facebook (a page that redirects elsewhere or quotes the redirect is the page)', t => {
   const url = 'https://www.facebook.com/natgeo/posts/1'
   const login = 'https://www.facebook.com/login/?next=%2Fnatgeo'
+  const refresh = content =>
+    `<html><head><meta http-equiv="refresh" content="${content}"></head><body></body></html>`
   const pages = [
     facebookLoginRedirect('https://www.facebook.com/natgeo/'),
     facebookLoginRedirect('https://www.facebook.com/natgeo/?next=%2Flogin%2F'),
+    facebookLoginRedirect('https://www.facebook.com/login/?ref=homepage'),
+    facebookLoginRedirect('https://www.facebook.com/login/?source_next=1'),
+    facebookLoginRedirect('https://www.facebook.com/login/#&next=%2Fnatgeo'),
+    facebookLoginRedirect('https://www.facebook.com/loginx/?next=%2F'),
+    facebookLoginRedirect('https://notfacebook.com/login/?next=%2F'),
+    facebookLoginRedirect('https://facebook.com.example.com/login/?next=%2F'),
+    facebookLoginRedirect('//example.com/login/?next=%2F'),
+    refresh(`300;url=${login}`),
+    refresh(`05;url=${login}`),
+    refresh(`0;url=/natgeo/?u=${login}`),
+    `<html><head><meta name="x" content="0;url=${login}"><meta http-equiv="refresh" content="60"></head></html>`,
+    `<html><head><meta data-http-equiv="refresh" content="0;url=${login}"></head></html>`,
+    `<html><head><meta http-equiv="refresh" data-content="0;url=${login}"></head></html>`,
+    `<html><head><metadata http-equiv="refresh" content="0;url=${login}"></head></html>`,
     '<html><head><title>Facebook</title><noscript><meta http-equiv="refresh" content="0; URL=/natgeo/posts/1?_fb_noscript=1" /></noscript></head><body></body></html>',
     `<html><head><title>Facebook</title></head><body><p>&lt;meta http-equiv="refresh" content="0;url=${login}"&gt;</p></body></html>`,
     `<html><head><title>Facebook</title></head><body><script>{"text":"<meta http-equiv=\\"refresh\\" content=\\"0;url=${login}\\">"}</script></body></html>`
