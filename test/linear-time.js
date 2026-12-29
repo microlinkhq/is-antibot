@@ -171,6 +171,14 @@ const openGraphDetector = name =>
 const detectOpenGraph = openGraphDetector('open-graph')
 const detectInstagram = openGraphDetector('instagram')
 
+const detectBlocked = input => isAntibot({ ...input, statusCode: 403 })
+
+const setCookieSubject = {
+  title: 'every provider on one set-cookie header',
+  literals: [...rulesOfType('cookies').map(({ cookie }) => cookie), ', ', '; '],
+  run: cookie => detectBlocked({ headers: { 'set-cookie': cookie } })
+}
+
 const detectorSubjects = [
   {
     title: 'the open graph reader',
@@ -188,22 +196,14 @@ const detectorSubjects = [
   {
     title: 'every provider on one page',
     literals: containsOfType('html'),
-    run: html => isAntibot({ html, statusCode: 403 })
+    run: html => detectBlocked({ html })
   },
   {
     title: 'every provider on one url',
     literals: ['https://', ...containsOfType('url')],
-    run: url => isAntibot({ url })
+    run: url => detectBlocked({ url })
   },
-  {
-    title: 'every provider on one set-cookie header',
-    literals: [
-      ...rulesOfType('cookies').map(({ cookie }) => cookie),
-      ', ',
-      '; '
-    ],
-    run: cookie => isAntibot({ headers: { 'set-cookie': cookie } })
-  }
+  setCookieSubject
 ]
 
 const testLinear = ({ title, literals, run }) =>
@@ -225,6 +225,11 @@ test('every pattern the schema allows is measured', t => {
     .flatMap(({ rules }) => rules)
     .flatMap(rule => [...PATTERN_KEYS].filter(key => key in rule))
   t.is(regexSubjects.length, patterns.length)
+})
+
+test('the set-cookie input reaches the cookie rules', t => {
+  const [{ cookie }] = rulesOfType('cookies')
+  t.is(setCookieSubject.run(`${cookie}1`).detection, 'cookies')
 })
 
 test('patterns are measured with the flags the detector gives them', t => {
