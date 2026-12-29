@@ -3625,6 +3625,22 @@ test('cloudfront (html error page on 403)', t => {
   t.is(result.technique, 'waf')
 })
 
+test('cloudfront (a private Kahoot quiz is the answer of its site, not a block)', t => {
+  const input = {
+    url: 'https://create.kahoot.it/details/quiz/00000000-0000-4000-8000-000000000000',
+    headers: { server: 'openresty', 'x-cache': 'Error from cloudfront' },
+    statusCode: 403
+  }
+  const page = '<!DOCTYPE html><html lang="en"><head></head><body><h1>We couldn’t find what you were looking for!</h1><script>window.ENV = {"environment":"production","kahootHostname":"kahoot.it"};</script></body></html>'
+  t.is(isAntibot({ ...input, html: page }).detected, false)
+
+  const blocked = isAntibot({
+    ...input,
+    html: '<html><head><title>403 Forbidden</title></head><body></body></html>'
+  })
+  t.is(blocked.provider, 'cloudfront')
+})
+
 test('cloudfront (no false positive: Error from cloudfront on 200)', t => {
   const result = isAntibot({
     url: 'https://www.un.org/en/about-us',
