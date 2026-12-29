@@ -1,3 +1,10 @@
+## 2.14.1 (2026-12-29)
+
+### Bug Fixes
+
+* **cloudfront:** a private Kahoot quiz is not a block ([#145](https://github.com/microlinkhq/is-antibot/issues/145)) ([e1c1bdf](https://github.com/microlinkhq/is-antibot/commit/e1c1bdf577cdc121efcabd484d1ba9ec83f06487))
+* **google:** detect the automated queries block page ([#143](https://github.com/microlinkhq/is-antibot/issues/143)) ([dc16b4d](https://github.com/microlinkhq/is-antibot/commit/dc16b4d0ee8737451c80ea0e413511552a47778c))
+
 ## 2.14.0 (2026-12-29)
 
 ### Features
