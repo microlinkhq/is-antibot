@@ -4399,6 +4399,22 @@ test('akamai (a 403 in the words of the site that prints the akamai reference)',
   }
 })
 
+test('akamai (every shape of a reference a 403 prints)', t => {
+  const references = [
+    '18.dd6c1402.1798319449.6680d934',
+    '0.98c82c.1798528655.f438',
+    '0.98C82C17.1798528655.F43836D',
+    '0&#46;98c82c17&#46;1798528655&#46;f43836d',
+    'Your reference is 0.98c82c17.1798528655.f43836d.',
+    'Ref.0.98c82c17.1798528655.f43836d',
+    'https://errors.edgesuite.net/0.98c82c17.1798528655.f43836d'
+  ]
+  for (const reference of references) {
+    const html = `<html><head><title>bol</title></head><body><p>${reference}</p></body></html>`
+    t.is(isAntibot({ html, statusCode: 403 }).provider, 'akamai', reference)
+  }
+})
+
 test('akamai (a page that quotes a reference is not a block)', t => {
   for (const [name, html] of Object.entries(AKAMAI_CUSTOM_DENIALS)) {
     for (const statusCode of [200, 404, 503]) {
@@ -4421,6 +4437,15 @@ test('akamai (dotted numbers of a 403 that are not a reference)', t => {
     '0.98c82c17.1798528655.f43836d.js',
     'v0.98c82c17.1798528655.f43836d',
     '1.0.98c82c17.1798528655.f43836d',
+    '1&#46;0&#46;98c82c17&#46;1798528655&#46;f43836d',
+    '0&#46;98c82c17&#46;1798528655&#46;f43836d&#46;js',
+    '100.98c82c17.1798528655.f43836d',
+    '0.98c82.1798528655.f43836d',
+    '0.98c82c171.1798528655.f43836d',
+    '0.98c82c17.179852865.f43836d',
+    '0.98c82c17.17985286551.f43836d',
+    '0.98c82c17.1798528655.f43',
+    '0.98c82c17.1798528655.f43836d12',
     'GA1.2.1234567890.1798528655'
   ]
   for (const number of numbers) {
@@ -5183,7 +5208,7 @@ test('akamai (a body style or attribute with 1000 < still matches, 1001 does not
     `<BODY data-a="${'<'.repeat(1000)}">`
   ]) {
     t.is(
-      isAntibot({ html: page(open), statusCode: 403 }).provider,
+      isAntibot({ html: page(open), statusCode: 200 }).provider,
       'akamai',
       open
     )
@@ -5192,7 +5217,7 @@ test('akamai (a body style or attribute with 1000 < still matches, 1001 does not
     `<BODY><style>${'<'.repeat(1001)}</style>`,
     `<BODY data-a="${'<'.repeat(1001)}">`
   ]) {
-    t.false(isAntibot({ html: page(open), statusCode: 403 }).detected, open)
+    t.false(isAntibot({ html: page(open), statusCode: 200 }).detected, open)
   }
 })
 
