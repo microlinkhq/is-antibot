@@ -47,7 +47,7 @@ const readAttributes = (html, from) => {
     }
     end = ATTRIBUTE.lastIndex
   }
-  return { attributes, end: endOf(/>/g, html, end) }
+  return { attributes, end }
 }
 
 const refreshTarget = attributes => {
