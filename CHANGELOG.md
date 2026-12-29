@@ -1,3 +1,9 @@
+## 2.13.1 (2026-12-29)
+
+### Performance Improvements
+
+* title patterns run in linear time ([#138](https://github.com/microlinkhq/is-antibot/issues/138)) ([46c6ed4](https://github.com/microlinkhq/is-antibot/commit/46c6ed4a0c2e9619c68f76dca71b360b46f4c729))
+
 ## 2.13.0 (2026-12-28)
 
 ### Features
