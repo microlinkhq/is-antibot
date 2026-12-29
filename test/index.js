@@ -1570,6 +1570,21 @@ test('recaptcha (url with recaptcha/api)', t => {
   t.is(result.provider, 'recaptcha')
 })
 
+test('yewtu (another site or another page with the challenge path is not a block)', async t => {
+  const { html, url, statusCode } = await loadFixture(
+    path.join(__dirname, '../providers/yewtu/failed.json')
+  )
+  const inputs = [
+    { html, statusCode, url: 'https://example.com/embed/4R-LpefntIQ' },
+    {
+      html: '<html><head><title>Invidious</title></head><body><p>/antibot/assets/js-challenge.js</p></body></html>',
+      statusCode,
+      url
+    }
+  ]
+  for (const input of inputs) t.is(isAntibot(input).detected, false)
+})
+
 test('recaptcha (url with google.com/recaptcha)', t => {
   const url = 'https://google.com/recaptcha/enterprise.js'
   const result = isAntibot({ url })

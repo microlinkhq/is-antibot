@@ -1507,6 +1507,24 @@
       ]
     },
     {
+      "name": "yewtu",
+      "label": "yewtu.be",
+      "category": "platform",
+      "description": "yewtu.be answers a video with a 200 page that fingerprints the browser and asks it for a proof of work before it shows the video.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "domain": "yewtu.be",
+          "rules": [
+            {
+              "contains": "src=\"/antibot/assets/js-challenge.js"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "elsevier",
       "label": "Elsevier",
       "category": "platform",

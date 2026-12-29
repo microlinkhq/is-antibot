@@ -1,0 +1,99 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "curl+node",
+      "version": "26.13.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "https://yewtu.be/",
+        "startedDateTime": "2026-12-29T23:16:46.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": -1
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-29T23:16:46.000Z",
+        "time": 0,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://yewtu.be/",
+          "httpVersion": "http/2.0",
+          "headers": [],
+          "queryString": [],
+          "cookies": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 200,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "date",
+              "value": "Tue, 29 Dec 2026 23:16:46 GMT"
+            },
+            {
+              "name": "content-type",
+              "value": "text/html"
+            },
+            {
+              "name": "content-length",
+              "value": "1500"
+            },
+            {
+              "name": "x-frame-options",
+              "value": "sameorigin"
+            },
+            {
+              "name": "x-xss-protection",
+              "value": "1; mode=block"
+            },
+            {
+              "name": "x-content-type-options",
+              "value": "nosniff"
+            },
+            {
+              "name": "content-security-policy",
+              "value": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://am1-proxy.yewtu.be; manifest-src 'self'; media-src 'self' blob: https://am1-proxy.yewtu.be; child-src 'self' blob:; frame-src 'self'; frame-ancestors 'none'"
+            },
+            {
+              "name": "referrer-policy",
+              "value": "same-origin"
+            },
+            {
+              "name": "permissions-policy",
+              "value": "interest-cohort=()"
+            },
+            {
+              "name": "strict-transport-security",
+              "value": "max-age=31536000; includeSubDomains; preload"
+            },
+            {
+              "name": "x-robots-tag",
+              "value": "'noindex, nofollow, nosnippet, noarchive'"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 5969,
+            "mimeType": "text/html",
+            "text": "\n<!DOCTYPE html>\n<html lang=\"en-US\">\n\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    \n<meta name=\"description\" content=\"An alternative front-end to YouTube\">\n<title>\n    Invidious - search\n</title>\n<link rel=\"stylesheet\" href=\"/css/empty.css?v=ab60226\">\n\n    <link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png?v=ab60226\">\n    <link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png?v=ab60226\">\n    <link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png?v=ab60226\">\n    <link rel=\"manifest\" href=\"/site.webmanifest?v=ab60226\">\n    <link rel=\"mask-icon\" href=\"/safari-pinned-tab.svg?v=ab60226\" color=\"#575757\">\n    <meta name=\"msapplication-TileColor\" content=\"#575757\">\n    <meta name=\"theme-color\" content=\"#575757\">\n    <link title=\"Invidious\" type=\"application/opensearchdescription+xml\" rel=\"search\" href=\"/opensearch.xml\">\n    <link rel=\"stylesheet\" href=\"/css/pure-min.css?v=ab60226\">\n    <link rel=\"stylesheet\" href=\"/css/grids-responsive-min.css?v=ab60226\">\n    <link rel=\"stylesheet\" href=\"/css/ionicons.min.css?v=ab60226\">\n    <link rel=\"stylesheet\" href=\"/css/default.css?v=ab60226\">\n    <link rel=\"stylesheet\" href=\"/css/carousel.css?v=ab60226\">\n    <script src=\"/js/_helpers.js?v=ab60226\"></script>\n</head>\n\n<body class=\"no-theme\">\n    <span style=\"display:none\" id=\"dark_mode_pref\"></span>\n    <div class=\"pure-g\">\n        <div class=\"pure-u-1 pure-u-xl-20-24\" id=\"contents\">\n            <div class=\"pure-g navbar h-box\">\n                \n\n                <div class=\"pure-u-1 pure-u-md-8-24 user-field\">\n                    \n                        <div class=\"pure-u-1-3\">\n                            <a id=\"toggle_theme\" href=\"/toggle_theme?referer=%2F\" class=\"pure-menu-heading\" title=\"Toggle Theme\">\n                                \n                                    <i class=\"icon ion-ios-moon\"></i>\n                                \n                            </a>\n                        </div>\n                        <div class=\"pure-u-1-3\">\n                            <a title=\"Preferences\" href=\"/preferences?referer=%2F\" class=\"pure-menu-heading\">\n                                <i class=\"icon ion-ios-cog\"></i>\n                            </a>\n                        </div>\n                        \n                            <div class=\"pure-u-1-3\">\n                                <a href=\"/login?referer=%2F\" class=\"pure-menu-heading\">\n                                    Log in\n                                </a>\n                            </div>\n                        \n                    \n                </div>\n            </div>\n\n            \n\n            \n\n<div class=\"feed-menu\">\n    <a href=\"/donate\" class=\"feed-menu-item pure-menu-heading\">\n        Donate\n    </a>\n    \n    \n        \n    \n    \n        <a href=\"/feed/trending\" class=\"feed-menu-item pure-menu-heading\">\n            Trending\n        </a>\n    \n</div>\n\n\n<div class=\"pure-g h-box\" id=\"search-widget\">\n    <div class=\"pure-u-1\" id=\"logo\">\n        <h1 href=\"/\" class=\"pure-menu-heading\">Invidious</h1>\n    </div>\n    <div class=\"pure-u-1-4\"></div>\n    <div class=\"pure-u-1 pure-u-md-12-24 searchbar\">\n        \n\n\n<form class=\"pure-form\" action=\"/search\" method=\"get\">\n\n\t<fieldset>\n\t\t<input type=\"search\" id=\"searchbox\" autocorrect=\"off\"\n\t\tautocapitalize=\"none\" spellcheck=\"false\" autofocus\n\t\tname=\"q\" placeholder=\"search\"\n\t\ttitle=\"search\"\n\t\tvalue=\"\">\n\t</fieldset>\n\t<button type=\"submit\" id=\"searchbutton\" aria-label=\"search\">\n\t\t<i class=\"icon ion-ios-search\"></i>\n\t</button>\n</form>\n\n    </div>\n    <div class=\"pure-u-1-4\"></div>\n</div>\n\n\n            <footer>\n                <div class=\"pure-g\">\n                    <div class=\"pure-u-1 pure-u-md-1-3\">\n                        <span>\n                            <i class=\"icon ion-logo-github\"></i>\n                        \n                            <a href=\"https://github.com/iv-org/invidious\">Original source code</a>&nbsp;/\n                            <a href=\"https://github.com/unixfox/invidious-custom\">Modified source code</a>\n                        \n                        </span>\n                        <span>\n                            <i class=\"icon ion-ios-paper\"></i>\n                            <a href=\"https://github.com/iv-org/documentation\">Documentation</a>\n                        </span>\n                    </div>\n\n                    <div class=\"pure-u-1 pure-u-md-1-3\">\n                        <span>\n                            <a href=\"https://github.com/iv-org/invidious/blob/master/LICENSE\">Released under the AGPLv3 on GitHub.</a>\n                        </span>\n                        <span>\n                            <i class=\"icon ion-logo-javascript\"></i>\n                            <a rel=\"jslicense\" href=\"/licenses\">View JavaScript license information.</a>\n                        </span>\n                        <span>\n                            <i class=\"icon ion-ios-paper\"></i>\n                            <a href=\"/privacy\">View privacy policy.</a>\n                        </span>\n                    </div>\n\n                    <div class=\"pure-u-1 pure-u-md-1-3\">\n                        <span>\n                            <i class=\"icon ion-ios-wallet\"></i>\n                            <a href=\"/donate\">Donate</a>\n                        </span>\n                        <span>\n                            Current version: \n                            \n                                <a href=\"https://github.com/unixfox/invidious-custom/commit/ab60226\">2026.07.25-ab60226</a>\n                            \n                            @ master\n                            \n                        </span>\n                    </div>\n                </div>\n            </footer>\n\n        </div>\n    </div>\n    <script src=\"/js/handlers.js?v=ab60226\"></script>\n    <script src=\"/js/themes.js?v=ab60226\"></script>\n    \n</body>\n\n</html>\n"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": -1
+        }
+      }
+    ]
+  }
+}
