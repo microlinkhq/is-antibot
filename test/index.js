@@ -2757,7 +2757,9 @@ test('facebook (a page that redirects elsewhere or quotes the redirect is the pa
     facebookLoginRedirect('https://www.facebook.com/natgeo/?next=%2Flogin%2F'),
     facebookLoginRedirect('https://www.facebook.com/login/?ref=homepage'),
     facebookLoginRedirect('https://www.facebook.com/login/?source_next=1'),
-    facebookLoginRedirect('https://www.facebook.com/login/#&next=%2Fnatgeo'),
+    facebookLoginRedirect(
+      'https://www.facebook.com/login/?ref=homepage#&next=%2Fnatgeo'
+    ),
     facebookLoginRedirect('https://www.facebook.com/loginx/?next=%2F'),
     facebookLoginRedirect('https://notfacebook.com/login/?next=%2F'),
     facebookLoginRedirect('https://facebook.com.example.com/login/?next=%2F'),
