@@ -52,10 +52,10 @@ const literalFragments = source => {
     } else if ('()|^$.'.includes(char)) {
       flush()
       if (char === '(' && source[index + 1] === '?') {
-        const group = /^\(\?(?:<[a-zA-Z]\w*>|<[=!]|[:=!])/.exec(
+        const [prefix] = /^\(\?(?:<[a-zA-Z]\w*>|<[=!]|[:=!])/.exec(
           source.slice(index)
         )
-        if (group) index += group[0].length - 1
+        index += prefix.length - 1
       }
     } else {
       run += char
