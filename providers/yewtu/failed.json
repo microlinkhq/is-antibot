@@ -1,0 +1,83 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "curl+node",
+      "version": "26.13.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "https://yewtu.be/embed/4R-LpefntIQ",
+        "startedDateTime": "2026-12-29T23:16:46.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": -1
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-29T23:16:46.000Z",
+        "time": 0,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://yewtu.be/embed/4R-LpefntIQ",
+          "httpVersion": "http/2.0",
+          "headers": [],
+          "queryString": [],
+          "cookies": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 200,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "date",
+              "value": "Tue, 29 Dec 2026 23:16:46 GMT"
+            },
+            {
+              "name": "content-type",
+              "value": "text/html"
+            },
+            {
+              "name": "last-modified",
+              "value": "Wed, 05 Aug 2026 20:17:18 GMT"
+            },
+            {
+              "name": "vary",
+              "value": "Accept-Encoding"
+            },
+            {
+              "name": "etag",
+              "value": "W/\"6a739a4e-2c5a\""
+            },
+            {
+              "name": "x-robots-tag",
+              "value": "'noindex, nofollow, nosnippet, noarchive'"
+            },
+            {
+              "name": "cache-control",
+              "value": "no-store"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 11354,
+            "mimeType": "text/html",
+            "text": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <meta name=\"robots\" content=\"noindex, nofollow\" />\n    <title>Verifying your browser…</title>\n    <!-- No-JS visitors are sent to the image captcha automatically. -->\n    <noscript>\n      <meta http-equiv=\"refresh\" content=\"0; url=/antibot/captcha\" />\n    </noscript>\n    <style>\n      :root { color-scheme: light dark; }\n      * { box-sizing: border-box; }\n      body {\n        margin: 0; min-height: 100vh; display: grid; place-items: center;\n        font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;\n        background: #f7f7f8; color: #18181b;\n      }\n      #antibot-ref-id {\n        user-select: all; font-size: .95em; background: #e5e5ea;\n        padding: 2px 6px; border-radius: 4px;\n      }\n      @media (prefers-color-scheme: dark) {\n        body { background: #0b0b0d; color: #e7e7ea; }\n        .card { background: #17171a !important; border-color: #2a2a30 !important; }\n        #antibot-ref-id { background: #2a2a30; }\n      }\n      .card {\n        width: min(92vw, 420px); padding: 2rem; border-radius: 14px;\n        background: #fff; border: 1px solid #e5e5ea; text-align: center;\n        box-shadow: 0 6px 30px rgba(0,0,0,.06);\n      }\n      .spinner {\n        width: 34px; height: 34px; margin: 0 auto 1rem;\n        border: 3px solid currentColor; border-top-color: transparent;\n        border-radius: 50%; animation: spin 0.8s linear infinite; opacity: .6;\n      }\n      @keyframes spin { to { transform: rotate(360deg); } }\n      h1 { font-size: 1.15rem; margin: 0 0 .35rem; }\n      p { margin: .25rem 0; opacity: .8; font-size: .95rem; }\n      a { color: inherit; }\n      .email-protection { vertical-align: middle; }\n      #antibot-fallback { margin-top: 1.25rem; font-size: .9rem; }\n      /* The cheapest fix gets the most weight: retrying resolves most failures,\n         so this reads as the primary action rather than one option among three. */\n      #antibot-retry {\n        /* No text-align override: inherit the card's centring so this box reads\n           as part of the same column as the text above and below it. */\n        margin: 1rem 0; padding: .7rem .85rem;\n        border: 1px solid #e5e5ea; border-radius: 8px; background: #f4f7ff;\n      }\n      @media (prefers-color-scheme: dark) {\n        #antibot-retry { background: #14161d; border-color: #2a2a30; }\n      }\n    </style>\n    <script>\n      // Self-host the cap WASM (no external CDN).\n      //\n      // ?v=2 — ONE-TIME cache poisoning escape, not a version knob.\n      // Cache-busting is automatic: the app serves an ETag + Cache-Control:\n      // no-cache, so browsers revalidate and pick up changes on their own, and\n      // that keeps working — this parameter never needs bumping for a normal\n      // deploy. It exists because of a past incident: nginx briefly served the\n      // OLD bundle at these stable URLs still carrying the previous\n      // `Cache-Control: public, max-age=31536000, immutable` header. Every\n      // visitor in that window pinned that copy in their BROWSER cache until\n      // 2027, and `immutable` means they never revalidate — so they kept running\n      // a stale bundle no matter what the server sends (measured: fresh page\n      // loads still POSTing the long-removed \"client_timeout\"). Server-side\n      // purging cannot reach those entries; changing the URL is the only escape.\n      window.CAP_CUSTOM_WASM_URL =\n        \"/antibot/assets/cap_wasm_bg.wasm?v=2\";\n    </script>\n    <script>\n      // Resilient image-captcha fallback (plain ES5 — MUST parse on very old\n      // engines: PaleMoon/Goanna, legacy Firefox, etc.). The challenge scripts\n      // below use modern JS (optional chaining, WASM, WebCrypto); a browser that\n      // can't PARSE them just aborts that <script>, <noscript> does NOT fire\n      // (JS is enabled), and the JS-driven fallback never appears — the visitor\n      // is stuck on the spinner. This watchdog runs FIRST and reveals the image\n      // captcha if the challenge errors out or never starts.\n      (function () {\n        var revealed = false, sent = {};\n        // Best-effort telemetry so unsupported browsers are visible in the app's\n        // logging backend. Uses an <img> GET (works on the oldest engines). One\n        // beacon per distinct reason — a stray runtime error must not consume the\n        // slot a genuine parse_error would need. Logged via /antibot/api/client-report.\n        function report(reason, e) {\n          if (sent[reason]) return;\n          sent[reason] = true;\n          try {\n            var q = \"reason=\" + reason + \"&t=\" + (+new Date());\n            // Without the message we cannot tell a SyntaxError in our own bundle\n            // from an extension throwing on an unrelated script — which is what\n            // made this signal unreadable before.\n            if (e) {\n              if (e.message) q += \"&msg=\" + encodeURIComponent(String(e.message).slice(0, 200));\n              if (e.filename) q += \"&file=\" + encodeURIComponent(String(e.filename).slice(0, 200));\n              if (e.lineno) q += \"&line=\" + encodeURIComponent(String(e.lineno));\n            }\n            new Image().src = \"/antibot/api/client-report?\" + q;\n          } catch (err) { /* best effort */ }\n        }\n        function reveal(msg) {\n          if (revealed) return;\n          revealed = true;\n          var fb = document.getElementById(\"antibot-fallback\");\n          if (fb) fb.hidden = false;\n          var link = document.getElementById(\"antibot-captcha-link\");\n          if (link) {\n            link.href = \"/antibot/captcha?redirect=\" +\n              encodeURIComponent(location.pathname + location.search);\n          }\n          // href=\"\" resolves to the current document, so the link reloads even\n          // on engines too old to have run the module bundle. Setting it\n          // explicitly keeps the query string and drops any fragment.\n          var rl = document.getElementById(\"antibot-reload\");\n          if (rl) rl.href = location.pathname + location.search;\n          var info = document.getElementById(\"antibot-info\");\n          if (info) info.style.display = \"none\";\n          var st = document.getElementById(\"antibot-status\");\n          if (st && msg) st.textContent = msg;\n        }\n        window.__antibotReveal = reveal;\n        // Is this error from a script WE serve, or from someone else's?\n        // Same-origin scripts report a real filename; extension content scripts\n        // report moz-extension://… / chrome-extension://…, and cross-origin ones\n        // report \"\" with the message \"Script error.\".\n        function isOurScript(f) {\n          return typeof f === \"string\" && f.indexOf(\"/antibot/assets/\") !== -1;\n        }\n        // Registered before the challenge scripts load, so it catches their\n        // parse/runtime errors. e.message is present for script errors and\n        // absent for resource-load failures, so unrelated 404s don't trigger it.\n        //\n        // Only OUR scripts failing is fatal. This used to reveal the captcha on\n        // any uncaught error, which was wrong: window.onerror is global, so an\n        // extension or an unrelated inline script throwing anywhere on the page\n        // tripped it. Measured over 24h, 63 of 93 visitors reported \"parse_error\"\n        // and then passed the JS challenge normally — they were shown \"your\n        // browser couldn't run the automatic check\" while it was, in fact,\n        // running. Errors from elsewhere are still reported (as script_error) so\n        // they stay visible, but they no longer derail a working challenge.\n        // A bundle that genuinely cannot parse is still covered twice: its own\n        // filename lands here, and the not_started backstop below catches the rest.\n        window.addEventListener(\"error\", function (e) {\n          if (!e || !e.message) return;\n          var fatal = isOurScript(e.filename);\n          report(fatal ? \"parse_error\" : \"script_error\", e);\n          if (fatal) {\n            reveal(\"Your browser couldn't run the automatic check — please solve an image challenge instead.\");\n          }\n        }, true);\n        // Backstop: the challenge module sets window.__antibotStarted the moment\n        // it runs. If that hasn't happened a few seconds after load, the bundle\n        // never parsed/started — offer the fallback.\n        setTimeout(function () {\n          if (!window.__antibotStarted) {\n            report(\"not_started\");\n            reveal(\"This is taking longer than expected — you can solve an image challenge instead.\");\n          }\n        }, 8000);\n      })();\n    </script>\n  </head>\n  <body>\n    <main class=\"card\">\n      <div class=\"spinner\" aria-hidden=\"true\"></div>\n      <h1>Checking your browser</h1>\n      <p id=\"antibot-status\">Starting verification…</p>\n      <p id=\"antibot-info\">This takes a couple of seconds and happens automatically.</p>\n      <div id=\"antibot-fallback\" hidden>\n        <p>\n          If you can't pass the test, whitelist your extensions on this\n          website, update your browser and use a modern web browser (Firefox/Chrome/Safari).\n        </p>\n        <p id=\"antibot-retry\">\n          You may try the automated checks a second time. Some checks may fail\n          once and succeed on a second try.<br/>\n          <a id=\"antibot-reload\" href=\"\">Reload now.</a>\n        </p>\n        <p>\n          Still having trouble?<br/>\n          Ask for help by sending an email at <object class=\"email-protection\" data=\"/antibot/email-protection.svg\" type=\"image/svg+xml\"></object>\n          with the browser that you are using and this reference ID:\n          <br/><code id=\"antibot-ref-id\">no_id_generated</code>\n        </p>\n        <p>\n          <a id=\"antibot-captcha-link\" href=\"/antibot/captcha\">And solve an image challenge instead.</a>\n        </p>\n      </div>\n    </main>\n\n    <!-- cap widget (defines <cap-widget>); loaded from our cached assets. -->\n    <!-- ?v=2: one-time escape from browser copies pinned as `immutable`; see the\n         note in <head>. Keep all three assets on the same value. -->\n    <script src=\"/antibot/assets/cap.min.js?v=2\"></script>\n    <!-- Orchestrator: solve PoW -> fingerprint -> /verify. -->\n    <script type=\"module\" src=\"/antibot/assets/js-challenge.js?v=2\"></script>\n\n    <!-- Always-visible manual fallback for anyone who prefers it. -->\n    <script>\n      // Enrich the fallback link with the original destination for the JS path,\n      // and populate the reference ID from the __antibot_ref cookie once it's set.\n      (function () {\n        var f = document.getElementById(\"antibot-captcha-link\");\n        if (f) f.href = \"/antibot/captcha?redirect=\" + encodeURIComponent(location.pathname + location.search);\n        var rl = document.getElementById(\"antibot-reload\");\n        if (rl) rl.href = location.pathname + location.search;\n\n        function updateRef() {\n          var m = document.cookie.match(/(?:^|;\\s*)__antibot_ref=([0-9a-f]+)/);\n          var el = document.getElementById(\"antibot-ref-id\");\n          if (m && el && el.textContent !== m[1]) el.textContent = m[1];\n        }\n        updateRef();\n        setInterval(updateRef, 500);\n      })();\n    </script>\n  </body>\n</html>\n"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": -1
+        }
+      }
+    ]
+  }
+}
