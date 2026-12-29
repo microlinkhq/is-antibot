@@ -131,9 +131,15 @@ const SGCAPTCHA_VALUE = '="/.well-known/sgcaptcha/"'
 const HTML_AND_URL_REGEXES = providers.flatMap(({ name, detections }) =>
   detections
     .filter(({ type }) => type === 'html' || type === 'url')
-    .flatMap(({ rules }) => rules)
-    .filter(({ regex }) => regex)
-    .map(({ regex, flags }) => [name, new RegExp(regex, flags ?? 'i')])
+    .flatMap(({ rules, statusCodes }) =>
+      rules
+        .filter(({ regex }) => regex)
+        .map(({ regex, flags }) => [
+          name,
+          new RegExp(regex, flags ?? 'i'),
+          statusCodes
+        ])
+    )
 )
 
 for (const [shape, unfinished] of [
@@ -191,9 +197,10 @@ for (const [shape, unfinished] of [
   )
 }
 
-const detects = (provider, html) =>
+const detectsOnAnyStatus = (provider, html) =>
   HTML_AND_URL_REGEXES.some(
-    ([name, regex]) => name === provider && regex.test(html)
+    ([name, regex, statusCodes]) =>
+      name === provider && !statusCodes && regex.test(html)
   )
 
 const REFERENCE_ID = '#18.abcdef.1633024855.1a2b'
@@ -284,8 +291,8 @@ for (const [shape, provider, max, page] of [
   testReportingEachResult(
     `${provider} (${max} ${shape} match, one more does not)`,
     t => {
-      t.true(detects(provider, page(max)))
-      t.false(detects(provider, page(max + 1)))
+      t.true(detectsOnAnyStatus(provider, page(max)))
+      t.false(detectsOnAnyStatus(provider, page(max + 1)))
     }
   )
 }
@@ -295,8 +302,8 @@ testReportingEachResult(
   t => {
     const page = tail =>
       `<script${' a'.repeat(500)}${tail} src="${MYRA_CHALLENGE_SRC}">`
-    t.true(detects('myra', page('')))
-    t.false(detects('myra', page('<')))
+    t.true(detectsOnAnyStatus('myra', page('')))
+    t.false(detectsOnAnyStatus('myra', page('<')))
   }
 )
 
@@ -327,11 +334,14 @@ for (const tokens of [
               ...tokens.slice(gap)
             ].join('')
           t.true(
-            detects('siteground', statement(MAX_SCRIPT_COMMENTS)),
+            detectsOnAnyStatus('siteground', statement(MAX_SCRIPT_COMMENTS)),
             statement(1)
           )
           t.is(
-            detects('siteground', statement(MAX_SCRIPT_COMMENTS + 1)),
+            detectsOnAnyStatus(
+              'siteground',
+              statement(MAX_SCRIPT_COMMENTS + 1)
+            ),
             hidesTheMemberDot,
             statement(1)
           )
@@ -347,8 +357,10 @@ for (const member of ['location', 'sgsubmit_url']) {
     t => {
       const assignment = count =>
         `x.${'/* c */'.repeat(count)}${member}=${URL_STRING}`
-      t.false(detects('siteground', assignment(MAX_SCRIPT_COMMENTS)))
-      t.true(detects('siteground', assignment(MAX_SCRIPT_COMMENTS + 1)))
+      t.false(detectsOnAnyStatus('siteground', assignment(MAX_SCRIPT_COMMENTS)))
+      t.true(
+        detectsOnAnyStatus('siteground', assignment(MAX_SCRIPT_COMMENTS + 1))
+      )
     }
   )
 }
@@ -358,7 +370,12 @@ testReportingEachResult(
   t => {
     for (const member of ['location', 'sgsubmit_url']) {
       for (const comment of ['/* location */', '// window\n']) {
-        t.false(detects('siteground', `x.${comment}${member}=${URL_STRING}`))
+        t.false(
+          detectsOnAnyStatus(
+            'siteground',
+            `x.${comment}${member}=${URL_STRING}`
+          )
+        )
       }
     }
   }
@@ -373,7 +390,7 @@ testReportingEachResult(
     ]
     for (const word of ['href', 'replace', 'assign', 'note']) {
       for (const source of statements(`/* ${word} */`)) {
-        t.true(detects('siteground', source), source)
+        t.true(detectsOnAnyStatus('siteground', source), source)
       }
     }
     for (const word of [
@@ -388,7 +405,7 @@ testReportingEachResult(
     ]) {
       for (const comment of [`/* ${word} */`, `// ${word} x\n`]) {
         for (const source of statements(comment)) {
-          t.false(detects('siteground', source), source)
+          t.false(detectsOnAnyStatus('siteground', source), source)
         }
       }
     }
@@ -400,7 +417,7 @@ testReportingEachResult(
   t => {
     const title = '<title>Request Rejected'
     const html = `${title}</title><style x="${title}">b{}</style>Support ID: 12345678`
-    t.false(detects('f5', html))
+    t.false(detectsOnAnyStatus('f5', html))
   }
 )
 
@@ -414,7 +431,7 @@ testReportingEachResult(
       '<img srcset="s.png 1x, /.well-known/captcha 2x">',
       `<meta ${attributes} http-equiv=refresh ${attributes} content="0;/.well-known/sgcaptcha/">`
     ]) {
-      t.true(detects('siteground', html), html)
+      t.true(detectsOnAnyStatus('siteground', html), html)
     }
   }
 )
@@ -437,7 +454,7 @@ testReportingEachResult(
       'a<'.repeat(1000) + 'a'.repeat(5000)
     }">b{}</style>`
     t.true(
-      detects(
+      detectsOnAnyStatus(
         'f5',
         `<title>Request Rejected</title>${style}Support ID: 12345678`
       )
@@ -504,9 +521,9 @@ for (const [shape, provider, min, page] of [
   testReportingEachResult(
     `${provider} (the ${shape} needs ${min} characters and may be longer)`,
     t => {
-      t.false(detects(provider, page(min - 1)))
-      t.true(detects(provider, page(min)))
-      t.true(detects(provider, page(min * 3)))
+      t.false(detectsOnAnyStatus(provider, page(min - 1)))
+      t.true(detectsOnAnyStatus(provider, page(min)))
+      t.true(detectsOnAnyStatus(provider, page(min * 3)))
     }
   )
 }

@@ -4402,6 +4402,7 @@ test('akamai (a 403 in the words of the site that prints the akamai reference)',
 test('akamai (every shape of a reference a 403 prints)', t => {
   const references = [
     '18.dd6c1402.1798319449.6680d934',
+    '102.dd6c1402.1798319449.6680d934',
     '0.98c82c.1798528655.f438',
     '0.98C82C17.1798528655.F43836D',
     '0&#46;98c82c17&#46;1798528655&#46;f43836d',
@@ -4439,7 +4440,7 @@ test('akamai (dotted numbers of a 403 that are not a reference)', t => {
     '1.0.98c82c17.1798528655.f43836d',
     '1&#46;0&#46;98c82c17&#46;1798528655&#46;f43836d',
     '0&#46;98c82c17&#46;1798528655&#46;f43836d&#46;js',
-    '100.98c82c17.1798528655.f43836d',
+    '1000.98c82c17.1798528655.f43836d',
     '0.98c82.1798528655.f43836d',
     '0.98c82c171.1798528655.f43836d',
     '0.98c82c17.179852865.f43836d',
