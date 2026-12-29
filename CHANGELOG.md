@@ -1,3 +1,9 @@
+## 2.13.2 (2026-12-29)
+
+### Performance Improvements
+
+* remaining patterns run in linear time ([#139](https://github.com/microlinkhq/is-antibot/issues/139)) ([cd60d73](https://github.com/microlinkhq/is-antibot/commit/cd60d73c376a3b90154640173066d0c58eabf907))
+
 ## 2.13.1 (2026-12-29)
 
 ### Performance Improvements
