@@ -1614,6 +1614,14 @@ test('google (the title far from the sentence is not a block)', t => {
   t.false(detect(4001))
 })
 
+test('google (a second title between the title and the sentence is not a block)', t => {
+  const html = GOOGLE_SORRY_PAGE.replace(
+    '</title>',
+    '</title><title>Sorry</title>'
+  )
+  t.is(isAntibot({ html, statusCode: 403 }).detected, false)
+})
+
 test('recaptcha (url with google.com/recaptcha)', t => {
   const url = 'https://google.com/recaptcha/enterprise.js'
   const result = isAntibot({ url })
