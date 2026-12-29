@@ -2687,6 +2687,212 @@ test('facebook (a page that links to its login is the page)', t => {
   t.is(result.provider, null)
 })
 
+const facebookLoginRedirect = loginUrl =>
+  '<html><head><title>Redirecting...</title><script type="text/javascript" nonce="zIheIyUB">window.location.replace("https:\\/\\/www.facebook.com\\/login\\/?next=https\\u00253A\\u00252F\\u00252Fwww.facebook.com");</script>' +
+  `<meta http-equiv="refresh" content="0;url=${loginUrl}" /></head><body></body></html>`
+
+test('facebook (a page that only redirects to the login wall)', t => {
+  const item = 'https://www.facebook.com/marketplace/item/1863422195023782/'
+  const next = encodeURIComponent(item)
+  const loginUrls = [
+    `https://www.facebook.com/login/?next=${next}`,
+    `https://www.facebook.com/login?next=${next}`,
+    `https://web.facebook.com/login/?next=${next}`,
+    `https://facebook.com/login/?next=${next}`,
+    `https://en-gb.facebook.com/login/?next=${next}`,
+    `http://www.facebook.com/login/?next=${next}`,
+    `//www.facebook.com/login/?next=${next}`,
+    `/login/?next=${next}`,
+    `https://www.facebook.com/login.php?next=${next}`,
+    `https://m.facebook.com/unified/login_via/app/?next=${next}`,
+    `https://m.facebook.com/unified/login_via/app?next=${next}`,
+    `https://www.facebook.com/login.php?rdid=cDeW1hC0D2U9HDdt&amp;next=${next}`,
+    `https://www.facebook.com/login.php?rdid=cDeW1hC0D2U9HDdt&next=${next}`,
+    `https://www.facebook.com/Login.PHP?next=${next}`
+  ]
+  for (const loginUrl of loginUrls) {
+    const result = isAntibot({
+      url: item,
+      html: facebookLoginRedirect(loginUrl),
+      statusCode: 200
+    })
+    t.is(result.provider, 'facebook', loginUrl)
+    t.is(result.detection, 'html', loginUrl)
+    t.is(result.technique, 'javascript', loginUrl)
+  }
+})
+
+test('facebook (the login redirect in any spelling a browser follows)', t => {
+  const login = '/login/?next=%2Fnatgeo'
+  const tags = [
+    `<META HTTP-EQUIV="Refresh" CONTENT="0; URL=${login}">`,
+    `<meta http-equiv='refresh' content='0;url=${login}'>`,
+    `<meta http-equiv=refresh content=0;url=${login}>`,
+    `<meta content="0;url=${login}" http-equiv="refresh" />`,
+    `<meta id="r" http-equiv = "refresh" content = " 0 ; url = ${login}">`,
+    `<meta http-equiv="refresh" content="0,url=${login}">`,
+    `<meta http-equiv="refresh" content="0 url=${login}">`,
+    `<meta http-equiv="refresh" content="0;${login}">`,
+    `<meta http-equiv="refresh" content="0.0;url=${login}">`,
+    `<meta http-equiv="refresh" content="00;url=${login}">`,
+    `<meta http-equiv="refresh" content=".0;url=${login}">`,
+    `<meta http-equiv="refresh" content="0; url='${login}'">`,
+    `<meta\nhttp-equiv="refresh"\ncontent="0;url=${login}">`,
+    `<meta/http-equiv="refresh"/content="0;url=${login}">`,
+    `<meta data-x="${'>'.repeat(
+      3
+    )}" http-equiv="refresh" content="0;url=${login}">`
+  ]
+  for (const tag of tags) {
+    const result = isAntibot({
+      url: 'https://www.facebook.com/natgeo',
+      html: `<html><head>${tag}</head><body></body></html>`,
+      statusCode: 200
+    })
+    t.is(result.provider, 'facebook', tag)
+  }
+})
+
+test('facebook (a page that redirects elsewhere or quotes the redirect is the page)', t => {
+  const url = 'https://www.facebook.com/natgeo/posts/1'
+  const login = 'https://www.facebook.com/login/?next=%2Fnatgeo'
+  const refresh = content =>
+    `<html><head><meta http-equiv="refresh" content="${content}"></head><body></body></html>`
+  const pages = [
+    facebookLoginRedirect('https://www.facebook.com/natgeo/'),
+    facebookLoginRedirect('https://www.facebook.com/natgeo/?next=%2Flogin%2F'),
+    facebookLoginRedirect('https://www.facebook.com/login/?ref=homepage'),
+    facebookLoginRedirect('https://www.facebook.com/login/?source_next=1'),
+    facebookLoginRedirect(
+      'https://www.facebook.com/login/?ref=homepage#&next=%2Fnatgeo'
+    ),
+    facebookLoginRedirect('https://www.facebook.com/loginx/?next=%2F'),
+    facebookLoginRedirect('https://notfacebook.com/login/?next=%2F'),
+    facebookLoginRedirect('https://facebook.com.example.com/login/?next=%2F'),
+    facebookLoginRedirect('//example.com/login/?next=%2F'),
+    refresh(`300;url=${login}`),
+    refresh(`05;url=${login}`),
+    refresh(`0;url=/natgeo/?u=${login}`),
+    `<html><head><meta name="x" content="0;url=${login}"><meta http-equiv="refresh" content="60"></head></html>`,
+    `<html><head><meta data-http-equiv="refresh" content="0;url=${login}"></head></html>`,
+    `<html><head><meta http-equiv="refresh" data-content="0;url=${login}"></head></html>`,
+    `<html><head><metadata http-equiv="refresh" content="0;url=${login}"></head></html>`,
+    '<html><head><title>Facebook</title><noscript><meta http-equiv="refresh" content="0; URL=/natgeo/posts/1?_fb_noscript=1" /></noscript></head><body></body></html>',
+    `<html><head><title>Facebook</title></head><body><p>&lt;meta http-equiv="refresh" content="0;url=${login}"&gt;</p></body></html>`,
+    `<html><head><title>Facebook</title></head><body><script>{"text":"<meta http-equiv=\\"refresh\\" content=\\"0;url=${login}\\">"}</script></body></html>`
+  ]
+  for (const html of pages) {
+    const result = isAntibot({ url, html, statusCode: 200 })
+    t.is(result.detected, false, html)
+    t.is(result.provider, null, html)
+  }
+})
+
+const INERT_ELEMENTS = [
+  'script',
+  'style',
+  'template',
+  'textarea',
+  'title',
+  'xmp',
+  'iframe',
+  'noembed',
+  'noframes',
+  'plaintext'
+]
+
+const LOGIN_REFRESH =
+  '<meta http-equiv="refresh" content="0;url=/login/?next=%2Fnatgeo">'
+
+const detectFacebookPost = html =>
+  isAntibot({
+    url: 'https://www.facebook.com/natgeo/posts/1',
+    html,
+    statusCode: 200
+  })
+
+test('facebook (a login redirect the browser never parses is the page)', t => {
+  const pages = [
+    `<!-- ${LOGIN_REFRESH} --><p>Post content</p>`,
+    `<!--\n${LOGIN_REFRESH}\n-->`,
+    `<!-- ${LOGIN_REFRESH}`,
+    `<script>const a = '${LOGIN_REFRESH}'`,
+    `<!-- ${LOGIN_REFRESH} --><!-- ${LOGIN_REFRESH} -->`,
+    `<SCRIPT type="text/javascript">const a = '${LOGIN_REFRESH}'</SCRIPT>`,
+    `<script>const a = '</scripts>${LOGIN_REFRESH}'</script>`,
+    `<script>const a = '<!--'; const b = '${LOGIN_REFRESH}'</script >`,
+    `<script data-a="<">const a = '${LOGIN_REFRESH}'</script>`,
+    `<script ${'a="1" '.repeat(20)}data-b="${'x'.repeat(
+      3000
+    )}">${LOGIN_REFRESH}</script>`,
+    `<template><template></template>${LOGIN_REFRESH}</template>`,
+    `<plaintext></plaintext>${LOGIN_REFRESH}`,
+    `<!bogus ${LOGIN_REFRESH}`,
+    `<!-- a > b ${LOGIN_REFRESH} -->`,
+    '<a title="never closed><meta http-equiv=refresh content=0;url=/login/?next=>',
+    `<?bogus ${LOGIN_REFRESH}`,
+    `<a title="${LOGIN_REFRESH.replaceAll('"', "'")}">a</a>`,
+    `<meta data-x="${LOGIN_REFRESH.replaceAll('"', "'")}">`,
+    `<a title="never closed>${LOGIN_REFRESH}`,
+    '<meta http-equiv="refresh" content="60" content="0;url=/login/?next=%2F">',
+    ...INERT_ELEMENTS.map(name => `<${name}>${LOGIN_REFRESH}</${name}>`)
+  ]
+  for (const html of pages) {
+    t.is(detectFacebookPost(html).detected, false, html)
+  }
+})
+
+test('facebook (a login redirect next to comments and scripts is a wall)', t => {
+  const pages = [
+    `<!-- a -->${LOGIN_REFRESH}<!-- b -->`,
+    `<!-->${LOGIN_REFRESH}<p>-->`,
+    `<!--->${LOGIN_REFRESH}<p>-->`,
+    `<!-- x --!>${LOGIN_REFRESH}<p>-->`,
+    `<!DOCTYPE html>${LOGIN_REFRESH}`,
+    `<SCRIPT>a()</SCRIPT>${LOGIN_REFRESH}`,
+    `</template><template></template >${LOGIN_REFRESH}`,
+    `<script>a()</script>${LOGIN_REFRESH}<script>b()</script>`,
+    `<script>const a = '<!--'</script>${LOGIN_REFRESH}<p>-->`,
+    `<!-- <script> -->${LOGIN_REFRESH}<p></script>`,
+    `<scripts>${LOGIN_REFRESH}</scripts>`,
+    `<noscript>${LOGIN_REFRESH}</noscript>`,
+    `<a title="<!--">a</a>${LOGIN_REFRESH}<p>-->`,
+    `<a title='<!--'>a</a>${LOGIN_REFRESH}<p>-->`,
+    `<a href=x data-a="1" title="<script>">a</a>${LOGIN_REFRESH}<p></script>`
+  ]
+  for (const html of pages) {
+    t.is(detectFacebookPost(html).provider, 'facebook', html)
+  }
+})
+
+test('a metaRefresh rule cannot set unlessOpenGraph', t => {
+  const providers = [
+    {
+      name: 'refresh',
+      detections: [
+        {
+          type: 'html',
+          rules: [{ regex: 'wall', metaRefresh: true, unlessOpenGraph: true }]
+        }
+      ]
+    }
+  ]
+  t.throws(() => isAntibot.createDetector({ providers }), {
+    instanceOf: TypeError,
+    message: 'A metaRefresh rule cannot set unlessOpenGraph'
+  })
+})
+
+test('facebook (the login redirect of another site is not its wall)', t => {
+  const result = isAntibot({
+    url: 'https://example.com/share',
+    html: facebookLoginRedirect('https://www.facebook.com/login/?next=%2F'),
+    statusCode: 200
+  })
+  t.is(result.detected, false)
+  t.is(result.provider, null)
+})
+
 test('facebook (a login url no page was redirected to is not a wall)', t => {
   const urls = [
     'https://www.facebook.com/login/',

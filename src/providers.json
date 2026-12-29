@@ -1258,6 +1258,18 @@
               "flags": "i"
             }
           ]
+        },
+        {
+          "type": "html",
+          "technique": "javascript",
+          "domain": "facebook.com",
+          "rules": [
+            {
+              "regex": "^(?:(?:https?:)?//(?:[a-z0-9-]{1,63}\\.){0,8}facebook\\.com)?/(?:login(?:\\.php|/)?|unified/login_via/app/?)\\?(?:[^#]*&)?next=",
+              "flags": "i",
+              "metaRefresh": true
+            }
+          ]
         }
       ]
     },

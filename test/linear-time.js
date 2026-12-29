@@ -107,6 +107,17 @@ const openGraphDetector = name =>
 const detectOpenGraph = openGraphDetector('open-graph')
 const detectInstagram = openGraphDetector('instagram')
 
+const detectMetaRefresh = isAntibot.createDetector({
+  providers: [
+    {
+      name: 'meta-refresh',
+      detections: [
+        { type: 'html', rules: [{ regex: 'shell-marker', metaRefresh: true }] }
+      ]
+    }
+  ]
+})
+
 const detectBlocked = input => isAntibot({ ...input, statusCode: 403 })
 
 const setCookieSubject = {
@@ -120,6 +131,23 @@ const detectorSubjects = [
     title: 'the open graph reader',
     literals: ['shell-marker', '<meta ', 'property="og:title" ', 'content="'],
     run: html => detectOpenGraph({ html: `shell-marker${html}` })
+  },
+  {
+    title: 'the meta refresh reader',
+    literals: [
+      '<!--',
+      '-->',
+      '<!x',
+      '<script',
+      '</script',
+      '<template>',
+      '<meta ',
+      'a="',
+      "b='",
+      'content="0;url=',
+      '>'
+    ],
+    run: html => detectMetaRefresh({ html: `http-equiv${html}` })
   },
   {
     title: 'the shell title reader',

@@ -5,6 +5,7 @@ const { parseUrl } = require('@metascraper/helpers')
 const { setImmediate: nextTurn } = require('timers/promises')
 const debug = require('debug-logfmt')('is-antibot')
 
+const hasImmediateRefresh = require('./meta-refresh')
 const providersData = require('./providers.json')
 
 const DETECTION = {
@@ -17,6 +18,7 @@ const DETECTION = {
 }
 
 const OPEN_GRAPH = 'openGraph'
+const META_REFRESH = 'metaRefresh'
 const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
 const META_ATTRIBUTE =
   /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|["'][\s\S]*|([^\t\n\f\r >]+)))?/g
@@ -166,6 +168,9 @@ const createCompiledTestPattern = (value, anyLiteral) => {
     return hasAnyLiteral && lowerValue.indexOf(literal) !== -1
   }
   return pattern => {
+    if (pattern?.type === META_REFRESH) {
+      return hasImmediateRefresh(value, pattern.pattern)
+    }
     const inner =
       pattern && pattern.type === OPEN_GRAPH ? pattern.pattern : pattern
     let matched = false
@@ -388,6 +393,12 @@ const compileTextPattern = (rule, shellTitle) => {
     rule.contains !== undefined
       ? { type: 'contains', value: rule.contains.toLowerCase() }
       : createRegExp(rule.regex, rule.flags ?? 'i')
+  if (rule.metaRefresh) {
+    if (rule.unlessOpenGraph) {
+      throw new TypeError('A metaRefresh rule cannot set unlessOpenGraph')
+    }
+    return { type: META_REFRESH, pattern }
+  }
   if (!rule.unlessOpenGraph) return pattern
   return { type: OPEN_GRAPH, pattern, shellTitle }
 }
