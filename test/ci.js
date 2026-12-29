@@ -15,9 +15,11 @@ const readWorkflows = () =>
 
 test('a workflow that runs the tests runs them on the oldest Node.js too', t => {
   const [oldest] = engines.node.match(/\d+\.\d+/)
-  const testing = readWorkflows().filter(yaml => yaml.includes('pnpm test\n'))
-  t.true(testing.length > 0)
-  for (const yaml of testing) {
+  const testingWorkflows = readWorkflows().filter(yaml =>
+    yaml.includes('pnpm test\n')
+  )
+  t.true(testingWorkflows.length > 0)
+  for (const yaml of testingWorkflows) {
     t.true(yaml.includes(`node-version: ${oldest}.0\n`))
     t.true(yaml.includes('run: npm run test:oldest\n'))
   }
