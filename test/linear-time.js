@@ -137,7 +137,17 @@ const detectorSubjects = [
   },
   {
     title: 'the inert markup reader',
-    literals: ['<!--', '-->', '<script', '<title ', '</script', '>'],
+    literals: [
+      '<!--',
+      '-->',
+      '<script',
+      '<title ',
+      '</script',
+      '<a ',
+      'a="',
+      "b='",
+      '>'
+    ],
     run: html => detectActiveMarkup({ html: `shell-marker${html}` })
   },
   {

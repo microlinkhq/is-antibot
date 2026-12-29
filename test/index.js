@@ -2816,6 +2816,7 @@ test('facebook (a login redirect the browser never parses is the page)', t => {
     `<SCRIPT type="text/javascript">const a = '${LOGIN_REFRESH}'</SCRIPT>`,
     `<script>const a = '</scripts>${LOGIN_REFRESH}'</script>`,
     `<script>const a = '<!--'; const b = '${LOGIN_REFRESH}'</script >`,
+    `<script data-a="<">const a = '${LOGIN_REFRESH}'</script>`,
     ...INERT_ELEMENTS.map(name => `<${name}>${LOGIN_REFRESH}</${name}>`)
   ]
   for (const html of pages) {
@@ -2832,7 +2833,10 @@ test('facebook (a login redirect next to comments and scripts is a wall)', t => 
     `<script>const a = '<!--'</script>${LOGIN_REFRESH}<p>-->`,
     `<!-- <script> -->${LOGIN_REFRESH}<p></script>`,
     `<scripts>${LOGIN_REFRESH}</scripts>`,
-    `<noscript>${LOGIN_REFRESH}</noscript>`
+    `<noscript>${LOGIN_REFRESH}</noscript>`,
+    `<a title="<!--">a</a>${LOGIN_REFRESH}<p>-->`,
+    `<a title='<!--'>a</a>${LOGIN_REFRESH}<p>-->`,
+    `<a href=x data-a="1" title="<script>">a</a>${LOGIN_REFRESH}<p></script>`
   ]
   for (const html of pages) {
     t.is(detectFacebookPost(html).provider, 'facebook', html)

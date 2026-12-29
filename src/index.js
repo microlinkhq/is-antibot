@@ -17,8 +17,18 @@ const DETECTION = {
 }
 
 const GUARDED = 'guarded'
-const INERT_MARKUP =
-  /<!--(?:-?>|[\s\S]*?(?:-->|$))|<(script|style|template|textarea|title|xmp|iframe|noembed|noframes|plaintext)(?=[\s/>])[^<>]*>[\s\S]*?(?:<\/\1(?=[\s/>])|$)/gi
+const REST_OF_TAG =
+  '[^<>"\']{0,1000}(?:(?:"[^"]{0,2000}"|\'[^\']{0,2000}\')[^<>"\']{0,1000}){0,10}>'
+const RAW_TEXT_ELEMENTS =
+  'script|style|template|textarea|title|xmp|iframe|noembed|noframes|plaintext'
+const INERT_MARKUP = new RegExp(
+  [
+    '<!--(?:-?>|[\\s\\S]*?(?:-->|$))',
+    `<(${RAW_TEXT_ELEMENTS})(?=[\\s/>])${REST_OF_TAG}[\\s\\S]*?(?:</\\1(?=[\\s/>])|$)`,
+    `(<[a-z]${REST_OF_TAG})`
+  ].join('|'),
+  'gi'
+)
 const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
 const META_ATTRIBUTE =
   /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|["'][\s\S]*|([^\t\n\f\r >]+)))?/g
@@ -130,7 +140,7 @@ const hasPostOpenGraph = (html, shellTitle) => {
   return hasTitle && hasImage
 }
 
-const withoutInertMarkup = html => html.replace(INERT_MARKUP, ' ')
+const withoutInertMarkup = html => html.replace(INERT_MARKUP, '$2')
 
 const createGetHeader = headers => {
   if (typeof headers.get === 'function') return name => headers.get(name)
