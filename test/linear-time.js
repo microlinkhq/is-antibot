@@ -14,6 +14,8 @@ const NOISE_FLOOR_MS = 16
 const RUNS = 3
 
 const TEXT_DETECTIONS = new Set(['html', 'url'])
+const flagsOf = (type, rule) =>
+  rule.flags ?? (TEXT_DETECTIONS.has(type) ? 'i' : '')
 const REGEX_KEYS = [
   ...new Set(
     Object.values($defs).flatMap(({ properties = {} }) =>
@@ -41,7 +43,7 @@ const literalFragments = source => {
       else run += escaped
     } else if (char === '[') {
       flush()
-      while (index < source.length && source[index] !== ']') {
+      while (source[index] !== ']') {
         if (source[index] === '\\') index++
         index++
       }
@@ -71,10 +73,7 @@ const PROVIDER_REGEXES = providers.flatMap(({ name, detections }) =>
       REGEX_KEYS.filter(key => typeof rule[key] === 'string').map(key => ({
         name,
         source: rule[key],
-        regex: new RegExp(
-          rule[key],
-          rule.flags ?? (TEXT_DETECTIONS.has(type) ? 'i' : '')
-        )
+        regex: new RegExp(rule[key], flagsOf(type, rule))
       }))
     )
   )
@@ -95,10 +94,9 @@ const repeatedInputs = source => {
   )
 }
 
-const fastestRun = (regex, input) => {
+const fastestRun = (regex, input, stopBelowMs = 0) => {
   let fastest = Infinity
-  for (let run = 0; run < RUNS; run++) {
-    regex.lastIndex = 0
+  for (let run = 0; run < RUNS && fastest >= stopBelowMs; run++) {
     const start = cpuMilliseconds()
     regex.test(input)
     fastest = Math.min(fastest, cpuMilliseconds() - start)
@@ -106,22 +104,13 @@ const fastestRun = (regex, input) => {
   return fastest
 }
 
-const timed = (regex, input) => {
-  regex.lastIndex = 0
-  const start = cpuMilliseconds()
-  regex.test(input)
-  return cpuMilliseconds() - start
-}
-
 const superlinearGrowth = ({ name, source, regex }) => {
   for (const build of repeatedInputs(source)) {
     const large = build(LARGE_SIZE)
-    if (timed(regex, large) < NOISE_FLOOR_MS) continue
-    const largeMs = fastestRun(regex, large)
+    const largeMs = fastestRun(regex, large, NOISE_FLOOR_MS)
     if (largeMs < NOISE_FLOOR_MS) continue
     const smallMs = fastestRun(regex, build(SMALL_SIZE))
-    const ratio = largeMs / Math.max(smallMs, NOISE_FLOOR_MS / MAX_GROWTH_RATIO)
-    if (ratio > MAX_GROWTH_RATIO) {
+    if (largeMs / smallMs > MAX_GROWTH_RATIO) {
       return `${name}: ${JSON.stringify(
         large.slice(0, 40)
       )}… took ${largeMs.toFixed(
@@ -134,6 +123,11 @@ const superlinearGrowth = ({ name, source, regex }) => {
   return null
 }
 
+const spin = milliseconds => {
+  const start = cpuMilliseconds()
+  while (cpuMilliseconds() - start < milliseconds);
+}
+
 test('the literal fragments of a pattern are its plain runs', t => {
   t.deepEqual(
     literalFragments(
@@ -141,7 +135,55 @@ test('the literal fragments of a pattern are its plain runs', t => {
     ),
     ['window._pxAppId', 'px-captcha', '<title', 'Robot or human', '</title>']
   )
-  t.deepEqual(literalFragments('(?<name>ab)c{2,}d+(?<=ef)'), ['ab', 'ef'])
+  t.deepEqual(literalFragments('ab(cd)ef|gh^ij$kl.mn[\\]x]op|ab'), [
+    'ab',
+    'cd',
+    'ef',
+    'gh',
+    'ij',
+    'kl',
+    'mn',
+    'op'
+  ])
+  t.deepEqual(literalFragments('(?<name>ab)(?<=cd)(?<!ef)(?:gh)(?=ij)(?!kl)'), [
+    'ab',
+    'cd',
+    'ef',
+    'gh',
+    'ij',
+    'kl'
+  ])
+  for (const quantifier of ['*', '+', '?', '{2}', '{2,}', '{2,4}']) {
+    t.deepEqual(literalFragments(`abc${quantifier}de`), ['ab', 'de'])
+  }
+  for (const escape of 'dDsSwWbBnrtfv0123456789kpPux') {
+    t.deepEqual(literalFragments(`ab\\${escape}cd`), ['ab', 'cd'])
+  }
+})
+
+test('a rule without flags ignores case only when it reads text', t => {
+  t.is(flagsOf('html', {}), 'i')
+  t.is(flagsOf('url', {}), 'i')
+  t.is(flagsOf('headers', {}), '')
+  t.is(flagsOf('html', { flags: '' }), '')
+})
+
+test('one slow run of a fast pattern is noise, not growth', t => {
+  let runs = 0
+  const regex = {
+    test: input => {
+      if (runs++ === 0) spin(NOISE_FLOOR_MS * 2)
+      else if (input.length >= LARGE_SIZE) spin(1)
+    }
+  }
+  t.is(superlinearGrowth({ name: 'noisy', source: 'ab', regex }), null)
+})
+
+test('an input that runs under the noise floor runs once', t => {
+  let runs = 0
+  const regex = { test: () => runs++ }
+  superlinearGrowth({ name: 'instant', source: 'ab', regex })
+  t.is(runs, repeatedInputs('ab').length)
 })
 
 test('a pattern that backtracks over a repeated fragment is reported', t => {
