@@ -107,15 +107,12 @@ const openGraphDetector = name =>
 const detectOpenGraph = openGraphDetector('open-graph')
 const detectInstagram = openGraphDetector('instagram')
 
-const detectActiveMarkup = isAntibot.createDetector({
+const detectMetaRefresh = isAntibot.createDetector({
   providers: [
     {
-      name: 'active-markup',
+      name: 'meta-refresh',
       detections: [
-        {
-          type: 'html',
-          rules: [{ regex: 'shell-marker', unlessInert: true }]
-        }
+        { type: 'html', rules: [{ regex: 'shell-marker', metaRefresh: true }] }
       ]
     }
   ]
@@ -136,19 +133,21 @@ const detectorSubjects = [
     run: html => detectOpenGraph({ html: `shell-marker${html}` })
   },
   {
-    title: 'the inert markup reader',
+    title: 'the meta refresh reader',
     literals: [
       '<!--',
       '-->',
+      '<!x',
       '<script',
-      '<title ',
       '</script',
-      '<a ',
+      '<template>',
+      '<meta ',
       'a="',
       "b='",
+      'content="0;url=',
       '>'
     ],
-    run: html => detectActiveMarkup({ html: `shell-marker${html}` })
+    run: html => detectMetaRefresh({ html: `http-equiv${html}` })
   },
   {
     title: 'the shell title reader',

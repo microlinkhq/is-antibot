@@ -5,6 +5,7 @@ const { parseUrl } = require('@metascraper/helpers')
 const { setImmediate: nextTurn } = require('timers/promises')
 const debug = require('debug-logfmt')('is-antibot')
 
+const hasImmediateRefresh = require('./meta-refresh')
 const providersData = require('./providers.json')
 
 const DETECTION = {
@@ -16,19 +17,8 @@ const DETECTION = {
   asn: 'asn'
 }
 
-const GUARDED = 'guarded'
-const REST_OF_TAG =
-  '[^<>"\']{0,1000}(?:(?:"[^"]{0,2000}"|\'[^\']{0,2000}\')[^<>"\']{0,1000}){0,10}>'
-const RAW_TEXT_ELEMENTS =
-  'script|style|template|textarea|title|xmp|iframe|noembed|noframes|plaintext'
-const INERT_MARKUP = new RegExp(
-  [
-    '<!--(?:-?>|[\\s\\S]*?(?:-->|$))',
-    `<(${RAW_TEXT_ELEMENTS})(?=[\\s/>])${REST_OF_TAG}[\\s\\S]*?(?:</\\1(?=[\\s/>])|$)`,
-    `(<[a-z]${REST_OF_TAG})`
-  ].join('|'),
-  'gi'
-)
+const OPEN_GRAPH = 'openGraph'
+const META_REFRESH = 'metaRefresh'
 const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
 const META_ATTRIBUTE =
   /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|["'][\s\S]*|([^\t\n\f\r >]+)))?/g
@@ -140,8 +130,6 @@ const hasPostOpenGraph = (html, shellTitle) => {
   return hasTitle && hasImage
 }
 
-const withoutInertMarkup = html => html.replace(INERT_MARKUP, '$2')
-
 const createGetHeader = headers => {
   if (typeof headers.get === 'function') return name => headers.get(name)
   const byName = new Map()
@@ -180,8 +168,11 @@ const createCompiledTestPattern = (value, anyLiteral) => {
     return hasAnyLiteral && lowerValue.indexOf(literal) !== -1
   }
   return pattern => {
-    const guarded = pattern?.type === GUARDED
-    const inner = guarded ? pattern.pattern : pattern
+    if (pattern?.type === META_REFRESH) {
+      return hasImmediateRefresh(value, pattern.pattern)
+    }
+    const inner =
+      pattern && pattern.type === OPEN_GRAPH ? pattern.pattern : pattern
     let matched = false
     if (inner instanceof RegExp) {
       matched = inner.test(value)
@@ -190,16 +181,15 @@ const createCompiledTestPattern = (value, anyLiteral) => {
     } else if (inner) {
       matched = lowerValue.indexOf(String(inner).toLowerCase()) !== -1
     }
-    if (!matched || !guarded) return matched
+    if (!matched) return false
     if (
-      pattern.unlessInert &&
-      !createCompiledTestPattern(withoutInertMarkup(value))(inner)
+      pattern &&
+      pattern.type === OPEN_GRAPH &&
+      hasPostOpenGraph(value, pattern.shellTitle)
     ) {
       return false
     }
-    return !(
-      pattern.unlessOpenGraph && hasPostOpenGraph(value, pattern.shellTitle)
-    )
+    return true
   }
 }
 
@@ -403,9 +393,9 @@ const compileTextPattern = (rule, shellTitle) => {
     rule.contains !== undefined
       ? { type: 'contains', value: rule.contains.toLowerCase() }
       : createRegExp(rule.regex, rule.flags ?? 'i')
-  const { unlessOpenGraph, unlessInert } = rule
-  if (!unlessOpenGraph && !unlessInert) return pattern
-  return { type: GUARDED, pattern, unlessOpenGraph, unlessInert, shellTitle }
+  if (rule.metaRefresh) return { type: META_REFRESH, pattern }
+  if (!rule.unlessOpenGraph) return pattern
+  return { type: OPEN_GRAPH, pattern, shellTitle }
 }
 
 const compileTextDetection = (detection, getPatternTester, shellTitle) => {

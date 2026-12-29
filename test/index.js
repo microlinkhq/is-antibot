@@ -2736,7 +2736,10 @@ test('facebook (the login redirect in any spelling a browser follows)', t => {
     `<meta http-equiv="refresh" content="0.0;url=${login}">`,
     `<meta http-equiv="refresh" content="0; url='${login}'">`,
     `<meta\nhttp-equiv="refresh"\ncontent="0;url=${login}">`,
-    `<meta/http-equiv="refresh"/content="0;url=${login}">`
+    `<meta/http-equiv="refresh"/content="0;url=${login}">`,
+    `<meta data-x="${'>'.repeat(
+      3
+    )}" http-equiv="refresh" content="0;url=${login}">`
   ]
   for (const tag of tags) {
     const result = isAntibot({
@@ -2817,6 +2820,17 @@ test('facebook (a login redirect the browser never parses is the page)', t => {
     `<script>const a = '</scripts>${LOGIN_REFRESH}'</script>`,
     `<script>const a = '<!--'; const b = '${LOGIN_REFRESH}'</script >`,
     `<script data-a="<">const a = '${LOGIN_REFRESH}'</script>`,
+    `<script ${'a="1" '.repeat(20)}data-b="${'x'.repeat(
+      3000
+    )}">${LOGIN_REFRESH}</script>`,
+    `<template><template></template>${LOGIN_REFRESH}</template>`,
+    `<plaintext></plaintext>${LOGIN_REFRESH}`,
+    `<!bogus ${LOGIN_REFRESH}`,
+    `<?bogus ${LOGIN_REFRESH}`,
+    `<a title="${LOGIN_REFRESH.replaceAll('"', "'")}">a</a>`,
+    `<meta data-x="${LOGIN_REFRESH.replaceAll('"', "'")}">`,
+    `<a title="never closed>${LOGIN_REFRESH}`,
+    '<meta http-equiv="refresh" content="60" content="0;url=/login/?next=%2F">',
     ...INERT_ELEMENTS.map(name => `<${name}>${LOGIN_REFRESH}</${name}>`)
   ]
   for (const html of pages) {
@@ -2829,6 +2843,9 @@ test('facebook (a login redirect next to comments and scripts is a wall)', t => 
     `<!-- a -->${LOGIN_REFRESH}<!-- b -->`,
     `<!-->${LOGIN_REFRESH}<p>-->`,
     `<!--->${LOGIN_REFRESH}<p>-->`,
+    `<!-- x --!>${LOGIN_REFRESH}<p>-->`,
+    `<!DOCTYPE html>${LOGIN_REFRESH}`,
+    `</template><template></template >${LOGIN_REFRESH}`,
     `<script>a()</script>${LOGIN_REFRESH}<script>b()</script>`,
     `<script>const a = '<!--'</script>${LOGIN_REFRESH}<p>-->`,
     `<!-- <script> -->${LOGIN_REFRESH}<p></script>`,
@@ -2841,24 +2858,6 @@ test('facebook (a login redirect next to comments and scripts is a wall)', t => 
   for (const html of pages) {
     t.is(detectFacebookPost(html).provider, 'facebook', html)
   }
-})
-
-test('unlessInert rechecks a contains rule too', t => {
-  const detect = isAntibot.createDetector({
-    providers: [
-      {
-        name: 'inert',
-        detections: [
-          {
-            type: 'html',
-            rules: [{ contains: 'Wall-Marker', unlessInert: true }]
-          }
-        ]
-      }
-    ]
-  })
-  t.is(detect({ html: '<p>wall-marker</p>' }).provider, 'inert')
-  t.is(detect({ html: '<!-- wall-marker -->' }).detected, false)
 })
 
 test('facebook (the login redirect of another site is not its wall)', t => {
