@@ -1606,7 +1606,7 @@ test('google (the title far from the sentence is not a block)', t => {
   const pageWithGap = gap =>
     GOOGLE_SORRY_PAGE.replace(
       /(<title>Sorry\.\.\.<\/title>)[\s\S]*?(your computer)/,
-      (_, title, sentence) => title + ' '.repeat(gap) + sentence
+      `$1${' '.repeat(gap)}$2`
     )
   const detect = gap =>
     isAntibot({ html: pageWithGap(gap), statusCode: 403 }).detected
