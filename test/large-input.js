@@ -344,6 +344,32 @@ for (const member of ['location', 'sgsubmit_url']) {
   )
 }
 
+testReportingEachResult(
+  'siteground (a comment naming a redirect token does not unhide a member)',
+  t => {
+    for (const member of ['location', 'sgsubmit_url']) {
+      for (const comment of ['/* location */', '// window\n']) {
+        t.false(detects('siteground', `x.${comment}${member}=${URL_STRING}`))
+      }
+    }
+  }
+)
+
+testReportingEachResult(
+  'f5 (a style tag with long attributes before the support ID)',
+  t => {
+    const style = `<style nonce="${
+      'a<'.repeat(1000) + 'a'.repeat(5000)
+    }">b{}</style>`
+    t.true(
+      detects(
+        'f5',
+        `<title>Request Rejected</title>${style}Support ID: 12345678`
+      )
+    )
+  }
+)
+
 for (const [shape, provider, min, page] of [
   [
     'akamai title reference hex group',

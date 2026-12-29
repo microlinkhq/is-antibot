@@ -706,7 +706,7 @@
               "flags": ""
             },
             {
-              "regex": "<title>Request Rejected</title>(?:<[Ss][Tt][Yy][Ll][Ee](?:\\s(?:[^<>]|<(?!title>Request Rejected)){0,1000})?>[^<]*(?:<(?!/[Ss][Tt][Yy][Ll][Ee][\\s/>]|title>Request Rejected)[^<]*){0,1000}</[Ss][Tt][Yy][Ll][Ee](?:[\\s/][^<>]*)?>|(?!<[Ss][Tt][Yy][Ll][Ee][\\s>]|<title>Request Rejected)[\\s\\S]){0,1000}?[Ss]upport ID(?:(?: is)?:\\s*(?:&nbsp;\\s*){0,20}(?:<|&lt;)?\\d{8}|(?: is:?|:)\\s*(?:&nbsp;\\s*){0,20}(?:<|&lt;)?[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})",
+              "regex": "<title>Request Rejected</title>(?:<[Ss][Tt][Yy][Ll][Ee](?:\\s[^<>]*(?:<(?!title>Request Rejected)[^<>]*){0,1000})?>[^<]*(?:<(?!/[Ss][Tt][Yy][Ll][Ee][\\s/>]|title>Request Rejected)[^<]*){0,1000}</[Ss][Tt][Yy][Ll][Ee](?:[\\s/][^<>]*)?>|(?!<[Ss][Tt][Yy][Ll][Ee][\\s>]|<title>Request Rejected)[\\s\\S]){0,1000}?[Ss]upport ID(?:(?: is)?:\\s*(?:&nbsp;\\s*){0,20}(?:<|&lt;)?\\d{8}|(?: is:?|:)\\s*(?:&nbsp;\\s*){0,20}(?:<|&lt;)?[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})",
               "flags": ""
             }
           ]
@@ -1637,7 +1637,7 @@
               "flags": "i"
             },
             {
-              "regex": "sgsubmit_url(?<![\\w$]sgsubmit_url)(?<!\\.\\s*(?:(?:/\\*(?:(?!\\*/|\\b(?:window|self|top|parent|globalThis|document|location|sgsubmit_url)\\b)[^]){0,1000}\\*/|//(?:(?!\\b(?:window|self|top|parent|globalThis|document|location|sgsubmit_url)\\b)[^\\n\\r]){0,1000}[\\n\\r])\\s*){0,20}sgsubmit_url)\\s*(?:(?:/\\*(?:(?!\\*/|\\b(?:window|self|top|parent|globalThis|document|location|sgsubmit_url)\\b)[^]){0,1000}\\*/|//(?:(?!\\b(?:window|self|top|parent|globalThis|document|location|sgsubmit_url)\\b)[^\\n\\r]){0,1000}[\\n\\r])\\s*){0,20}=\\s*(?:(?:/\\*(?:(?!\\*/|\\b(?:window|self|top|parent|globalThis|document|location|sgsubmit_url)\\b)[^]){0,1000}\\*/|//(?:(?!\\b(?:window|self|top|parent|globalThis|document|location|sgsubmit_url)\\b)[^\\n\\r]){0,1000}[\\n\\r])\\s*){0,20}[\"'`](?:(?:https?:)?[/\\\\]{2}[^/\\\\?#\"'`\\s>]+)?[/\\\\]\\.well-known[/\\\\]sgcaptcha(?:(?=[/\\\\?#])|(?=[\\s>]|$)(?<=content\\s*=\\s*[^\\s\"'>]{0,1000})|(?=\\s*[\"'])(?<!content\\s*=\\s*[^\\s\"'>]{0,1000})|(?=\\s*`)(?<=`(?:(?:https?:)?[/\\\\]{2}[^/\\\\?#\"'`\\s>]+)?[/\\\\]\\.well-known[/\\\\]sgcaptcha))",
+              "regex": "sgsubmit_url(?<![\\w$]sgsubmit_url)(?<!\\.\\s*(?:(?:/\\*(?:[^*]|\\*(?!/)){0,1000}\\*/|//[^\\n\\r]{0,1000}[\\n\\r])\\s*){0,20}sgsubmit_url)\\s*(?:(?:/\\*(?:(?!\\*/|\\b(?:window|self|top|parent|globalThis|document|location|sgsubmit_url)\\b)[^]){0,1000}\\*/|//(?:(?!\\b(?:window|self|top|parent|globalThis|document|location|sgsubmit_url)\\b)[^\\n\\r]){0,1000}[\\n\\r])\\s*){0,20}=\\s*(?:(?:/\\*(?:(?!\\*/|\\b(?:window|self|top|parent|globalThis|document|location|sgsubmit_url)\\b)[^]){0,1000}\\*/|//(?:(?!\\b(?:window|self|top|parent|globalThis|document|location|sgsubmit_url)\\b)[^\\n\\r]){0,1000}[\\n\\r])\\s*){0,20}[\"'`](?:(?:https?:)?[/\\\\]{2}[^/\\\\?#\"'`\\s>]+)?[/\\\\]\\.well-known[/\\\\]sgcaptcha(?:(?=[/\\\\?#])|(?=[\\s>]|$)(?<=content\\s*=\\s*[^\\s\"'>]{0,1000})|(?=\\s*[\"'])(?<!content\\s*=\\s*[^\\s\"'>]{0,1000})|(?=\\s*`)(?<=`(?:(?:https?:)?[/\\\\]{2}[^/\\\\?#\"'`\\s>]+)?[/\\\\]\\.well-known[/\\\\]sgcaptcha))",
               "flags": "i"
             }
           ]
