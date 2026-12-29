@@ -1571,7 +1571,7 @@ test('recaptcha (url with recaptcha/api)', t => {
 })
 
 const GOOGLE_SORRY_PAGE =
-  '<html><head><meta http-equiv="content-type" content="text/html; charset=utf-8"/><title>Sorry...</title><style> body { font-family: verdana, arial, sans-serif; } </style></head><body><div><h1 style="font-size: 150%;">We\'re sorry...</h1><p>... but your computer or network may be sending automated queries. To protect our users, we can\'t process your request right now.</p></div></body></html>'
+  '<html><head><meta http-equiv="content-type" content="text/html; charset=utf-8"/><title>Sorry...</title><style> body { font-family: verdana, arial, sans-serif; background-color: #fff; color: #000; }</style></head><body><div><table><tr><td><b><font face=sans-serif size=10><font color=#4285f4>G</font><font color=#ea4335>o</font><font color=#fbbc05>o</font><font color=#4285f4>g</font><font color=#34a853>l</font><font color=#ea4335>e</font></font></b></td><td style="text-align: left; vertical-align: bottom; padding-bottom: 15px; width: 50%"><div style="border-bottom: 1px solid #dfdfdf;">Sorry...</div></td></tr></table></div><div style="margin-left: 4em;"><h1>We\'re sorry...</h1><p>... but your computer or network may be sending automated queries. To protect our users, we can\'t process your request right now.</p></div><div style="margin-left: 4em;">See <a href="https://support.google.com/websearch/answer/86640">Google Help</a> for more information.<br/><br/></div><div style="text-align: center; border-top: 1px solid #dfdfdf;"><a href="https://www.google.com">Google Home</a></div></body></html>'
 
 test('google (automated queries page)', t => {
   for (const statusCode of [403, 429, 503]) {
@@ -1595,6 +1595,23 @@ test('google (a 403 with only the title or only the sentence is not a block)', t
   for (const html of pages) {
     t.is(isAntibot({ html, statusCode: 403 }).detected, false)
   }
+})
+
+test('google (automated queries page in another letter case)', t => {
+  const html = GOOGLE_SORRY_PAGE.toUpperCase()
+  t.is(isAntibot({ html, statusCode: 403 }).provider, 'google')
+})
+
+test('google (the title far from the sentence is not a block)', t => {
+  const pageWithGap = gap =>
+    GOOGLE_SORRY_PAGE.replace(
+      /(<title>Sorry\.\.\.<\/title>)[\s\S]*?(your computer)/,
+      (_, title, sentence) => title + ' '.repeat(gap) + sentence
+    )
+  const detect = gap =>
+    isAntibot({ html: pageWithGap(gap), statusCode: 403 }).detected
+  t.true(detect(4000))
+  t.false(detect(4001))
 })
 
 test('recaptcha (url with google.com/recaptcha)', t => {
