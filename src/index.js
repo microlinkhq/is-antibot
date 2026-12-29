@@ -78,8 +78,9 @@ function * metaTagsPastQuotedAngles (markup) {
   }
 }
 
-const metaTagsUpToFirstAngle = markup =>
-  markup.match(META_TAG_UP_TO_FIRST_ANGLE) ?? []
+function * metaTagsUpToFirstAngle (markup) {
+  for (const [tag] of markup.matchAll(META_TAG_UP_TO_FIRST_ANGLE)) yield tag
+}
 
 const META_TAG_READERS = [metaTagsUpToFirstAngle, metaTagsPastQuotedAngles]
 
