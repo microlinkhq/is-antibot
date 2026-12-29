@@ -2843,6 +2843,24 @@ test('facebook (a login redirect next to comments and scripts is a wall)', t => 
   }
 })
 
+test('unlessInert rechecks a contains rule too', t => {
+  const detect = isAntibot.createDetector({
+    providers: [
+      {
+        name: 'inert',
+        detections: [
+          {
+            type: 'html',
+            rules: [{ contains: 'Wall-Marker', unlessInert: true }]
+          }
+        ]
+      }
+    ]
+  })
+  t.is(detect({ html: '<p>wall-marker</p>' }).provider, 'inert')
+  t.is(detect({ html: '<!-- wall-marker -->' }).detected, false)
+})
+
 test('facebook (the login redirect of another site is not its wall)', t => {
   const result = isAntibot({
     url: 'https://example.com/share',

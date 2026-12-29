@@ -191,7 +191,10 @@ const createCompiledTestPattern = (value, anyLiteral) => {
       matched = lowerValue.indexOf(String(inner).toLowerCase()) !== -1
     }
     if (!matched || !guarded) return matched
-    if (pattern.unlessInert && !inner.test(withoutInertMarkup(value))) {
+    if (
+      pattern.unlessInert &&
+      !createCompiledTestPattern(withoutInertMarkup(value))(inner)
+    ) {
       return false
     }
     return !(
