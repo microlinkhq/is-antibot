@@ -2526,6 +2526,56 @@ test('douban (image cdn 418 without referer)', t => {
   t.is(result.detection, 'statusCode')
 })
 
+const YEWTU_CAPTCHA =
+  '<!doctype html><html lang="en"><head><title>Image verification</title></head><body><main><img id="cap" src="/antibot/api/captcha/image" alt="captcha image" /><form method="POST" action="/antibot/api/captcha/verify"><input type="text" name="answer" required /><button type="submit">Verify</button></form></main></body></html>'
+
+const loadYewtuChallenge = () =>
+  loadFixture(path.join(__dirname, '../providers/yewtu/failed.json'))
+
+test('yewtu (browser check)', async t => {
+  const result = isAntibot(await loadYewtuChallenge())
+  t.is(result.provider, 'yewtu')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'javascript')
+})
+
+test('yewtu (image captcha for a browser without JavaScript)', t => {
+  const result = isAntibot({
+    html: YEWTU_CAPTCHA,
+    statusCode: 200,
+    url: 'https://yewtu.be/antibot/captcha'
+  })
+  t.is(result.provider, 'yewtu')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'captcha')
+})
+
+test('yewtu (the same pages on another site are not a block)', async t => {
+  const { html: challenge } = await loadYewtuChallenge()
+  for (const html of [challenge, YEWTU_CAPTCHA]) {
+    const result = isAntibot({
+      html,
+      statusCode: 200,
+      url: 'https://example.com/embed/4R-LpefntIQ'
+    })
+    t.is(result.detected, false)
+  }
+})
+
+test('yewtu (a page that only mentions the challenge paths is not a block)', t => {
+  for (const mention of [
+    '/antibot/assets/js-challenge.js',
+    '/antibot/api/captcha/verify'
+  ]) {
+    const result = isAntibot({
+      html: `<html><head><title>Invidious</title></head><body><p>${mention}</p></body></html>`,
+      statusCode: 200,
+      url: 'https://yewtu.be/watch?v=4R-LpefntIQ'
+    })
+    t.is(result.detected, false, mention)
+  }
+})
+
 test('linkedin (status 999)', t => {
   const result = isAntibot({
     statusCode: 999,

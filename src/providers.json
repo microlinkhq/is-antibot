@@ -1518,6 +1518,34 @@
       ]
     },
     {
+      "name": "yewtu",
+      "label": "yewtu.be",
+      "category": "platform",
+      "description": "yewtu.be answers a video, a channel or a search with a 200 page that fingerprints the browser and asks it for a proof of work before it shows the content. A browser without JavaScript is sent to an image captcha instead.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "domain": "yewtu.be",
+          "rules": [
+            {
+              "contains": "src=\"/antibot/assets/js-challenge.js"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "technique": "captcha",
+          "domain": "yewtu.be",
+          "rules": [
+            {
+              "contains": "action=\"/antibot/api/captcha/verify\""
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "elsevier",
       "label": "Elsevier",
       "category": "platform",

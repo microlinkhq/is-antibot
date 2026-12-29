@@ -1,3 +1,9 @@
+## 2.14.0 (2026-12-29)
+
+### Features
+
+* **yewtu:** detect the browser check of yewtu.be ([#144](https://github.com/microlinkhq/is-antibot/issues/144)) ([c3225c6](https://github.com/microlinkhq/is-antibot/commit/c3225c63fadf1049e6df4c813aae30efa266886e))
+
 ## 2.13.3 (2026-12-29)
 
 ### Bug Fixes
