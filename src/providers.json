@@ -269,7 +269,7 @@
           "technique": "javascript",
           "rules": [
             {
-              "regex": "^(?=[\\s\\S]*?window\\._pxAppId)(?=[\\s\\S]*?(?:px-captcha|/captcha/captcha\\.js|_pxAction|<title\\b[^>]*>\\s*Robot or human\\??\\s*<\\/title>))",
+              "regex": "^(?=[\\s\\S]*?window\\._pxAppId)(?=[\\s\\S]*?(?:px-captcha|/captcha/captcha\\.js|_pxAction|<title\\b[^<>]*>\\s*Robot or human\\??\\s*<\\/title>))",
               "flags": "i"
             },
             {
@@ -1362,7 +1362,7 @@
           "technique": "javascript",
           "rules": [
             {
-              "regex": "^(?=[\\s\\S]*?_fs-ch-)(?=[\\s\\S]*?<title\\b[^>]*>\\s*Client Challenge\\s*<\\/title>)",
+              "regex": "^(?=[\\s\\S]*?_fs-ch-)(?=[\\s\\S]*?<title\\b[^<>]*>\\s*Client Challenge\\s*<\\/title>)",
               "flags": "i"
             }
           ]

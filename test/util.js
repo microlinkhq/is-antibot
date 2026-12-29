@@ -1,5 +1,6 @@
 'use strict'
 
+const { setImmediate } = require('node:timers/promises')
 const { statSync, readdirSync, existsSync } = require('fs')
 const { readFile } = require('fs/promises')
 const path = require('path')
@@ -12,6 +13,12 @@ const cpuMilliseconds = () => {
   const usage = process.threadCpuUsage?.()
   return usage ? (usage.user + usage.system) / 1000 : performance.now()
 }
+
+const testReportingEachResult = (title, assert) =>
+  require('ava').serial(title, async t => {
+    await setImmediate()
+    assert(t)
+  })
 
 const headersFromHAR = response =>
   response.headers.reduce((acc, header) => {
@@ -56,5 +63,6 @@ module.exports = {
   cpuMilliseconds,
   LINEAR_SCAN_BUDGET_MS,
   PROVIDER_FIXTURES,
-  loadFixture
+  loadFixture,
+  testReportingEachResult
 }

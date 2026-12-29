@@ -3,6 +3,7 @@
 const test = require('ava')
 const path = require('path')
 const fs = require('fs')
+const { execFileSync } = require('child_process')
 
 const { engines } = require('../package.json')
 
@@ -23,4 +24,13 @@ test('a workflow that runs the tests runs them on the oldest Node.js too', t => 
     t.true(yaml.includes(`node-version: ${oldest}.0\n`))
     t.true(yaml.includes('run: npm run test:oldest\n'))
   }
+})
+
+test('the benchmark can load the test helpers without ava', t => {
+  t.notThrows(() =>
+    execFileSync(process.execPath, ['-e', "require('./util')"], {
+      cwd: __dirname,
+      stdio: 'ignore'
+    })
+  )
 })
