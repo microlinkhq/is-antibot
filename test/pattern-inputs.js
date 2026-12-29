@@ -241,7 +241,14 @@ const inputsFor = (source, flags = '') => {
     )
   )
 
+  const hiddenStarts = tags.flatMap(head =>
+    windows.map(inner => ({
+      unit: `${head} ${inner}</${head.replace(/[^a-z]/gi, '')}>`
+    }))
+  )
+
   return [
+    ...hiddenStarts,
     ...sandwiched,
     ...repeated,
     ...afterMarker,
