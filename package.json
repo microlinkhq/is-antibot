@@ -104,7 +104,8 @@
     "release:tag": "git tag -a v$(node -p \"require('./package.json').version\") -m \"v$(node -p \"require('./package.json').version\")\"",
     "release:tags": "git push origin HEAD:master --follow-tags",
     "release:version": "standard-version --skip.changelog --skip.commit --skip.tag",
-    "test": "c8 ava"
+    "test": "c8 ava",
+    "test:oldest": "ava --concurrency 1 --timeout 1m"
   },
   "license": "MIT",
   "ava": {

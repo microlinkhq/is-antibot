@@ -3,7 +3,11 @@
 const test = require('ava')
 const path = require('path')
 
-const { cpuMilliseconds, loadFixture } = require('./util')
+const {
+  cpuMilliseconds,
+  loadFixture,
+  LINEAR_SCAN_BUDGET_MS
+} = require('./util')
 const isAntibot = require('../src')
 const { providers } = require('../src/providers.json')
 
@@ -638,8 +642,6 @@ test('siteground (the well-known captcha path outside an image source is not a c
     t.is(isAntibot({ statusCode: 200, html }).detected, false, html)
   }
 })
-
-const LINEAR_SCAN_BUDGET_MS = 1000
 
 const SLEEP_MS = 100
 
