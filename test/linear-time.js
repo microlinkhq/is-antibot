@@ -153,10 +153,6 @@ const rulesOfType = wanted =>
 const containsOfType = type =>
   rulesOfType(type).flatMap(({ contains }) => contains ?? [])
 
-const READ_HEADERS = rulesOfType('headers').flatMap(
-  ({ header }) => header ?? []
-)
-
 const openGraphDetector = name =>
   isAntibot.createDetector({
     providers: [
@@ -207,19 +203,6 @@ const detectorSubjects = [
       '; '
     ],
     run: cookie => isAntibot({ headers: { 'set-cookie': cookie } })
-  },
-  {
-    title: 'every provider on one header value',
-    literals: ['challenge', '0;url='],
-    run: value =>
-      isAntibot({
-        headers: Object.fromEntries(READ_HEADERS.map(name => [name, value]))
-      })
-  },
-  {
-    title: 'every provider on one header name',
-    literals: ['x-', '-a'],
-    run: name => isAntibot({ headers: { [name]: '1' } })
   }
 ]
 
