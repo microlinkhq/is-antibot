@@ -1,3 +1,9 @@
+## 2.14.10 (2026-12-30)
+
+### Bug Fixes
+
+* **newgrounds:** detect the NG Guard page ([#152](https://github.com/microlinkhq/is-antibot/issues/152)) ([44d60dd](https://github.com/microlinkhq/is-antibot/commit/44d60dd68727ec063f1005ab678e1b2dc303704b))
+
 ## 2.14.9 (2026-12-30)
 
 ### Bug Fixes
