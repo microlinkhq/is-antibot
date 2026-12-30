@@ -1,3 +1,9 @@
+## 2.14.3 (2026-12-30)
+
+### Bug Fixes
+
+* **akamai:** detect the proof of work page ([#146](https://github.com/microlinkhq/is-antibot/issues/146)) ([d59c108](https://github.com/microlinkhq/is-antibot/commit/d59c10838a8fea281cd7591ba2fab4e17dc40d49))
+
 ## 2.14.2 (2026-12-30)
 
 ### Bug Fixes
