@@ -150,6 +150,91 @@ test('akamai (bmak.sensor_data in html)', t => {
   t.is(result.provider, 'akamai')
 })
 
+const AKAMAI_PROOF_OF_WORK =
+  '<div id="sec-if-container"><iframe title="Challenge Content" id="sec-cpt-if" provider="crypto" challenge="eyJ0b2tlbiI6IkFBUUFBQUFPIn0=" style="position:absolute; width:100%; height:100%; border:none" data-key="" data-duration=3 src="/challenge.html" ></iframe></div>'
+
+test('akamai (the proof of work page answered with 200)', t => {
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Challenge Validation</title><script src="/eRzv/SVWN/xPzyi" async defer></script></head><body>${AKAMAI_PROOF_OF_WORK}<div><input type="hidden" name="verify-url" value="eRzv/SVWN"></div></body></html>`
+  const result = isAntibot({
+    url: 'https://www.primark.com/en-gb',
+    statusCode: 200,
+    html
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'akamai')
+  t.is(result.technique, 'javascript')
+})
+
+test('akamai (the proof of work page in another layout)', t => {
+  const token = 'a'.repeat(1500)
+  for (const body of [
+    `<body class="challenge">${AKAMAI_PROOF_OF_WORK}</body>`,
+    `<body>\n  ${AKAMAI_PROOF_OF_WORK}</body>`,
+    `<head><!-- a <body> - of its own --></head><body>${AKAMAI_PROOF_OF_WORK}</body>`,
+    `<head><script>const page = "<p><body>"</script></head><body>${AKAMAI_PROOF_OF_WORK}</body>`,
+    `<head><style>/* <p><body> */</style></head><body>${AKAMAI_PROOF_OF_WORK}</body>`,
+    `<head><title>The <p><body></title></head><body>${AKAMAI_PROOF_OF_WORK}</body>`,
+    '<body><div id="sec-if-container">\n  <iframe id="sec-cpt-if"></iframe></div></body>',
+    `<body><div id="sec-if-container"><iframe challenge="${token}" id="sec-cpt-if"></iframe></div></body>`
+  ]) {
+    const { provider, technique } = isAntibot({ statusCode: 200, html: body })
+    t.is(provider, 'akamai', body)
+    t.is(technique, 'javascript', body)
+  }
+})
+
+test('akamai (half of the proof of work markup is not a challenge)', t => {
+  for (const body of [
+    '<body><div id="sec-if-container"><p>Hello</p></div></body>',
+    '<body><div id="sec-if-container"><iframe id="video"></iframe></div></body>',
+    '<body><div id="sec-if-container"><iframe data-id="sec-cpt-if"></iframe></div></body>',
+    '<body><div id="sec-if-container"><iframe></iframe><p id="sec-cpt-if"></p></div></body>',
+    '<body><div id="sec-if-container"><section id="sec-cpt-if"></section></div></body>',
+    '<body><div id="main"><iframe id="sec-cpt-if"></iframe></div></body>',
+    '<body><iframe id="sec-cpt-if"></iframe></body>'
+  ]) {
+    t.is(isAntibot({ statusCode: 200, html: body }).detected, false, body)
+  }
+})
+
+test('akamai (a page with content next to a proof of work frame is not a challenge)', t => {
+  const html = `<html><head><title>Women's fashion</title></head><body><main><h1>Women's fashion</h1></main>${AKAMAI_PROOF_OF_WORK}</body></html>`
+  t.is(isAntibot({ statusCode: 200, html }).detected, false)
+})
+
+test('akamai (a page that holds the proof of work page as text is not a challenge)', t => {
+  const quoted = `<body>${AKAMAI_PROOF_OF_WORK}</body>`
+  for (const text of [
+    `<!-- Example: ${quoted} -->`,
+    `<script>example.textContent = '${quoted}'</script>`,
+    `<style>/* ${quoted} */</style>`,
+    `<title>${quoted}</title>`
+  ]) {
+    for (const html of [
+      `<html><head>${text}</head><body><main>Docs</main></body></html>`,
+      `<html><head></head><body><main>Docs</main>${text}</body></html>`
+    ]) {
+      t.is(isAntibot({ statusCode: 200, html }).detected, false, html)
+    }
+  }
+})
+
+test('akamai (a page with the proof of work page in a text field is not a challenge)', t => {
+  const field = `<textarea><body>${AKAMAI_PROOF_OF_WORK}</body></textarea>`
+  for (const aside of ['', '<!-- aside -->', '<script></script>']) {
+    const html = `<html><head>${aside}</head><body>${aside}${field}</body></html>`
+    t.is(isAntibot({ statusCode: 200, html }).detected, false, html)
+  }
+})
+
+test('akamai (an article that quotes the proof of work page is not a challenge)', t => {
+  const quoted = `<body>${AKAMAI_PROOF_OF_WORK}</body>`
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+  const html = `<html><head><title>Challenge Validation</title></head><body><article><pre>${quoted}</pre></article></body></html>`
+  t.is(isAntibot({ statusCode: 200, html }).detected, false)
+})
+
 test('akamai (bmak.form_submit telemetry on a content page is not a challenge)', t => {
   const html =
     '<html><head><title>Shrine of Remembrance</title></head><body><form><input type="email"><input type="submit" value="Subscribe"></form><script>else if (window.bmak) { window.bmak.form_submit(); }</script></body></html>'
@@ -3733,7 +3818,8 @@ test('cloudfront (a private Kahoot quiz is the answer of its site, not a block)'
     headers: { server: 'openresty', 'x-cache': 'Error from cloudfront' },
     statusCode: 403
   }
-  const page = '<!DOCTYPE html><html lang="en"><head></head><body><h1>We couldn’t find what you were looking for!</h1><script>window.ENV = {"environment":"production","kahootHostname":"kahoot.it"};</script></body></html>'
+  const page =
+    '<!DOCTYPE html><html lang="en"><head></head><body><h1>We couldn’t find what you were looking for!</h1><script>window.ENV = {"environment":"production","kahootHostname":"kahoot.it"};</script></body></html>'
   t.is(isAntibot({ ...input, html: page }).detected, false)
 
   const blocked = isAntibot({
