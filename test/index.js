@@ -2643,6 +2643,32 @@ test('yewtu (image captcha for a browser without JavaScript)', t => {
   t.is(result.technique, 'captcha')
 })
 
+for (const [name, path, technique, loadHtml] of [
+  [
+    'browser check',
+    'src="/antibot/',
+    'javascript',
+    async () => (await loadYewtuChallenge()).html
+  ],
+  ['image captcha', 'action="/antibot/', 'captcha', async () => YEWTU_CAPTCHA]
+]) {
+  test(`yewtu (${name} with absolute URLs)`, async t => {
+    const relative = await loadHtml()
+    const html = relative.replaceAll(
+      path,
+      path.replace('/', 'https://yewtu.be/')
+    )
+    t.not(html, relative)
+    const result = isAntibot({
+      html,
+      statusCode: 200,
+      url: 'https://yewtu.be/embed/4R-LpefntIQ'
+    })
+    t.is(result.provider, 'yewtu')
+    t.is(result.technique, technique)
+  })
+}
+
 test('yewtu (the same pages on another site are not a block)', async t => {
   const { html: challenge } = await loadYewtuChallenge()
   for (const html of [challenge, YEWTU_CAPTCHA]) {
@@ -2658,7 +2684,9 @@ test('yewtu (the same pages on another site are not a block)', async t => {
 test('yewtu (a page that only mentions the challenge paths is not a block)', t => {
   for (const mention of [
     '/antibot/assets/js-challenge.js',
-    '/antibot/api/captcha/verify'
+    '/antibot/api/captcha/verify',
+    'https://yewtu.be/antibot/assets/js-challenge.js',
+    'https://yewtu.be/antibot/api/captcha/verify'
   ]) {
     const result = isAntibot({
       html: `<html><head><title>Invidious</title></head><body><p>${mention}</p></body></html>`,
