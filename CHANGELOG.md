@@ -1,3 +1,9 @@
+## 2.14.12 (2026-12-30)
+
+### Bug Fixes
+
+* **schema:** reject metaRefresh with unlessOpenGraph ([#155](https://github.com/microlinkhq/is-antibot/issues/155)) ([dea0ad4](https://github.com/microlinkhq/is-antibot/commit/dea0ad4cf20fcc924f184b1d236b75e107eaa781))
+
 ## 2.14.11 (2026-12-30)
 
 ### Bug Fixes
