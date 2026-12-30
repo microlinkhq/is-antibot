@@ -1533,6 +1533,24 @@
       ]
     },
     {
+      "name": "tumblr",
+      "label": "Tumblr",
+      "category": "platform",
+      "description": "Tumblr answers some blogs with a 403 page titled “Checking your browser...” that asks the browser for a proof of work before it shows the blog. A blog on its own domain gets the same page.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "regex": "\\bsrc=\"(?:https?://[^\"/\\s]{1,253})?/__challenge/challenge\\.js"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "yewtu",
       "label": "yewtu.be",
       "category": "platform",
