@@ -2876,6 +2876,34 @@ test('baidu (no false positive: a 403 that is not the challenge)', t => {
   t.is(result.detected, false)
 })
 
+const baiduBrowserCheck = src =>
+  `<!DOCTYPE html><html lang="zh-CN"><head><title>百度百科</title><script>window.__PARIS_CHALLENGE_START__ = (function () { return Date.now() })();window.__CHALLENGE_CONFIG__ = { sid: '2020' };</script></head><body><script src="${src}"></script></body></html>`
+
+test('baidu (the browser check of its encyclopedia, answered with a 200)', t => {
+  for (const src of [
+    'https://bkssl.bdimg.com/resource/common/antispam/middle/paris.min.js',
+    '/resource/common/antispam/middle/paris.min.js'
+  ]) {
+    const result = isAntibot({
+      url: 'https://baike.baidu.com/item/JavaScript/321142',
+      statusCode: 200,
+      html: baiduBrowserCheck(src)
+    })
+    t.is(result.provider, 'baidu', src)
+    t.is(result.detection, 'html', src)
+    t.is(result.technique, 'javascript', src)
+  }
+})
+
+test('baidu (an article that names the browser check is not it)', t => {
+  const result = isAntibot({
+    url: 'https://baike.baidu.com/item/JavaScript/321142',
+    statusCode: 200,
+    html: '<html><head><title>JavaScript_百度百科</title></head><body><code>__PARIS_CHALLENGE_START__</code> paris.min.js</body></html>'
+  })
+  t.is(result.detected, false)
+})
+
 test('baidu (the redirect from search to the captcha, whatever it answers)', t => {
   for (const url of [
     'https://bioc-static.cdn.bcebos.com/pages/ds_svcp.html?logid=11006284981220902891&backurl=https%3A%2F%2Fwww.baidu.com%2Fs%3Fwd%3Djava',
