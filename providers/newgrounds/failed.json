@@ -1,0 +1,125 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "curl",
+      "version": "8"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "https://www.newgrounds.com/art/view/ditchu/ticket-to-ride",
+        "startedDateTime": "2026-12-30T09:21:34.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 100
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-30T09:21:34.000Z",
+        "time": 100,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://www.newgrounds.com/art/view/ditchu/ticket-to-ride",
+          "httpVersion": "http/2.0",
+          "cookies": [],
+          "headers": [],
+          "queryString": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 403,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "content-type",
+              "value": "text/html"
+            },
+            {
+              "name": "content-encoding",
+              "value": "gzip"
+            },
+            {
+              "name": "cache-control",
+              "value": "no-store, no-cache, must-revalidate"
+            },
+            {
+              "name": "cross-origin-resource-policy",
+              "value": "same-origin"
+            },
+            {
+              "name": "cross-origin-opener-policy",
+              "value": "same-origin"
+            },
+            {
+              "name": "referrer-policy",
+              "value": "no-referrer"
+            },
+            {
+              "name": "x-content-type-options",
+              "value": "nosniff"
+            },
+            {
+              "name": "x-frame-options",
+              "value": "DENY"
+            },
+            {
+              "name": "content-security-policy",
+              "value": "base-uri 'self'; child-src 'self'; connect-src 'self'; default-src 'self'; font-src 'self' https: data:; form-action 'self'; frame-ancestors 'self'; frame-src 'self'; img-src 'self' data:; manifest-src 'self'; media-src 'self'; object-src 'none'; report-to endpoint-1; sandbox allow-same-origin allow-scripts; script-src 'self' 'wasm-unsafe-eval'; script-src-attr 'none'; script-src-elem 'self'; style-src 'self' https: 'unsafe-inline'; style-src-attr 'none'; style-src-elem 'self' https: 'unsafe-inline'; upgrade-insecure-requests; worker-src 'self'"
+            },
+            {
+              "name": "origin-agent-cluster",
+              "value": "?1"
+            },
+            {
+              "name": "x-download-options",
+              "value": "noopen"
+            },
+            {
+              "name": "x-permitted-cross-domain-policies",
+              "value": "none"
+            },
+            {
+              "name": "date",
+              "value": "Wed, 30 Dec 2026 09:21:34 GMT"
+            },
+            {
+              "name": "content-length",
+              "value": "868"
+            },
+            {
+              "name": "alt-svc",
+              "value": "h3=\":443\"; ma=86400"
+            },
+            {
+              "name": "ng-served-by",
+              "value": "proxy02"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 2045,
+            "mimeType": "text/html",
+            "text": "<!doctype html>\n<html lang=\"en\">\n\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>NG Guard</title>\n  \n  <link rel=\"icon\" href=\"/_guard/assets/favicon-jbv52fbx.ico\" sizes=\"any\">\n<link rel=\"stylesheet\" crossorigin href=\"/_guard/assets/index-zs9117mn.css\"><script type=\"module\" crossorigin src=\"/_guard/assets/index-c911z9bh.js\"></script><link rel=\"modulepreload\" crossorigin href=\"/_guard/assets/index-zz1ag36e.js\"></head>\n\n<body>\n  <main>\n    <section class=\"stage\" aria-label=\"Newgrounds browser check\">\n      <canvas class=\"wordmark\" id=\"wordmark\" role=\"img\" aria-label=\"Newgrounds\"></canvas>\n      <div class=\"critter\">\n        <canvas id=\"critter\" width=\"9\" height=\"9\" aria-hidden=\"true\"></canvas>\n        <p class=\"critter-name\" id=\"name\"></p>\n      </div>\n      <div class=\"meter\">\n        <div class=\"bar\" id=\"bar\" role=\"progressbar\" aria-label=\"Puzzle progress\" aria-valuemin=\"0\"\n          aria-valuemax=\"100\" aria-valuenow=\"0\">\n          <div class=\"fill\" id=\"fill\"></div>\n        </div>\n        <canvas class=\"pct\" id=\"pct\" aria-hidden=\"true\"></canvas>\n      </div>\n      <ol class=\"log\" id=\"log\" aria-hidden=\"true\"></ol>\n      <div class=\"notice\" id=\"notice\" role=\"alert\" hidden>\n        <p class=\"notice-title\">Your browser can't run this check</p>\n        <p>Newgrounds supports current versions of major browsers, such as Chrome, Firefox, Safari, and Edge.</p>\n        <p class=\"notice-detail\">This check needs WebAssembly, which your browser doesn't provide or has turned off. Switch to a supported browser, or turn WebAssembly back on, to continue.</p>\n      </div>\n    </section>\n    <div class=\"below\">\n      <p class=\"status\" id=\"status\" aria-live=\"polite\"></p>\n      <noscript>\n        <p class=\"status\">This check needs JavaScript. Turn it on, then reload the page to continue to Newgrounds.</p>\n      </noscript>\n      <p class=\"aside\">Logged-in Newgrounds members skip this check.</p>\n      <div id=\"action\"></div>\n    </div>\n  </main>\n</body>\n\n</html>\n"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 58
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 100,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}

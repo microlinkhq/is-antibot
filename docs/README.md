@@ -193,6 +193,7 @@ Each provider has unique fingerprints across one or more of these signals. The l
       <tr><td>LiteSpeed</td><td>Antibot</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
       <tr><td>Meetrics</td><td>Antibot</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
       <tr><td>Myra Security</td><td>Antibot</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
+      <tr><td>Newgrounds</td><td>Platform-specific</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
       <tr><td>Ocule</td><td>Antibot</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
       <tr><td>OnePanel OneShield</td><td>Antibot</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
       <tr><td>PerimeterX</td><td>Antibot</td><td>4</td><td><span class="provider-chip">Headers</span><span class="provider-chip">Cookies</span><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>

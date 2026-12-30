@@ -1375,6 +1375,25 @@
       ]
     },
     {
+      "name": "newgrounds",
+      "label": "Newgrounds",
+      "category": "platform",
+      "description": "Newgrounds answers every page with a 403 titled “NG Guard” that asks the browser for a proof of work before it shows the site.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "domain": "newgrounds.com",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "regex": "<script(?:(?:[\\s/]+|(?<=[\"']))(?!src[\\s/=])[^\\s/>=]+(?![^\\s/>=])(?:\\s*=\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'<>][^\\s<>]*(?![^\\s<>])))?){0,20}(?:[\\s/]+|(?<=[\"']))src\\s*=\\s*(?:[\"']\\s*)?(?:(?:https?:)?[/\\\\]{2}[^\\s\"'>/\\\\?#]+)?[/\\\\]_guard[/\\\\]assets[/\\\\]"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "anubis",
       "label": "Anubis",
       "category": "antibot",

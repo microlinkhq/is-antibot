@@ -2818,6 +2818,103 @@ for (const action of [
   })
 }
 
+const newgroundsGuard = (origin = '') =>
+  `<!doctype html><html lang="en"><head><title>NG Guard</title><link rel="icon" href="${origin}/_guard/assets/favicon-jbv52fbx.ico" sizes="any"><script type="module" crossorigin src="${origin}/_guard/assets/index-c911z9bh.js"></script></head><body><section class="stage" aria-label="Newgrounds browser check"></section></body></html>`
+
+test('newgrounds (NG Guard)', t => {
+  for (const [url, html] of [
+    [
+      'https://www.newgrounds.com/art/view/ditchu/ticket-to-ride',
+      newgroundsGuard()
+    ],
+    ['https://tomfulp.newgrounds.com/', newgroundsGuard()],
+    [
+      'https://www.newgrounds.com/',
+      newgroundsGuard('https://www.newgrounds.com')
+    ],
+    ['http://www.newgrounds.com/', newgroundsGuard('http://www.newgrounds.com')]
+  ]) {
+    const result = isAntibot({ url, html, statusCode: 403 })
+    t.is(result.detected, true, url)
+    t.is(result.provider, 'newgrounds', url)
+    t.is(result.detection, 'html', url)
+    t.is(result.technique, 'javascript', url)
+  }
+})
+
+test('newgrounds (NG Guard written another way)', t => {
+  const url = 'https://www.newgrounds.com/'
+  for (const html of [
+    "<SCRIPT TYPE='module' SRC='/_guard/assets/a.js'></SCRIPT>",
+    '<script src=/_guard/assets/a.js></script>',
+    '<script src = " /_guard/assets/a.js"></script>',
+    '<script/src="/_guard/assets/a.js"></script>',
+    '<script/defer src="/_guard/assets/a.js"></script>',
+    '<script type="module"src="/_guard/assets/a.js"></script>',
+    '<script data-a="x"defer src="/_guard/assets/a.js"></script>',
+    '<script data-a="x>" data-b=\'y>\' data-c=z src="/_guard/assets/a.js"></script>',
+    '<script src="//www.newgrounds.com/_guard/assets/a.js"></script>',
+    '<script src="\\_guard\\assets\\a.js"></script>',
+    '<script src="https:\\\\www.newgrounds.com\\_guard\\assets\\a.js"></script>'
+  ]) {
+    const result = isAntibot({ url, html, statusCode: 403 })
+    t.is(result.provider, 'newgrounds', html)
+  }
+})
+
+test('newgrounds (a src that does not load a guard asset)', t => {
+  const url = 'https://www.newgrounds.com/'
+  for (const html of [
+    '<p>src="/_guard/assets/a.js"</p>',
+    '<img src="/_guard/assets/a.png">',
+    '<scripts src="/_guard/assets/a.js"></scripts>',
+    '<script></script><p src="/_guard/assets/a.js"></p>',
+    '<script data-src="/_guard/assets/a.js"></script>',
+    '<script data-a=" src=/_guard/assets/a.js "></script>',
+    '<script src="/app.js" src="/_guard/assets/a.js"></script>',
+    '<script src/src="/_guard/assets/a.js"></script>',
+    '<script src src="/_guard/assets/a.js"></script>',
+    '<script a src="/app.js" src="/_guard/assets/a.js"></script>',
+    '<script a/src="/app.js" src="/_guard/assets/a.js"></script>',
+    '<script async><p src="/_guard/assets/a.js"></p></script>',
+    '<script src="/_next/assets/a.js"></script>',
+    '<script a"src=/_guard/assets/a.js></script>',
+    '<script a=x"src=/_guard/assets/a.js></script>',
+    '<script src="/mirror/_guard/assets/a.js"></script>',
+    '<script src="/_guard/assets.js"></script>',
+    '<script src="/_guard/assetsx/a.js"></script>',
+    '<script src="//a b/_guard/assets/a.js"></script>',
+    '<script src="//a"/_guard/assets/a.js></script>',
+    '<script src="//a\'/_guard/assets/a.js"></script>',
+    '<script src=//a>/_guard/assets/a.js</script>',
+    '<script src="//a.com?next=/_guard/assets/a.js"></script>',
+    '<script src="//a.com#/_guard/assets/a.js"></script>',
+    '<script src="//a.com\\mirror/_guard/assets/a.js"></script>'
+  ]) {
+    t.is(isAntibot({ url, html, statusCode: 403 }).detected, false, html)
+  }
+})
+
+test('newgrounds (a page that is not the guard is not a block)', t => {
+  const url = 'https://www.newgrounds.com/art/view/ditchu/ticket-to-ride'
+  for (const input of [
+    { url, statusCode: 200, html: newgroundsGuard() },
+    { url: 'https://example.com/', statusCode: 403, html: newgroundsGuard() },
+    {
+      url,
+      statusCode: 403,
+      html: '<title>Newgrounds - Error</title><p>You must be logged in.</p>'
+    },
+    {
+      url,
+      statusCode: 403,
+      html: newgroundsGuard('https://www.newgrounds.com/mirror')
+    }
+  ]) {
+    t.is(isAntibot(input).detected, false, `${input.statusCode} ${input.html}`)
+  }
+})
+
 test('linkedin (status 999)', t => {
   const result = isAntibot({
     statusCode: 999,
