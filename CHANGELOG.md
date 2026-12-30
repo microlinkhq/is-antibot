@@ -1,3 +1,21 @@
+## 2.14.7 (2026-12-30)
+
+### Bug Fixes
+
+* **baidu:** detect the security captcha ([#150](https://github.com/microlinkhq/is-antibot/issues/150)) ([ee9a1e4](https://github.com/microlinkhq/is-antibot/commit/ee9a1e49a9bd3991ca4f85e70a0ced12d7656a5b))
+
+## 2.14.6 (2026-12-30)
+
+### Bug Fixes
+
+* **youtube:** a hashtag page is not the bot wall ([#151](https://github.com/microlinkhq/is-antibot/issues/151)) ([b5c328b](https://github.com/microlinkhq/is-antibot/commit/b5c328b9835254a5ae2a1e1cac404493ffad2488))
+
+## 2.14.5 (2026-12-30)
+
+### Bug Fixes
+
+* **cloudflare:** a phishing or malware warning is not a block ([#148](https://github.com/microlinkhq/is-antibot/issues/148)) ([7d73a36](https://github.com/microlinkhq/is-antibot/commit/7d73a369d4d7b109b3b9128ad109539b98951be7))
+
 ## 2.14.4 (2026-12-30)
 
 ### Bug Fixes

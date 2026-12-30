@@ -59,12 +59,14 @@ declare namespace isAntibot {
     | 'weibo'
     | 'dribbble'
     | 'douban'
+    | 'automattic'
     | 'yewtu'
     | 'elsevier'
     | 'cloudfront'
     | 'hostinger'
     | 'siteground'
     | 'tiktok'
+    | 'baidu'
     | 'zhihu'
 
   interface Input {

@@ -2625,6 +2625,64 @@ const YEWTU_CAPTCHA =
 const loadYewtuChallenge = () =>
   loadFixture(path.join(__dirname, '../providers/yewtu/failed.json'))
 
+const loadAutomatticChallenge = () =>
+  loadFixture(path.join(__dirname, '../providers/automattic/failed.json'))
+
+test('automattic (browser check)', async t => {
+  const result = isAntibot(await loadAutomatticChallenge())
+  t.is(result.provider, 'automattic')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'javascript')
+})
+
+test('automattic (browser check with absolute URLs)', async t => {
+  const challenge = await loadAutomatticChallenge()
+  for (const origin of ['https://staff.tumblr.com', 'http://example.com']) {
+    const html = challenge.html.replaceAll(
+      'src="/__challenge/',
+      `src="${origin}/__challenge/`
+    )
+    t.not(html, challenge.html)
+    const result = isAntibot({ ...challenge, url: `${origin}/`, html })
+    t.is(result.provider, 'automattic', origin)
+    t.is(result.technique, 'javascript', origin)
+  }
+})
+
+test('automattic (a site that is not on Tumblr)', async t => {
+  const challenge = await loadAutomatticChallenge()
+  const result = isAntibot({ ...challenge, url: 'https://fourweekmba.com/' })
+  t.is(result.provider, 'automattic')
+  t.is(result.technique, 'javascript')
+})
+
+test('automattic (the same page on a 200 is not a block)', async t => {
+  const result = isAntibot({
+    ...(await loadAutomatticChallenge()),
+    statusCode: 200
+  })
+  t.is(result.detected, false)
+})
+
+test('automattic (a 403 that does not load the challenge is not a block)', t => {
+  for (const markup of [
+    '<p>This blog is private.</p>',
+    '<p>/__challenge/challenge.js</p>',
+    '<p>https://staff.tumblr.com/__challenge/challenge.js</p>',
+    '<script src="/__challenge/challenge-js"></script>',
+    '<script src="https:///__challenge/challenge.js"></script>',
+    '<script src="https://staff.tumblr.com/mirror/__challenge/challenge.js"></script>',
+    '<img src="https://staff.tumblr.com" title="/__challenge/challenge.js">'
+  ]) {
+    const result = isAntibot({
+      html: `<html><body>${markup}</body></html>`,
+      statusCode: 403,
+      url: 'https://staff.tumblr.com/'
+    })
+    t.is(result.detected, false, markup)
+  }
+})
+
 test('yewtu (browser check)', async t => {
   const result = isAntibot(await loadYewtuChallenge())
   t.is(result.provider, 'yewtu')
@@ -2881,6 +2939,75 @@ test('linkedin (no antibot without status 999)', t => {
   const result = isAntibot({ headers, statusCode: 200 })
   t.is(result.detected, false)
   t.is(result.provider, null)
+})
+
+const BAIDU_CHALLENGE =
+  "<!DOCTYPE html><html lang=\"en\"><head><title>百度安全验证</title></head><body></body><!--loadScript--><script>var biocFacadePath='/pages/BiocFacade.js';var bootstrapPath='/pages/bfe_captcha.js';</script></html>"
+
+test('baidu (security captcha)', t => {
+  const result = isAntibot({
+    url: 'https://baike.baidu.com/item/Java/85979',
+    statusCode: 403,
+    html: BAIDU_CHALLENGE
+  })
+  t.is(result.provider, 'baidu')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'captcha')
+})
+
+test('baidu (no false positive: the same markup on a 200)', t => {
+  const result = isAntibot({
+    url: 'https://baike.baidu.com/item/Java/85979',
+    statusCode: 200,
+    html: BAIDU_CHALLENGE
+  })
+  t.is(result.detected, false)
+})
+
+test('baidu (no false positive: a 403 that is not the challenge)', t => {
+  const result = isAntibot({
+    url: 'https://baike.baidu.com/item/Java/85979',
+    statusCode: 403,
+    html: '<html><head><title>403 Forbidden</title></head><body>Forbidden</body></html>'
+  })
+  t.is(result.detected, false)
+})
+
+test('baidu (the redirect from search to the captcha, whatever it answers)', t => {
+  for (const url of [
+    'https://bioc-static.cdn.bcebos.com/pages/ds_svcp.html?logid=11006284981220902891&backurl=https%3A%2F%2Fwww.baidu.com%2Fs%3Fwd%3Djava',
+    'https://bioc-static.cdn.bcebos.com/pages/ds_svcp.html',
+    'http://bioc-static.cdn.bcebos.com/pages/ds_svcp.html#retry',
+    'https://wappass.baidu.com/static/captcha/tuxing_v2.html?&logid=10896882015041422870&backurl=https%3A%2F%2Fm.baidu.com%2Fs%3Fword%3Djava',
+    'http://wappass.baidu.com/static/captcha/tuxing.html'
+  ]) {
+    for (const statusCode of [200, 403]) {
+      const result = isAntibot({ url, html: '', statusCode })
+      t.is(result.provider, 'baidu', url)
+      t.is(result.detection, 'url', url)
+      t.is(result.technique, 'captcha', url)
+    }
+  }
+})
+
+test('baidu (a URL that only resembles the captcha is not it)', t => {
+  for (const url of [
+    'https://www.baidu.com/s?wd=https://wappass.baidu.com/static/captcha/tuxing_v2.html',
+    'https://www.baidu.com/s?wd=https://bioc-static.cdn.bcebos.com/pages/ds_svcp.html',
+    'https://wappass.baidu.com/passport/?login',
+    'https://example.com/static/captcha/tuxing_v2.html',
+    'https://wappassXbaidu.com/static/captcha/tuxing_v2.html',
+    'https://wappass.baiduXcom/static/captcha/tuxing_v2.html',
+    'https://bucket.cdn.bcebos.com/pages/ds_svcp.html',
+    'https://bioc-staticXcdn.bcebos.com/pages/ds_svcp.html',
+    'https://bioc-static.cdnXbcebos.com/pages/ds_svcp.html',
+    'https://bioc-static.cdn.bcebosXcom/pages/ds_svcp.html',
+    'https://bioc-static.cdn.bcebos.com/pages/ds_svcpXhtml',
+    'https://bioc-static.cdn.bcebos.com/pages/ds_svcp.html.map',
+    'https://bioc-static.cdn.bcebos.com/pages/BiocFacade.js'
+  ]) {
+    t.is(isAntibot({ url, statusCode: 200 }).detected, false, url)
+  }
 })
 
 test('instagram (login page redirect)', t => {
@@ -3593,6 +3720,34 @@ test('youtube (a playlist nobody can view is not a wall)', t => {
   t.is(isAntibot({ html, url, statusCode: 200 }).detected, false)
 })
 
+const youtubeHashtagPage = videos =>
+  `<title> - YouTube</title><script>var ytInitialData = {"contents":{"twoColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"content":{"richGridRenderer":{"contents":[${videos}],"targetId":"browse-feedFEhashtag"}}}}]}},"header":{"pageHeaderRenderer":{"pageTitle":"#cooking"}}}</script>`
+
+test('youtube (a hashtag page is served under the bare YouTube title)', t => {
+  for (const [url, videos] of [
+    [
+      'https://www.youtube.com/hashtag/cooking',
+      '{"richItemRenderer":{"content":{"videoRenderer":{"videoId":"0MJYtJsRpgA"}}}}'
+    ],
+    ['https://www.youtube.com/hashtag/zzqxjvkwpy83719xq', '']
+  ]) {
+    const html = youtubeHashtagPage(videos)
+    t.is(isAntibot({ url, html, statusCode: 200 }).detected, false, url)
+  }
+})
+
+test('youtube (a bot check that links a hashtag is a wall)', t => {
+  const html =
+    '<title> - YouTube</title><script>var ytInitialPlayerResponse = {"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm you’re not a bot"}};var ytInitialData = {"navigationEndpoint":{"commandMetadata":{"webCommandMetadata":{"url":"/hashtag/cooking"}},"browseEndpoint":{"browseId":"FEhashtag"}}}</script>'
+  const result = isAntibot({
+    html,
+    statusCode: 200,
+    url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'youtube')
+})
+
 test('youtube (empty title in html)', t => {
   const html =
     '<!DOCTYPE html><html><head><title> - YouTube</title></head><body><ytd-app disable-upgrade="true"></ytd-app></body></html>'
@@ -3751,6 +3906,60 @@ test('youtube (a localized sign-in wall without a private video is a wall)', t =
       statusCode: 200
     })
     t.is(result.detected, true, reason)
+  }
+})
+
+const youtubeSignInScreen = ({ reason, stateEntityStoreKey = '', skip = '' }) =>
+  youtubeWatchPage(
+    `{"status":"LOGIN_REQUIRED","reason":"${reason}","errorScreen":{"playerInterstitialRenderer":{` +
+      `"content":{"interstitialViewModel":{"title":{"content":"${reason}"},` +
+      '"loggingDirectives":{"trackingParams":"CAEQ4NYU","visibility":{"types":"12"}}}},' +
+      `"stateEntityStoreKey":"${stateEntityStoreKey}"}}${skip},"contextParams":"Q0FFU0FnZ0I="}`
+  )
+
+const SHORT_STATE_KEY = 'EhlFb2tiYVlEcEd0b0xPR0lOX1JFUVVJUkVEILsDKAE%3D'
+
+const BOT_CHECK_SKIP =
+  ',"skip":{"playabilityErrorSkipConfig":{"skipOnPlayabilityError":false}}'
+
+const isYoutubeWall = html =>
+  isAntibot({
+    html,
+    url: 'https://www.youtube.com/watch?v=EokbaYDpGto',
+    statusCode: 200
+  }).detected
+
+test('youtube (a video that needs a sign-in is not a wall in any language)', t => {
+  for (const reason of [
+    'Please sign in',
+    'Inicia sesión',
+    'Bitte melde dich an.',
+    'ログインしてください。'
+  ]) {
+    for (const stateEntityStoreKey of ['', SHORT_STATE_KEY]) {
+      t.false(
+        isYoutubeWall(youtubeSignInScreen({ reason, stateEntityStoreKey })),
+        reason
+      )
+    }
+  }
+})
+
+test('youtube (the bot check with the same screen is a wall in any language)', t => {
+  for (const reason of [
+    'Sign in to confirm you’re not a bot',
+    'Inicia sesión para confirmar que no eres un bot',
+    'Melde dich an, damit wir sehen, dass du kein Bot bist',
+    'ログインして bot ではないことを確認してください'
+  ]) {
+    for (const stateEntityStoreKey of ['', SHORT_STATE_KEY]) {
+      const html = youtubeSignInScreen({
+        reason,
+        stateEntityStoreKey,
+        skip: BOT_CHECK_SKIP
+      })
+      t.true(isYoutubeWall(html), reason)
+    }
   }
 })
 

@@ -1312,10 +1312,12 @@
           "unlessHtml": [
             "\"playabilityStatus\":{\"status\":\"ERROR\"",
             "\"playabilityStatus\":{\"status\":\"LOGIN_REQUIRED\",\"reason\":\"Private video\"",
+            "\"}},\"contextParams\":",
             "cHJpdmF0ZV92aWRlb",
             "ByaXZhdGVfdmlkZW",
             "wcml2YXRlX3ZpZGVv",
             "\"twoColumnSearchResultsRenderer\":{",
+            "\"targetId\":\"browse-feedFEhashtag",
             "\"alertRenderer\":{\"type\":\"ERROR\""
           ],
           "rules": [
@@ -1554,6 +1556,24 @@
       ]
     },
     {
+      "name": "automattic",
+      "label": "Automattic",
+      "category": "antibot",
+      "description": "Automattic, which hosts Tumblr and WordPress.com, can answer a site with a 403 page titled “Checking your browser...” that asks the browser for a proof of work before it shows the content. A site on its own domain gets the same page.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "regex": "src=\"(?:https?://[^\"/]+)?/__challenge/challenge\\.js"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "yewtu",
       "label": "yewtu.be",
       "category": "platform",
@@ -1754,6 +1774,36 @@
           "rules": [
             {
               "contains": "oec-ttweb-captcha/loader/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "baidu",
+      "label": "Baidu",
+      "category": "platform",
+      "description": "Baidu answers its encyclopedia and its forums with a 403 page titled “百度安全验证”. The page is empty until its script loads a captcha. Its search redirects to a captcha page on another host, answered with a 200.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "captcha",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "contains": "/pages/bfe_captcha.js"
+            }
+          ]
+        },
+        {
+          "type": "url",
+          "technique": "captcha",
+          "rules": [
+            {
+              "regex": "^https?://bioc-static\\.cdn\\.bcebos\\.com/pages/ds_svcp\\.html(?![^?#])"
+            },
+            {
+              "regex": "^https?://wappass\\.baidu\\.com/static/captcha/"
             }
           ]
         }
