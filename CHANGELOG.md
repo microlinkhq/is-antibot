@@ -1,3 +1,9 @@
+## 2.14.4 (2026-12-30)
+
+### Bug Fixes
+
+* **yewtu:** detect the challenge when its URLs are absolute ([#147](https://github.com/microlinkhq/is-antibot/issues/147)) ([10513c2](https://github.com/microlinkhq/is-antibot/commit/10513c23970ebbd91c7001849faa5d401da0da4c))
+
 ## 2.14.3 (2026-12-30)
 
 ### Bug Fixes
