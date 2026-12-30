@@ -1,10 +1,12 @@
 'use strict'
 
 const test = require('ava')
+const fs = require('fs')
 
 const { PROVIDER_FIXTURES, loadFixture } = require('./util')
 
 const isAntibot = require('../src')
+const { providers } = require('../src/providers.json')
 
 test('true', async t => {
   for (const { name, path: fixturePath } of PROVIDER_FIXTURES.failed) {
@@ -26,4 +28,12 @@ test('false', async t => {
     t.is(result.detected, false, `Failed ${name}`)
     t.is(result.provider, null, `Failed ${name}`)
   }
+})
+
+test('the ProviderName type lists every provider exactly once', t => {
+  const types = fs.readFileSync(require.resolve('../src/index.d.ts'), 'utf8')
+  const [, union] = types.match(/type ProviderName =((?:\s*\| '[^']+')+)/)
+  const listed = [...union.matchAll(/'([^']+)'/g)].map(([, name]) => name)
+
+  t.deepEqual(listed.sort(), providers.map(({ name }) => name).sort())
 })

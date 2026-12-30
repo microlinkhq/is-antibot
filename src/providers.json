@@ -1742,6 +1742,36 @@
       ]
     },
     {
+      "name": "baidu",
+      "label": "Baidu",
+      "category": "platform",
+      "description": "Baidu answers its encyclopedia and its forums with a 403 page titled “百度安全验证”. The page is empty until its script loads a captcha. Its search redirects to a captcha page on another host, answered with a 200.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "captcha",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "contains": "/pages/bfe_captcha.js"
+            }
+          ]
+        },
+        {
+          "type": "url",
+          "technique": "captcha",
+          "rules": [
+            {
+              "regex": "^https?://bioc-static\\.cdn\\.bcebos\\.com/pages/ds_svcp\\.html(?![^?#])"
+            },
+            {
+              "regex": "^https?://wappass\\.baidu\\.com/static/captcha/"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "zhihu",
       "label": "Zhihu",
       "category": "platform",
