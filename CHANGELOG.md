@@ -1,3 +1,9 @@
+## 2.14.6 (2026-12-30)
+
+### Bug Fixes
+
+* **youtube:** a hashtag page is not the bot wall ([#151](https://github.com/microlinkhq/is-antibot/issues/151)) ([b5c328b](https://github.com/microlinkhq/is-antibot/commit/b5c328b9835254a5ae2a1e1cac404493ffad2488))
+
 ## 2.14.5 (2026-12-30)
 
 ### Bug Fixes
