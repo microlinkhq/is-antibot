@@ -1,3 +1,9 @@
+## 2.14.11 (2026-12-30)
+
+### Bug Fixes
+
+* **baidu:** detect the browser check of its encyclopedia ([#154](https://github.com/microlinkhq/is-antibot/issues/154)) ([f835b50](https://github.com/microlinkhq/is-antibot/commit/f835b50a84e66a7739e280679c51295f7fd44929))
+
 ## 2.14.10 (2026-12-30)
 
 ### Bug Fixes
