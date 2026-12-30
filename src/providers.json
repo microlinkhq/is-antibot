@@ -1544,7 +1544,7 @@
           "domain": "yewtu.be",
           "rules": [
             {
-              "contains": "src=\"/antibot/assets/js-challenge.js"
+              "regex": "src=\"(?:https?://[^\"/]+)?/antibot/assets/js-challenge\\.js"
             }
           ]
         },
@@ -1554,7 +1554,7 @@
           "domain": "yewtu.be",
           "rules": [
             {
-              "contains": "action=\"/antibot/api/captcha/verify\""
+              "regex": "action=\"(?:https?://[^\"/]+)?/antibot/api/captcha/verify\""
             }
           ]
         }
