@@ -1781,7 +1781,7 @@
           "technique": "javascript",
           "rules": [
             {
-              "regex": "(?<=<script>\\s*)window\\.__PARIS_CHALLENGE_START__\\s*="
+              "regex": "<script>\\s*window\\.__PARIS_CHALLENGE_START__\\s*="
             }
           ]
         },
