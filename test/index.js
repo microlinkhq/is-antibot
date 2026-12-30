@@ -2743,16 +2743,22 @@ for (const title of ['Suspected Phishing', 'Suspected Malware']) {
   }
 }
 
-test('cloudflare-turnstile (a wall that is not a phishing warning is a block)', t => {
-  const result = isAntibot({
-    url: 'https://example.com/',
-    statusCode: 403,
-    headers: CLOUDFLARE_WARNING_HEADERS,
-    html: cloudflareWarning({ title: 'Verify', action: '/login' })
+for (const action of [
+  '/login',
+  '/phish-bypass',
+  '/cdn-cgi/phish-bypass?atok=token'
+]) {
+  test(`cloudflare-turnstile (a wall with ${action} is a block)`, t => {
+    const result = isAntibot({
+      url: 'https://example.com/',
+      statusCode: 403,
+      headers: CLOUDFLARE_WARNING_HEADERS,
+      html: cloudflareWarning({ title: 'Verify', action })
+    })
+    t.is(result.provider, 'cloudflare-turnstile')
+    t.is(result.technique, 'captcha')
   })
-  t.is(result.provider, 'cloudflare-turnstile')
-  t.is(result.technique, 'captcha')
-})
+}
 
 test('linkedin (status 999)', t => {
   const result = isAntibot({
