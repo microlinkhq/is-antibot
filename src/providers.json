@@ -168,6 +168,9 @@
           "rules": [
             {
               "contains": "bmak.sensor_data"
+            },
+            {
+              "regex": "<body(?:\\s[^<>]{0,500})?>\\s{0,100}<div id=\"sec-if-container\">\\s{0,100}<iframe\\b[^>]{0,400}\\bid=\"sec-cpt-if\""
             }
           ]
         },
