@@ -1,3 +1,9 @@
+## 2.14.7 (2026-12-30)
+
+### Bug Fixes
+
+* **baidu:** detect the security captcha ([#150](https://github.com/microlinkhq/is-antibot/issues/150)) ([ee9a1e4](https://github.com/microlinkhq/is-antibot/commit/ee9a1e49a9bd3991ca4f85e70a0ced12d7656a5b))
+
 ## 2.14.6 (2026-12-30)
 
 ### Bug Fixes
