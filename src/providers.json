@@ -1316,6 +1316,7 @@
             "ByaXZhdGVfdmlkZW",
             "wcml2YXRlX3ZpZGVv",
             "\"twoColumnSearchResultsRenderer\":{",
+            "\"targetId\":\"browse-feedFEhashtag",
             "\"alertRenderer\":{\"type\":\"ERROR\""
           ],
           "rules": [
