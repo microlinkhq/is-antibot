@@ -1,3 +1,9 @@
+## 2.14.9 (2026-12-30)
+
+### Bug Fixes
+
+* **automattic:** detect the browser check ([#149](https://github.com/microlinkhq/is-antibot/issues/149)) ([4847582](https://github.com/microlinkhq/is-antibot/commit/4847582dd3fb275e38fa9a4a79252eee6607b0a3))
+
 ## 2.14.8 (2026-12-30)
 
 ### Bug Fixes

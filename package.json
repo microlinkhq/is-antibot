@@ -2,7 +2,7 @@
   "name": "is-antibot",
   "description": "Detect antibot protection from 50+ providers — Cloudflare, Akamai, DataDome, PerimeterX, and more.",
   "homepage": "https://antibot.microlink.io/",
-  "version": "2.14.8",
+  "version": "2.14.9",
   "types": "./src/index.d.ts",
   "exports": {
     ".": {
