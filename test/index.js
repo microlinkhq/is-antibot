@@ -2716,6 +2716,50 @@ test('yewtu (an attribute that points somewhere else is not a block)', t => {
   }
 })
 
+const cloudflareWarning = ({ title, action }) =>
+  `<!DOCTYPE html><html lang="en-US"><head><title>${title} | Cloudflare</title><script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script></head><body><h1>Warning</h1><form action="${action}" method="GET"><div class="cf-turnstile" data-sitekey="0x4AAAAAAA"></div><button>Ignore &amp; Proceed</button></form></body></html>`
+
+const CLOUDFLARE_WARNING_HEADERS = {
+  server: 'cloudflare',
+  'cf-ray': '9b5f0d2c1a2b3c4d-MAD',
+  'cache-control':
+    'private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0'
+}
+
+for (const title of ['Suspected Phishing', 'Suspected Malware']) {
+  for (const action of [
+    '/cdn-cgi/phish-bypass',
+    'https://example.com/cdn-cgi/phish-bypass'
+  ]) {
+    test(`cloudflare (the ${title} warning with ${action} is not a block)`, t => {
+      const result = isAntibot({
+        url: 'https://example.com/',
+        statusCode: 403,
+        headers: CLOUDFLARE_WARNING_HEADERS,
+        html: cloudflareWarning({ title, action })
+      })
+      t.is(result.detected, false)
+    })
+  }
+}
+
+for (const action of [
+  '/login',
+  '/phish-bypass',
+  '/cdn-cgi/phish-bypass?atok=token'
+]) {
+  test(`cloudflare-turnstile (a wall with ${action} is a block)`, t => {
+    const result = isAntibot({
+      url: 'https://example.com/',
+      statusCode: 403,
+      headers: CLOUDFLARE_WARNING_HEADERS,
+      html: cloudflareWarning({ title: 'Verify', action })
+    })
+    t.is(result.provider, 'cloudflare-turnstile')
+    t.is(result.technique, 'captcha')
+  })
+}
+
 test('linkedin (status 999)', t => {
   const result = isAntibot({
     statusCode: 999,
