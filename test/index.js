@@ -2877,14 +2877,16 @@ test('baidu (no false positive: a 403 that is not the challenge)', t => {
 })
 
 test('baidu (the browser check of its encyclopedia, on any status)', t => {
-  for (const spacing of ['\n        ', '']) {
+  for (const assignment of [
+    '\n        window.__PARIS_CHALLENGE_START__ = ',
+    'window.__PARIS_CHALLENGE_START__='
+  ]) {
     for (const statusCode of [200, 403]) {
-      const label = `${statusCode} ${JSON.stringify(spacing)}`
-      const equals = spacing ? ' = ' : '='
+      const label = `${statusCode} ${assignment}`
       const result = isAntibot({
         url: 'https://baike.baidu.com/item/JavaScript/321142',
         statusCode,
-        html: `<!DOCTYPE html><html lang="zh-CN"><head><title>百度百科</title><script>${spacing}window.__PARIS_CHALLENGE_START__${equals}(function () { return Date.now() })();</script></head><body></body></html>`
+        html: `<!DOCTYPE html><html lang="zh-CN"><head><title>百度百科</title><script>${assignment}Date.now()</script></head><body></body></html>`
       })
       t.is(result.provider, 'baidu', label)
       t.is(result.detection, 'html', label)
