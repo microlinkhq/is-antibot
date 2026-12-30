@@ -1,3 +1,9 @@
+## 2.14.5 (2026-12-30)
+
+### Bug Fixes
+
+* **cloudflare:** a phishing or malware warning is not a block ([#148](https://github.com/microlinkhq/is-antibot/issues/148)) ([7d73a36](https://github.com/microlinkhq/is-antibot/commit/7d73a369d4d7b109b3b9128ad109539b98951be7))
+
 ## 2.14.4 (2026-12-30)
 
 ### Bug Fixes
