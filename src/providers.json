@@ -1783,7 +1783,7 @@
       "name": "baidu",
       "label": "Baidu",
       "category": "platform",
-      "description": "Baidu answers its encyclopedia and its forums with a 403 page titled “百度安全验证”. The page is empty until its script loads a captcha. Its search redirects to a captcha page on another host, answered with a 200.",
+      "description": "Baidu answers its encyclopedia and its forums with a 403 page titled “百度安全验证”. The page is empty until its script loads a captcha. Its search redirects to a captcha page on another host, answered with a 200. Its encyclopedia can also answer a browser check with a 200, titled “百度百科” and with no article.",
       "detections": [
         {
           "type": "html",
@@ -1792,6 +1792,15 @@
           "rules": [
             {
               "contains": "/pages/bfe_captcha.js"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "technique": "javascript",
+          "rules": [
+            {
+              "regex": "<script>\\s*window\\.__PARIS_CHALLENGE_START__\\s*="
             }
           ]
         },

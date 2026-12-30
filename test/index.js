@@ -2973,6 +2973,42 @@ test('baidu (no false positive: a 403 that is not the challenge)', t => {
   t.is(result.detected, false)
 })
 
+test('baidu (the browser check of its encyclopedia, on any status)', t => {
+  for (const assignment of [
+    '\n        window.__PARIS_CHALLENGE_START__ = ',
+    'window.__PARIS_CHALLENGE_START__='
+  ]) {
+    for (const statusCode of [200, 403]) {
+      const label = `${statusCode} ${assignment}`
+      const result = isAntibot({
+        url: 'https://baike.baidu.com/item/JavaScript/321142',
+        statusCode,
+        html: `<!DOCTYPE html><html lang="zh-CN"><head><title>百度百科</title><script>${assignment}Date.now()</script></head><body></body></html>`
+      })
+      t.is(result.provider, 'baidu', label)
+      t.is(result.detection, 'html', label)
+      t.is(result.technique, 'javascript', label)
+    }
+  }
+})
+
+test('baidu (an article that quotes the browser check is not it)', t => {
+  for (const quote of [
+    '__PARIS_CHALLENGE_START__',
+    'window.__PARIS_CHALLENGE_START__ = Date.now()',
+    '&lt;script&gt;window.__PARIS_CHALLENGE_START__ = Date.now()',
+    '<script>console.log(window.__PARIS_CHALLENGE_START__)</script>',
+    '<script>window.__PARIS_CHALLENGE_START__</script>'
+  ]) {
+    const result = isAntibot({
+      url: 'https://baike.baidu.com/item/JavaScript/321142',
+      statusCode: 200,
+      html: `<html><head><title>JavaScript_百度百科</title></head><body><code>${quote}</code></body></html>`
+    })
+    t.is(result.detected, false, quote)
+  }
+})
+
 test('baidu (the redirect from search to the captcha, whatever it answers)', t => {
   for (const url of [
     'https://bioc-static.cdn.bcebos.com/pages/ds_svcp.html?logid=11006284981220902891&backurl=https%3A%2F%2Fwww.baidu.com%2Fs%3Fwd%3Djava',
