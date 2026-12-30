@@ -165,6 +165,34 @@ test('akamai (the proof of work page answered with 200)', t => {
   t.is(result.technique, 'javascript')
 })
 
+test('akamai (the proof of work page in another layout)', t => {
+  const token = 'a'.repeat(1500)
+  for (const body of [
+    `<body class="challenge">${AKAMAI_PROOF_OF_WORK}</body>`,
+    `<body>\n  ${AKAMAI_PROOF_OF_WORK}</body>`,
+    '<body><div id="sec-if-container">\n  <iframe id="sec-cpt-if"></iframe></div></body>',
+    `<body><div id="sec-if-container"><iframe challenge="${token}" id="sec-cpt-if"></iframe></div></body>`
+  ]) {
+    const { provider, technique } = isAntibot({ statusCode: 200, html: body })
+    t.is(provider, 'akamai', body)
+    t.is(technique, 'javascript', body)
+  }
+})
+
+test('akamai (half of the proof of work markup is not a challenge)', t => {
+  for (const body of [
+    '<body><div id="sec-if-container"><p>Hello</p></div></body>',
+    '<body><div id="sec-if-container"><iframe id="video"></iframe></div></body>',
+    '<body><div id="sec-if-container"><iframe data-id="sec-cpt-if"></iframe></div></body>',
+    '<body><div id="sec-if-container"><iframe></iframe><p id="sec-cpt-if"></p></div></body>',
+    '<body><div id="sec-if-container"><section id="sec-cpt-if"></section></div></body>',
+    '<body><div id="main"><iframe id="sec-cpt-if"></iframe></div></body>',
+    '<body><iframe id="sec-cpt-if"></iframe></body>'
+  ]) {
+    t.is(isAntibot({ statusCode: 200, html: body }).detected, false, body)
+  }
+})
+
 test('akamai (a page with content next to a proof of work frame is not a challenge)', t => {
   const html = `<html><head><title>Women's fashion</title></head><body><main><h1>Women's fashion</h1></main>${AKAMAI_PROOF_OF_WORK}</body></html>`
   t.is(isAntibot({ statusCode: 200, html }).detected, false)
