@@ -170,6 +170,10 @@ test('akamai (the proof of work page in another layout)', t => {
   for (const body of [
     `<body class="challenge">${AKAMAI_PROOF_OF_WORK}</body>`,
     `<body>\n  ${AKAMAI_PROOF_OF_WORK}</body>`,
+    `<head><!-- a <body> - of its own --></head><body>${AKAMAI_PROOF_OF_WORK}</body>`,
+    `<head><script>const page = "<p><body>"</script></head><body>${AKAMAI_PROOF_OF_WORK}</body>`,
+    `<head><style>/* <p><body> */</style></head><body>${AKAMAI_PROOF_OF_WORK}</body>`,
+    `<head><title>The <p><body></title></head><body>${AKAMAI_PROOF_OF_WORK}</body>`,
     '<body><div id="sec-if-container">\n  <iframe id="sec-cpt-if"></iframe></div></body>',
     `<body><div id="sec-if-container"><iframe challenge="${token}" id="sec-cpt-if"></iframe></div></body>`
   ]) {
@@ -196,6 +200,23 @@ test('akamai (half of the proof of work markup is not a challenge)', t => {
 test('akamai (a page with content next to a proof of work frame is not a challenge)', t => {
   const html = `<html><head><title>Women's fashion</title></head><body><main><h1>Women's fashion</h1></main>${AKAMAI_PROOF_OF_WORK}</body></html>`
   t.is(isAntibot({ statusCode: 200, html }).detected, false)
+})
+
+test('akamai (a page that holds the proof of work page as text is not a challenge)', t => {
+  const quoted = `<body>${AKAMAI_PROOF_OF_WORK}</body>`
+  for (const text of [
+    `<!-- Example: ${quoted} -->`,
+    `<script>example.textContent = '${quoted}'</script>`,
+    `<style>/* ${quoted} */</style>`,
+    `<title>${quoted}</title>`
+  ]) {
+    for (const html of [
+      `<html><head>${text}</head><body><main>Docs</main></body></html>`,
+      `<html><head></head><body><main>Docs</main>${text}</body></html>`
+    ]) {
+      t.is(isAntibot({ statusCode: 200, html }).detected, false, html)
+    }
+  }
 })
 
 test('akamai (an article that quotes the proof of work page is not a challenge)', t => {
