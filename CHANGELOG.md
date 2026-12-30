@@ -1,3 +1,9 @@
+## 2.14.2 (2026-12-30)
+
+### Bug Fixes
+
+* **akamai:** detect the block page a site wrote in its own words ([#142](https://github.com/microlinkhq/is-antibot/issues/142)) ([ba7d757](https://github.com/microlinkhq/is-antibot/commit/ba7d7576ace9eca85851aebdb42cac24faabb895))
+
 ## 2.14.1 (2026-12-29)
 
 ### Bug Fixes
