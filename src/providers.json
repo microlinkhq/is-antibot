@@ -59,6 +59,7 @@
           "type": "headers",
           "technique": "waf",
           "fallback": true,
+          "unlessHtml": ["/cdn-cgi/phish-bypass\""],
           "statusCodes": [403, 429],
           "requiredHeaders": ["cf-ray"],
           "unlessHeaders": ["cf-cache-status"],
@@ -983,6 +984,7 @@
             429,
             503
           ],
+          "unlessHtml": ["/cdn-cgi/phish-bypass\""],
           "rules": [
             {
               "contains": "cf-turnstile"
