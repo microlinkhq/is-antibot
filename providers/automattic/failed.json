@@ -1,0 +1,43 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "curl+node",
+      "version": "26.13.0"
+    },
+    "entries": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://staff.tumblr.com/"
+        },
+        "response": {
+          "status": 403,
+          "headers": [
+            {
+              "name": "server",
+              "value": "nginx"
+            },
+            {
+              "name": "date",
+              "value": "Wed, 30 Dec 2026 08:39:12 GMT"
+            },
+            {
+              "name": "content-type",
+              "value": "text/html"
+            },
+            {
+              "name": "set-cookie",
+              "value": "_hcc=redacted; Max-Age=120; Path=/; Secure; SameSite=None"
+            }
+          ],
+          "content": {
+            "size": 1863,
+            "mimeType": "text/html",
+            "text": "<!DOCTYPE html><title>Checking your browser...</title><noscript><p>Javascript required</p></noscript><meta content=\"width=device-width\"name=viewport><link href=\"data:;base64,=\"rel=icon><script src=\"/__challenge/probes.js?v=c3301fdb5ac5\"></script><script>window.HASHCASH_CONFIG={prefix:\"0000\",minTime:1500,probesKey:\"BCS5pPqza7f01nWnOQdDmn6aDWzHTepS3TiSzbX1GW3tRuGMAi4HLz9eu9avT3hAIb+boWnJF/o2261izXlt5+o=\",headline:\"Checking your browser\"};</script><script src=\"/__challenge/challenge.js?v=4a69ae8e84c5\"></script><style>*{font-family:Helvetica Neue,HelveticaNeue,Helvetica,Arial,sans-serif;color:#111516;margin:0;padding:0;user-select:none;box-sizing:border-box}body{min-height:100vh;min-height:100dvh;padding:8px}#main,body{display:flex;flex-direction:column;align-items:center}#main{flex:1;justify-content:center}h1{font-weight:500;padding-bottom:16px;text-align:center}#active{display:none;position:relative;margin-bottom:calc(48px + 1em + 8ex)}#body{text-align:center}input[type=checkbox]{margin-right:10px}div.check-wrap{position:absolute;white-space:nowrap;background-color:#f7f8fe;border-radius:4px;padding:24px;left:50%;line-height:1em;transform:translateX(-50%)}.spinner{border:3px solid #3f58e0;border-top-color:transparent;border-right-color:transparent;border-radius:50%;animation:rotate .6s linear infinite;aspect-ratio:1}.small{border-width:2px;display:inline-block;vertical-align:bottom;width:1em;margin-right:16px}.big{margin:32px;height:40px;width:40px}#brand{white-space:nowrap;font-weight:700;margin:40px;margin-top:10px}svg{vertical-align:bottom;display:inline-block;fill:#3F58E0;height:1.3em;margin-right:-2px}a{color:#3f58e0;text-decoration:none}@keyframes rotate{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}</style><div id=main><h1 id=head></h1><div id=body><div id=text></div><div id=active></div></div></div><div id=brand></div>"
+          }
+        }
+      }
+    ]
+  }
+}

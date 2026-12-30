@@ -17,7 +17,8 @@ Detected antibot systems:
 - Kasada, Imperva / Incapsula, Reblaze, Cdnfly, Cheq, Sucuri, ThreatMetrix
 - Meetrics, Ocule, LiteSpeed, Imunify360, Myra Security, DDoS-Guard
 - F5 BIG-IP, Tencent EdgeOne, OnePanel OneShield, Anubis
-- FullStory Challenge, AWS WAF, CloudFront, Hostinger, SiteGround
+- FullStory Challenge, AWS WAF, Automattic, CloudFront, Hostinger
+- SiteGround
 
 Detected CAPTCHA providers:
 

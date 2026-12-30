@@ -2625,6 +2625,64 @@ const YEWTU_CAPTCHA =
 const loadYewtuChallenge = () =>
   loadFixture(path.join(__dirname, '../providers/yewtu/failed.json'))
 
+const loadAutomatticChallenge = () =>
+  loadFixture(path.join(__dirname, '../providers/automattic/failed.json'))
+
+test('automattic (browser check)', async t => {
+  const result = isAntibot(await loadAutomatticChallenge())
+  t.is(result.provider, 'automattic')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'javascript')
+})
+
+test('automattic (browser check with absolute URLs)', async t => {
+  const challenge = await loadAutomatticChallenge()
+  for (const origin of ['https://staff.tumblr.com', 'http://example.com']) {
+    const html = challenge.html.replaceAll(
+      'src="/__challenge/',
+      `src="${origin}/__challenge/`
+    )
+    t.not(html, challenge.html)
+    const result = isAntibot({ ...challenge, url: `${origin}/`, html })
+    t.is(result.provider, 'automattic', origin)
+    t.is(result.technique, 'javascript', origin)
+  }
+})
+
+test('automattic (a site that is not on Tumblr)', async t => {
+  const challenge = await loadAutomatticChallenge()
+  const result = isAntibot({ ...challenge, url: 'https://fourweekmba.com/' })
+  t.is(result.provider, 'automattic')
+  t.is(result.technique, 'javascript')
+})
+
+test('automattic (the same page on a 200 is not a block)', async t => {
+  const result = isAntibot({
+    ...(await loadAutomatticChallenge()),
+    statusCode: 200
+  })
+  t.is(result.detected, false)
+})
+
+test('automattic (a 403 that does not load the challenge is not a block)', t => {
+  for (const markup of [
+    '<p>This blog is private.</p>',
+    '<p>/__challenge/challenge.js</p>',
+    '<p>https://staff.tumblr.com/__challenge/challenge.js</p>',
+    '<script src="/__challenge/challenge-js"></script>',
+    '<script src="https:///__challenge/challenge.js"></script>',
+    '<script src="https://staff.tumblr.com/mirror/__challenge/challenge.js"></script>',
+    '<img src="https://staff.tumblr.com" title="/__challenge/challenge.js">'
+  ]) {
+    const result = isAntibot({
+      html: `<html><body>${markup}</body></html>`,
+      statusCode: 403,
+      url: 'https://staff.tumblr.com/'
+    })
+    t.is(result.detected, false, markup)
+  }
+})
+
 test('yewtu (browser check)', async t => {
   const result = isAntibot(await loadYewtuChallenge())
   t.is(result.provider, 'yewtu')

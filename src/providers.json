@@ -1537,6 +1537,24 @@
       ]
     },
     {
+      "name": "automattic",
+      "label": "Automattic",
+      "category": "antibot",
+      "description": "Automattic, which hosts Tumblr and WordPress.com, can answer a site with a 403 page titled “Checking your browser...” that asks the browser for a proof of work before it shows the content. A site on its own domain gets the same page.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "regex": "src=\"(?:https?://[^\"/]+)?/__challenge/challenge\\.js"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "yewtu",
       "label": "yewtu.be",
       "category": "platform",
