@@ -2726,6 +2726,22 @@ test('linkedin (status 999)', t => {
   t.is(result.detection, 'statusCode')
 })
 
+test('linkedin (status 999 ignored for non-linkedin url)', t => {
+  const result = isAntibot({ statusCode: 999, url: 'https://example.com' })
+  t.is(result.detected, false)
+  t.is(result.provider, null)
+})
+
+test('linkedin (no antibot without status 999)', t => {
+  const headers = {
+    'x-li-fabric': 'prod-lor1',
+    'set-cookie': 'other=value; Max-Age=5'
+  }
+  const result = isAntibot({ headers, statusCode: 200 })
+  t.is(result.detected, false)
+  t.is(result.provider, null)
+})
+
 const BAIDU_CHALLENGE =
   "<!DOCTYPE html><html lang=\"en\"><head><title>百度安全验证</title></head><body></body><!--loadScript--><script>var biocFacadePath='/pages/BiocFacade.js';var bootstrapPath='/pages/bfe_captcha.js';</script></html>"
 
@@ -2758,20 +2774,41 @@ test('baidu (no false positive: a 403 that is not the challenge)', t => {
   t.is(result.detected, false)
 })
 
-test('linkedin (status 999 ignored for non-linkedin url)', t => {
-  const result = isAntibot({ statusCode: 999, url: 'https://example.com' })
-  t.is(result.detected, false)
-  t.is(result.provider, null)
+test('baidu (the redirect from search to the captcha, whatever it answers)', t => {
+  for (const url of [
+    'https://bioc-static.cdn.bcebos.com/pages/ds_svcp.html?logid=11006284981220902891&backurl=https%3A%2F%2Fwww.baidu.com%2Fs%3Fwd%3Djava',
+    'https://bioc-static.cdn.bcebos.com/pages/ds_svcp.html',
+    'http://bioc-static.cdn.bcebos.com/pages/ds_svcp.html#retry',
+    'https://wappass.baidu.com/static/captcha/tuxing_v2.html?&logid=10896882015041422870&backurl=https%3A%2F%2Fm.baidu.com%2Fs%3Fword%3Djava',
+    'http://wappass.baidu.com/static/captcha/tuxing.html'
+  ]) {
+    for (const statusCode of [200, 403]) {
+      const result = isAntibot({ url, html: '', statusCode })
+      t.is(result.provider, 'baidu', url)
+      t.is(result.detection, 'url', url)
+      t.is(result.technique, 'captcha', url)
+    }
+  }
 })
 
-test('linkedin (no antibot without status 999)', t => {
-  const headers = {
-    'x-li-fabric': 'prod-lor1',
-    'set-cookie': 'other=value; Max-Age=5'
+test('baidu (a URL that only resembles the captcha is not it)', t => {
+  for (const url of [
+    'https://www.baidu.com/s?wd=https://wappass.baidu.com/static/captcha/tuxing_v2.html',
+    'https://www.baidu.com/s?wd=https://bioc-static.cdn.bcebos.com/pages/ds_svcp.html',
+    'https://wappass.baidu.com/passport/?login',
+    'https://example.com/static/captcha/tuxing_v2.html',
+    'https://wappassXbaidu.com/static/captcha/tuxing_v2.html',
+    'https://wappass.baiduXcom/static/captcha/tuxing_v2.html',
+    'https://bucket.cdn.bcebos.com/pages/ds_svcp.html',
+    'https://bioc-staticXcdn.bcebos.com/pages/ds_svcp.html',
+    'https://bioc-static.cdnXbcebos.com/pages/ds_svcp.html',
+    'https://bioc-static.cdn.bcebosXcom/pages/ds_svcp.html',
+    'https://bioc-static.cdn.bcebos.com/pages/ds_svcpXhtml',
+    'https://bioc-static.cdn.bcebos.com/pages/ds_svcp.html.map',
+    'https://bioc-static.cdn.bcebos.com/pages/BiocFacade.js'
+  ]) {
+    t.is(isAntibot({ url, statusCode: 200 }).detected, false, url)
   }
-  const result = isAntibot({ headers, statusCode: 200 })
-  t.is(result.detected, false)
-  t.is(result.provider, null)
 })
 
 test('instagram (login page redirect)', t => {
