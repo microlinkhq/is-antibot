@@ -1536,7 +1536,7 @@
       "name": "tumblr",
       "label": "Tumblr",
       "category": "platform",
-      "description": "Tumblr answers some blogs with a 403 page titled “Checking your browser...” that asks the browser for a proof of work before it shows the blog. A blog on its own domain gets the same page.",
+      "description": "Tumblr can answer its own site or a blog with a 403 page titled “Checking your browser...” that asks the browser for a proof of work before it shows the content. A blog on its own domain gets the same page.",
       "detections": [
         {
           "type": "html",
@@ -1544,7 +1544,7 @@
           "statusCodes": [403],
           "rules": [
             {
-              "regex": "\\bsrc=\"(?:https?://[^\"/\\s]{1,253})?/__challenge/challenge\\.js"
+              "regex": "src=\"(?:https?://[^\"/]+)?/__challenge/challenge\\.js"
             }
           ]
         }

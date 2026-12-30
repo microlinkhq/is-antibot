@@ -2625,47 +2625,55 @@ const YEWTU_CAPTCHA =
 const loadYewtuChallenge = () =>
   loadFixture(path.join(__dirname, '../providers/yewtu/failed.json'))
 
-const TUMBLR_CHALLENGE =
-  '<!DOCTYPE html><title>Checking your browser...</title><p>We need to check you\'re not a robot before you can enter this site.</p><script src="/__challenge/probes.js?v=c3301fdb5ac5"></script><script>window.HASHCASH_CONFIG={prefix:"0000",minTime:1500};</script><script src="/__challenge/challenge.js?v=4a69ae8e84c5"></script>'
+const loadTumblrChallenge = () =>
+  loadFixture(path.join(__dirname, '../providers/tumblr/failed.json'))
 
-for (const [form, html] of [
-  ['relative', TUMBLR_CHALLENGE],
-  [
-    'absolute',
-    TUMBLR_CHALLENGE.replaceAll(
-      '"/__challenge/',
-      '"https://staff.tumblr.com/__challenge/'
+test('tumblr (browser check)', async t => {
+  const result = isAntibot(await loadTumblrChallenge())
+  t.is(result.provider, 'tumblr')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'javascript')
+})
+
+test('tumblr (browser check with absolute URLs)', async t => {
+  const challenge = await loadTumblrChallenge()
+  for (const origin of ['https://staff.tumblr.com', 'http://example.com']) {
+    const html = challenge.html.replaceAll(
+      'src="/__challenge/',
+      `src="${origin}/__challenge/`
     )
-  ]
-]) {
-  test(`tumblr (challenge with ${form} URLs)`, t => {
-    const result = isAntibot({
-      url: 'https://staff.tumblr.com/',
-      statusCode: 403,
-      html
-    })
-    t.is(result.provider, 'tumblr')
-    t.is(result.detection, 'html')
-    t.is(result.technique, 'javascript')
-  })
-}
+    t.not(html, challenge.html)
+    const result = isAntibot({ ...challenge, url: `${origin}/`, html })
+    t.is(result.provider, 'tumblr', origin)
+    t.is(result.technique, 'javascript', origin)
+  }
+})
 
-test('tumblr (no false positive: the same markup on a 200)', t => {
+test('tumblr (the same page on a 200 is not a block)', async t => {
   const result = isAntibot({
-    url: 'https://staff.tumblr.com/',
-    statusCode: 200,
-    html: TUMBLR_CHALLENGE
+    ...(await loadTumblrChallenge()),
+    statusCode: 200
   })
   t.is(result.detected, false)
 })
 
-test('tumblr (no false positive: a 403 that is not the challenge)', t => {
-  const result = isAntibot({
-    url: 'https://staff.tumblr.com/',
-    statusCode: 403,
-    html: '<html><head><title>Forbidden</title></head><body>This blog is private.</body></html>'
-  })
-  t.is(result.detected, false)
+test('tumblr (a 403 that does not load the challenge is not a block)', t => {
+  for (const markup of [
+    '<p>This blog is private.</p>',
+    '<p>/__challenge/challenge.js</p>',
+    '<p>https://staff.tumblr.com/__challenge/challenge.js</p>',
+    '<script src="/__challenge/challenge-js"></script>',
+    '<script src="https:///__challenge/challenge.js"></script>',
+    '<script src="https://staff.tumblr.com/mirror/__challenge/challenge.js"></script>',
+    '<img src="https://staff.tumblr.com" title="/__challenge/challenge.js">'
+  ]) {
+    const result = isAntibot({
+      html: `<html><body>${markup}</body></html>`,
+      statusCode: 403,
+      url: 'https://staff.tumblr.com/'
+    })
+    t.is(result.detected, false, markup)
+  }
 })
 
 test('yewtu (browser check)', async t => {
