@@ -2726,6 +2726,38 @@ test('linkedin (status 999)', t => {
   t.is(result.detection, 'statusCode')
 })
 
+const BAIDU_CHALLENGE =
+  "<!DOCTYPE html><html lang=\"en\"><head><title>百度安全验证</title></head><body></body><!--loadScript--><script>var biocFacadePath='/pages/BiocFacade.js';var bootstrapPath='/pages/bfe_captcha.js';</script></html>"
+
+test('baidu (security captcha)', t => {
+  const result = isAntibot({
+    url: 'https://baike.baidu.com/item/Java/85979',
+    statusCode: 403,
+    html: BAIDU_CHALLENGE
+  })
+  t.is(result.provider, 'baidu')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'captcha')
+})
+
+test('baidu (no false positive: the same markup on a 200)', t => {
+  const result = isAntibot({
+    url: 'https://baike.baidu.com/item/Java/85979',
+    statusCode: 200,
+    html: BAIDU_CHALLENGE
+  })
+  t.is(result.detected, false)
+})
+
+test('baidu (no false positive: a 403 that is not the challenge)', t => {
+  const result = isAntibot({
+    url: 'https://baike.baidu.com/item/Java/85979',
+    statusCode: 403,
+    html: '<html><head><title>403 Forbidden</title></head><body>Forbidden</body></html>'
+  })
+  t.is(result.detected, false)
+})
+
 test('linkedin (status 999 ignored for non-linkedin url)', t => {
   const result = isAntibot({ statusCode: 999, url: 'https://example.com' })
   t.is(result.detected, false)

@@ -1739,6 +1739,24 @@
       ]
     },
     {
+      "name": "baidu",
+      "label": "Baidu",
+      "category": "platform",
+      "description": "Baidu answers its encyclopedia and its forums with a 403 page titled “百度安全验证”. The page is empty until its script loads a captcha.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "captcha",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "contains": "/pages/bfe_captcha.js"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "zhihu",
       "label": "Zhihu",
       "category": "platform",
