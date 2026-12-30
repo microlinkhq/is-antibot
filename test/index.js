@@ -2876,32 +2876,38 @@ test('baidu (no false positive: a 403 that is not the challenge)', t => {
   t.is(result.detected, false)
 })
 
-const baiduBrowserCheck = src =>
-  `<!DOCTYPE html><html lang="zh-CN"><head><title>百度百科</title><script>window.__PARIS_CHALLENGE_START__ = (function () { return Date.now() })();window.__CHALLENGE_CONFIG__ = { sid: '2020' };</script></head><body><script src="${src}"></script></body></html>`
+test('baidu (the browser check of its encyclopedia, on any status)', t => {
+  for (const spacing of ['\n        ', '']) {
+    for (const statusCode of [200, 403]) {
+      const label = `${statusCode} ${JSON.stringify(spacing)}`
+      const equals = spacing ? ' = ' : '='
+      const result = isAntibot({
+        url: 'https://baike.baidu.com/item/JavaScript/321142',
+        statusCode,
+        html: `<!DOCTYPE html><html lang="zh-CN"><head><title>百度百科</title><script>${spacing}window.__PARIS_CHALLENGE_START__${equals}(function () { return Date.now() })();</script></head><body></body></html>`
+      })
+      t.is(result.provider, 'baidu', label)
+      t.is(result.detection, 'html', label)
+      t.is(result.technique, 'javascript', label)
+    }
+  }
+})
 
-test('baidu (the browser check of its encyclopedia, answered with a 200)', t => {
-  for (const src of [
-    'https://bkssl.bdimg.com/resource/common/antispam/middle/paris.min.js',
-    '/resource/common/antispam/middle/paris.min.js'
+test('baidu (an article that quotes the browser check is not it)', t => {
+  for (const quote of [
+    '__PARIS_CHALLENGE_START__',
+    'window.__PARIS_CHALLENGE_START__ = Date.now()',
+    '&lt;script&gt;window.__PARIS_CHALLENGE_START__ = Date.now()',
+    '<script>console.log(window.__PARIS_CHALLENGE_START__)</script>',
+    '<script>window.__PARIS_CHALLENGE_START__</script>'
   ]) {
     const result = isAntibot({
       url: 'https://baike.baidu.com/item/JavaScript/321142',
       statusCode: 200,
-      html: baiduBrowserCheck(src)
+      html: `<html><head><title>JavaScript_百度百科</title></head><body><code>${quote}</code></body></html>`
     })
-    t.is(result.provider, 'baidu', src)
-    t.is(result.detection, 'html', src)
-    t.is(result.technique, 'javascript', src)
+    t.is(result.detected, false, quote)
   }
-})
-
-test('baidu (an article that names the browser check is not it)', t => {
-  const result = isAntibot({
-    url: 'https://baike.baidu.com/item/JavaScript/321142',
-    statusCode: 200,
-    html: '<html><head><title>JavaScript_百度百科</title></head><body><code>__PARIS_CHALLENGE_START__</code> paris.min.js</body></html>'
-  })
-  t.is(result.detected, false)
 })
 
 test('baidu (the redirect from search to the captcha, whatever it answers)', t => {
