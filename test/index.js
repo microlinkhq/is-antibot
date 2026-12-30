@@ -219,6 +219,14 @@ test('akamai (a page that holds the proof of work page as text is not a challeng
   }
 })
 
+test('akamai (a page with the proof of work page in a text field is not a challenge)', t => {
+  const field = `<textarea><body>${AKAMAI_PROOF_OF_WORK}</body></textarea>`
+  for (const aside of ['', '<!-- aside -->', '<script></script>']) {
+    const html = `<html><head>${aside}</head><body>${aside}${field}</body></html>`
+    t.is(isAntibot({ statusCode: 200, html }).detected, false, html)
+  }
+})
+
 test('akamai (an article that quotes the proof of work page is not a challenge)', t => {
   const quoted = `<body>${AKAMAI_PROOF_OF_WORK}</body>`
     .replaceAll('<', '&lt;')
