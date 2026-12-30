@@ -52,6 +52,7 @@ declare namespace isAntibot {
     | 'facebook'
     | 'youtube'
     | 'amazon'
+    | 'newgrounds'
     | 'anubis'
     | 'fullstory-challenge'
     | 'aws-waf'
