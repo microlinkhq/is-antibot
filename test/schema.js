@@ -321,3 +321,25 @@ test('unlessHtml lists at least one non-empty text', t => {
     '$.detections[0].unlessHtml[0] should be at least 1 characters'
   ])
 })
+
+test('regex rule sets metaRefresh or unlessOpenGraph, not both', t => {
+  const provider = options =>
+    validateProvider({
+      name: 'acme',
+      label: 'Acme',
+      category: 'antibot',
+      detections: [
+        {
+          type: 'html',
+          technique: 'waf',
+          rules: [{ regex: 'wall', ...options }]
+        }
+      ]
+    })
+
+  t.deepEqual(provider({ metaRefresh: true }), [])
+  t.deepEqual(provider({ unlessOpenGraph: true }), [])
+  t.deepEqual(provider({ metaRefresh: true, unlessOpenGraph: true }), [
+    '$.detections[0].rules[0] should match exactly one schema in oneOf'
+  ])
+})

@@ -315,6 +315,7 @@
       "type": "object",
       "description": "Regex match against html or url (depending on detection type).",
       "required": ["regex"],
+      "not": { "type": "object", "required": ["metaRefresh", "unlessOpenGraph"] },
       "additionalProperties": false,
       "properties": {
         "regex": {
