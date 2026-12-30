@@ -2654,18 +2654,17 @@ for (const [name, path, technique, loadHtml] of [
 ]) {
   test(`yewtu (${name} with absolute URLs)`, async t => {
     const relative = await loadHtml()
-    const html = relative.replaceAll(
-      path,
-      path.replace('/', 'https://yewtu.be/')
-    )
-    t.not(html, relative)
-    const result = isAntibot({
-      html,
-      statusCode: 200,
-      url: 'https://yewtu.be/embed/4R-LpefntIQ'
-    })
-    t.is(result.provider, 'yewtu')
-    t.is(result.technique, technique)
+    for (const origin of ['https://yewtu.be', 'http://yewtu.be']) {
+      const html = relative.replaceAll(path, path.replace('/', `${origin}/`))
+      t.not(html, relative)
+      const result = isAntibot({
+        html,
+        statusCode: 200,
+        url: 'https://yewtu.be/embed/4R-LpefntIQ'
+      })
+      t.is(result.provider, 'yewtu', origin)
+      t.is(result.technique, technique, origin)
+    }
   })
 }
 
@@ -2694,6 +2693,26 @@ test('yewtu (a page that only mentions the challenge paths is not a block)', t =
       url: 'https://yewtu.be/watch?v=4R-LpefntIQ'
     })
     t.is(result.detected, false, mention)
+  }
+})
+
+test('yewtu (an attribute that points somewhere else is not a block)', t => {
+  for (const attribute of [
+    'src="https://yewtu.be/mirror/antibot/assets/js-challenge.js"',
+    'src="https://yewtu.be" title="/antibot/assets/js-challenge.js"',
+    'src="https:///antibot/assets/js-challenge.js"',
+    'src="/antibot/assets/js-challenge-js"',
+    'action="https://yewtu.be/mirror/antibot/api/captcha/verify"',
+    'action="https://yewtu.be" title="/antibot/api/captcha/verify"',
+    'action="https:///antibot/api/captcha/verify"',
+    'action="/antibot/api/captcha/verify-email"'
+  ]) {
+    const result = isAntibot({
+      html: `<html><body><form ${attribute}></form></body></html>`,
+      statusCode: 200,
+      url: 'https://yewtu.be/watch?v=4R-LpefntIQ'
+    })
+    t.is(result.detected, false, attribute)
   }
 })
 
