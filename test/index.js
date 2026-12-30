@@ -3754,6 +3754,60 @@ test('youtube (a localized sign-in wall without a private video is a wall)', t =
   }
 })
 
+const youtubeSignInScreen = ({ reason, stateEntityStoreKey = '', skip = '' }) =>
+  youtubeWatchPage(
+    `{"status":"LOGIN_REQUIRED","reason":"${reason}","errorScreen":{"playerInterstitialRenderer":{` +
+      `"content":{"interstitialViewModel":{"title":{"content":"${reason}"},` +
+      '"loggingDirectives":{"trackingParams":"CAEQ4NYU","visibility":{"types":"12"}}}},' +
+      `"stateEntityStoreKey":"${stateEntityStoreKey}"}}${skip},"contextParams":"Q0FFU0FnZ0I="}`
+  )
+
+const SHORT_STATE_KEY = 'EhlFb2tiYVlEcEd0b0xPR0lOX1JFUVVJUkVEILsDKAE%3D'
+
+const BOT_CHECK_SKIP =
+  ',"skip":{"playabilityErrorSkipConfig":{"skipOnPlayabilityError":false}}'
+
+const isYoutubeWall = html =>
+  isAntibot({
+    html,
+    url: 'https://www.youtube.com/watch?v=EokbaYDpGto',
+    statusCode: 200
+  }).detected
+
+test('youtube (a video that needs a sign-in is not a wall in any language)', t => {
+  for (const reason of [
+    'Please sign in',
+    'Inicia sesión',
+    'Bitte melde dich an.',
+    'ログインしてください。'
+  ]) {
+    for (const stateEntityStoreKey of ['', SHORT_STATE_KEY]) {
+      t.false(
+        isYoutubeWall(youtubeSignInScreen({ reason, stateEntityStoreKey })),
+        reason
+      )
+    }
+  }
+})
+
+test('youtube (the bot check with the same screen is a wall in any language)', t => {
+  for (const reason of [
+    'Sign in to confirm you’re not a bot',
+    'Inicia sesión para confirmar que no eres un bot',
+    'Melde dich an, damit wir sehen, dass du kein Bot bist',
+    'ログインして bot ではないことを確認してください'
+  ]) {
+    for (const stateEntityStoreKey of ['', SHORT_STATE_KEY]) {
+      const html = youtubeSignInScreen({
+        reason,
+        stateEntityStoreKey,
+        skip: BOT_CHECK_SKIP
+      })
+      t.true(isYoutubeWall(html), reason)
+    }
+  }
+})
+
 test('youtube (only an error alert or a rendered results list clears the wall)', t => {
   for (const data of [
     '{"preloadMessageNames":["alertRenderer","microformatDataRenderer"]}',
