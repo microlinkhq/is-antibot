@@ -1,3 +1,10 @@
+## 2.14.8 (2026-12-30)
+
+### Bug Fixes
+
+* **automattic:** detect the browser check ([#149](https://github.com/microlinkhq/is-antibot/issues/149)) ([4847582](https://github.com/microlinkhq/is-antibot/commit/4847582dd3fb275e38fa9a4a79252eee6607b0a3))
+* **youtube:** a video that needs a sign-in is not the bot wall ([#153](https://github.com/microlinkhq/is-antibot/issues/153)) ([3e0eaab](https://github.com/microlinkhq/is-antibot/commit/3e0eaabc30e12f0ff4229418ab47132e7a9a496f))
+
 ## 2.14.7 (2026-12-30)
 
 ### Bug Fixes
