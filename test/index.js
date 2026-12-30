@@ -3496,6 +3496,34 @@ test('youtube (a playlist nobody can view is not a wall)', t => {
   t.is(isAntibot({ html, url, statusCode: 200 }).detected, false)
 })
 
+const youtubeHashtagPage = videos =>
+  `<title> - YouTube</title><script>var ytInitialData = {"contents":{"twoColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"content":{"richGridRenderer":{"contents":[${videos}],"targetId":"browse-feedFEhashtag"}}}}]}},"header":{"pageHeaderRenderer":{"pageTitle":"#cooking"}}}</script>`
+
+test('youtube (a hashtag page is served under the bare YouTube title)', t => {
+  for (const [url, videos] of [
+    [
+      'https://www.youtube.com/hashtag/cooking',
+      '{"richItemRenderer":{"content":{"videoRenderer":{"videoId":"0MJYtJsRpgA"}}}}'
+    ],
+    ['https://www.youtube.com/hashtag/zzqxjvkwpy83719xq', '']
+  ]) {
+    const html = youtubeHashtagPage(videos)
+    t.is(isAntibot({ url, html, statusCode: 200 }).detected, false, url)
+  }
+})
+
+test('youtube (a bot check that links a hashtag is a wall)', t => {
+  const html =
+    '<title> - YouTube</title><script>var ytInitialPlayerResponse = {"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm you’re not a bot"}};var ytInitialData = {"navigationEndpoint":{"commandMetadata":{"webCommandMetadata":{"url":"/hashtag/cooking"}},"browseEndpoint":{"browseId":"FEhashtag"}}}</script>'
+  const result = isAntibot({
+    html,
+    statusCode: 200,
+    url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'youtube')
+})
+
 test('youtube (empty title in html)', t => {
   const html =
     '<!DOCTYPE html><html><head><title> - YouTube</title></head><body><ytd-app disable-upgrade="true"></ytd-app></body></html>'
