@@ -58,7 +58,7 @@ declare namespace isAntibot {
     | 'weibo'
     | 'dribbble'
     | 'douban'
-    | 'tumblr'
+    | 'automattic'
     | 'yewtu'
     | 'elsevier'
     | 'cloudfront'

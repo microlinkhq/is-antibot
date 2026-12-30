@@ -2625,18 +2625,18 @@ const YEWTU_CAPTCHA =
 const loadYewtuChallenge = () =>
   loadFixture(path.join(__dirname, '../providers/yewtu/failed.json'))
 
-const loadTumblrChallenge = () =>
-  loadFixture(path.join(__dirname, '../providers/tumblr/failed.json'))
+const loadAutomatticChallenge = () =>
+  loadFixture(path.join(__dirname, '../providers/automattic/failed.json'))
 
-test('tumblr (browser check)', async t => {
-  const result = isAntibot(await loadTumblrChallenge())
-  t.is(result.provider, 'tumblr')
+test('automattic (browser check)', async t => {
+  const result = isAntibot(await loadAutomatticChallenge())
+  t.is(result.provider, 'automattic')
   t.is(result.detection, 'html')
   t.is(result.technique, 'javascript')
 })
 
-test('tumblr (browser check with absolute URLs)', async t => {
-  const challenge = await loadTumblrChallenge()
+test('automattic (browser check with absolute URLs)', async t => {
+  const challenge = await loadAutomatticChallenge()
   for (const origin of ['https://staff.tumblr.com', 'http://example.com']) {
     const html = challenge.html.replaceAll(
       'src="/__challenge/',
@@ -2644,20 +2644,27 @@ test('tumblr (browser check with absolute URLs)', async t => {
     )
     t.not(html, challenge.html)
     const result = isAntibot({ ...challenge, url: `${origin}/`, html })
-    t.is(result.provider, 'tumblr', origin)
+    t.is(result.provider, 'automattic', origin)
     t.is(result.technique, 'javascript', origin)
   }
 })
 
-test('tumblr (the same page on a 200 is not a block)', async t => {
+test('automattic (a site that is not on Tumblr)', async t => {
+  const challenge = await loadAutomatticChallenge()
+  const result = isAntibot({ ...challenge, url: 'https://fourweekmba.com/' })
+  t.is(result.provider, 'automattic')
+  t.is(result.technique, 'javascript')
+})
+
+test('automattic (the same page on a 200 is not a block)', async t => {
   const result = isAntibot({
-    ...(await loadTumblrChallenge()),
+    ...(await loadAutomatticChallenge()),
     statusCode: 200
   })
   t.is(result.detected, false)
 })
 
-test('tumblr (a 403 that does not load the challenge is not a block)', t => {
+test('automattic (a 403 that does not load the challenge is not a block)', t => {
   for (const markup of [
     '<p>This blog is private.</p>',
     '<p>/__challenge/challenge.js</p>',
