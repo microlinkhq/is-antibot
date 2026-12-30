@@ -4498,6 +4498,81 @@ test('akamai (forum post quoting the access denied error is not a block)', t => 
   )
 })
 
+const AKAMAI_CUSTOM_DENIALS = {
+  dutch:
+    '<html lang="nl-NL"><head><title>bol</title></head><body><h1>Toegang geblokkeerd</h1><p>0.98c82c17.1798528655.f43836d</p></body></html>',
+  portuguese:
+    '<html lang="pt-BR"><head><title>Magazine Luiza | Não é possível acessar a página</title></head><body><p>ID: <span id="error-id">0.5571060.1798586206.45d3ff7c</span></p></body></html>',
+  'inside a sentence':
+    '<html><head><title>Planned maintenance</title></head><body><p>Reference number:0.18571060.1798586206.12e61918</p></body></html>'
+}
+
+test('akamai (a 403 in the words of the site that prints the akamai reference)', t => {
+  for (const [name, html] of Object.entries(AKAMAI_CUSTOM_DENIALS)) {
+    const result = isAntibot({ html, statusCode: 403 })
+    t.is(result.detected, true, name)
+    t.is(result.provider, 'akamai', name)
+    t.is(result.detection, 'html', name)
+    t.is(result.technique, 'waf', name)
+  }
+})
+
+test('akamai (every shape of a reference a 403 prints)', t => {
+  const references = [
+    '18.dd6c1402.1798319449.6680d934',
+    '102.dd6c1402.1798319449.6680d934',
+    '0.98c82c.1798528655.f438',
+    '0.98C82C17.1798528655.F43836D',
+    '0&#46;98c82c17&#46;1798528655&#46;f43836d',
+    'Your reference is 0.98c82c17.1798528655.f43836d.',
+    'Ref.0.98c82c17.1798528655.f43836d',
+    'https://errors.edgesuite.net/0.98c82c17.1798528655.f43836d'
+  ]
+  for (const reference of references) {
+    const html = `<html><head><title>bol</title></head><body><p>${reference}</p></body></html>`
+    t.is(isAntibot({ html, statusCode: 403 }).provider, 'akamai', reference)
+  }
+})
+
+test('akamai (a page that quotes a reference is not a block)', t => {
+  for (const [name, html] of Object.entries(AKAMAI_CUSTOM_DENIALS)) {
+    for (const statusCode of [200, 404, 503]) {
+      t.is(isAntibot({ html, statusCode }).detected, false, name)
+    }
+  }
+})
+
+test('akamai (a custom denial of an expired signed URL is the origin refusing)', t => {
+  const headers = { 'x-failure-reason': 'failure-expired' }
+  const html = AKAMAI_CUSTOM_DENIALS.dutch
+  t.is(isAntibot({ html, headers, statusCode: 403 }).detected, false)
+})
+
+test('akamai (dotted numbers of a 403 that are not a reference)', t => {
+  const numbers = [
+    '10.0.0.1',
+    '1.7985286.1798528655.12',
+    '0.98c82c17.2798528655.f43836d',
+    '0.98c82c17.1798528655.f43836d.js',
+    'v0.98c82c17.1798528655.f43836d',
+    '1.0.98c82c17.1798528655.f43836d',
+    '1&#46;0&#46;98c82c17&#46;1798528655&#46;f43836d',
+    '0&#46;98c82c17&#46;1798528655&#46;f43836d&#46;js',
+    '1000.98c82c17.1798528655.f43836d',
+    '0.98c82.1798528655.f43836d',
+    '0.98c82c171.1798528655.f43836d',
+    '0.98c82c17.179852865.f43836d',
+    '0.98c82c17.17985286551.f43836d',
+    '0.98c82c17.1798528655.f43',
+    '0.98c82c17.1798528655.f43836d12',
+    'GA1.2.1234567890.1798528655'
+  ]
+  for (const number of numbers) {
+    const html = `<html><head><title>403 Forbidden</title></head><body><p>${number}</p></body></html>`
+    t.is(isAntibot({ html, statusCode: 403 }).detected, false, number)
+  }
+})
+
 test('akamai (an IPv4 address is not an akamai reference)', t => {
   const html =
     "<html><head><title>Access Denied</title></head><body><p>You don't have permission to access this folder. Please contact IT and quote Reference: 10.0.0.1</p></body></html>"
@@ -5252,7 +5327,7 @@ test('akamai (a body style or attribute with 1000 < still matches, 1001 does not
     `<BODY data-a="${'<'.repeat(1000)}">`
   ]) {
     t.is(
-      isAntibot({ html: page(open), statusCode: 403 }).provider,
+      isAntibot({ html: page(open), statusCode: 200 }).provider,
       'akamai',
       open
     )
@@ -5261,7 +5336,7 @@ test('akamai (a body style or attribute with 1000 < still matches, 1001 does not
     `<BODY><style>${'<'.repeat(1001)}</style>`,
     `<BODY data-a="${'<'.repeat(1001)}">`
   ]) {
-    t.false(isAntibot({ html: page(open), statusCode: 403 }).detected, open)
+    t.false(isAntibot({ html: page(open), statusCode: 200 }).detected, open)
   }
 })
 
