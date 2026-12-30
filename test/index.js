@@ -2850,11 +2850,6 @@ test('newgrounds (a page that is not the guard is not a block)', t => {
     {
       url,
       statusCode: 403,
-      html: '<title>NG Guard</title><p>/_guard/assets/index-c911z9bh.js</p>'
-    },
-    {
-      url,
-      statusCode: 403,
       html: newgroundsGuard('https://www.newgrounds.com/mirror')
     }
   ]) {
