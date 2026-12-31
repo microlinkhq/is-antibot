@@ -798,7 +798,7 @@
           "technique": "captcha",
           "rules": [
             {
-              "regex": "<base href=\"https://www\\.google\\.com/recaptcha/challengepage/?\">"
+              "regex": "^\\s*(?:(?=(<!--(?:-?>|[^]*?--!?>)))\\1\\s*){0,20}(?:<!doctype[^<>]{0,200}>\\s*)?(?:<html(?:[\\s/][^<>]*)?>\\s*)?(?:<head(?:[\\s/][^<>]*)?>\\s*)?<base(?=[\\s/])(?:[^<>\"']|\"[^\"]*\"|'[^']*'){0,200}?[\\s/]href\\s*=\\s*[\"']?https://www\\.google\\.com/recaptcha/challengepage/?(?=[\"'\\s>])"
             }
           ]
         },
@@ -1878,7 +1878,7 @@
           "statusCodes": [403],
           "rules": [
             {
-              "regex": "<script src=\"(?:https?://[^\"/]+)?/\\.azwaf/jsc/challenge\\."
+              "regex": "<script(?:[\\s/][^<>]*)?[\\s/]src\\s*=\\s*[\"']?(?:(?:https?:)?//[^\\s\"'<>/]+)?/\\.azwaf/jsc/challenge\\."
             }
           ]
         }
@@ -1896,7 +1896,7 @@
           "statusCodes": [403],
           "rules": [
             {
-              "contains": "_jsc_ch_conf="
+              "regex": "_jsc_ch_conf\\s*="
             }
           ]
         }
@@ -1914,7 +1914,7 @@
           "statusCodes": [403],
           "rules": [
             {
-              "regex": "\\sid=[\"']notice-jiasule[\"']"
+              "regex": "\\sid\\s*=\\s*[\"']?notice-jiasule(?=[\"'\\s>])"
             }
           ]
         }

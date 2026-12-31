@@ -6068,9 +6068,26 @@ const VENDOR_BLOCK_PAGES = [
     'javascript',
     AZURE_CHALLENGE.replace('src="', 'src="https://www.ed.gov')
   ],
+  [
+    'azure-waf',
+    'javascript',
+    AZURE_CHALLENGE.replace('src="', 'src="//www.ed.gov')
+  ],
+  [
+    'azure-waf',
+    'javascript',
+    "<script defer src = '/.azwaf/jsc/challenge.a.js'></script>"
+  ],
+  [
+    'azure-waf',
+    'javascript',
+    '<script/src=/.azwaf/jsc/challenge.a.js></script>'
+  ],
   ['wangsu', 'javascript', WANGSU_CHALLENGE],
+  ['wangsu', 'javascript', WANGSU_CHALLENGE.replace('conf=', 'conf = ')],
   ['knownsec', 'waf', KNOWNSEC_BLOCK],
-  ['knownsec', 'waf', KNOWNSEC_BLOCK.replaceAll("'", '"')]
+  ['knownsec', 'waf', KNOWNSEC_BLOCK.replaceAll("'", '"')],
+  ['knownsec', 'waf', '<div id = notice-jiasule></div>']
 ]
 
 test('azure-waf, wangsu and knownsec (the block page on a 403)', t => {
@@ -6120,17 +6137,38 @@ test('azure-waf (a page that shows the challenge script as text is not one)', t 
   t.is(isAntibot({ html, statusCode: 403 }).detected, false)
 })
 
+const RECAPTCHA_URL = 'https://www.google.com/recaptcha/challengepage/'
+const RECAPTCHA_BASE = `<base href="${RECAPTCHA_URL}">`
+const RECAPTCHA_TITLE = '<title>Checking your browser - reCAPTCHA</title>'
+
 test('recaptcha (the challenge page of Google on a 200)', t => {
-  const html =
-    '<head><base href="https://www.google.com/recaptcha/challengepage/"><title>Checking your browser - reCAPTCHA</title></head>'
-  const result = isAntibot({ html, statusCode: 200 })
-  t.is(result.provider, 'recaptcha')
-  t.is(result.detection, 'html')
-  t.is(result.technique, 'captcha')
+  for (const html of [
+    `<head>${RECAPTCHA_BASE}${RECAPTCHA_TITLE}</head>`,
+    `<base href='${RECAPTCHA_URL}'>`,
+    `<base href=${RECAPTCHA_URL}>`,
+    `<base href="${RECAPTCHA_URL.slice(0, -1)}" />`,
+    `<base target="_top" data-note='a > b' href = "${RECAPTCHA_URL}">`,
+    `<base/href="${RECAPTCHA_URL}">`,
+    `\uFEFF <!-- a > b --> <!doctype html> <html lang="en" dir="ltr"> <head data-a> ${RECAPTCHA_BASE}${RECAPTCHA_TITLE}`
+  ]) {
+    const result = isAntibot({ html, statusCode: 200 })
+    t.is(result.provider, 'recaptcha', html)
+    t.is(result.detection, 'html', html)
+    t.is(result.technique, 'captcha', html)
+  }
 })
 
 test('recaptcha (a page about the challenge page is not one)', t => {
-  const html =
-    '<title>Checking your browser - reCAPTCHA</title><a href="https://www.google.com/recaptcha/challengepage/">docs</a>'
-  t.is(isAntibot({ html, statusCode: 200 }).detected, false)
+  for (const html of [
+    `${RECAPTCHA_TITLE}<a href="${RECAPTCHA_URL}">docs</a>`,
+    `<base href="${RECAPTCHA_URL}docs">`,
+    `<base data-href="${RECAPTCHA_URL}">`,
+    `<base title=' href=${RECAPTCHA_URL} '>`,
+    `<div data-sample='${RECAPTCHA_BASE}'></div>`,
+    `<!-- ${RECAPTCHA_BASE} -->`,
+    `<head><meta charset="utf-8"><script>const sample = '${RECAPTCHA_BASE}'</script>`,
+    `<body><pre>${RECAPTCHA_BASE}</pre>`
+  ]) {
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
+  }
 })
