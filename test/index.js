@@ -6179,6 +6179,7 @@ test('recaptcha (a page about the challenge page is not one)', t => {
     `${RECAPTCHA_TITLE}<a href="${RECAPTCHA_URL}">docs</a>`,
     `<base href="${RECAPTCHA_URL}docs">`,
     `<base data-href="${RECAPTCHA_URL}">`,
+    `<basefont href="${RECAPTCHA_URL}">`,
     `<base href="${RECAPTCHA_URL.replace('www.', '')}">`,
     `<base title=' href=${RECAPTCHA_URL} '>`,
     `<div data-sample='${RECAPTCHA_BASE}'></div>`,
