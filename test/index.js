@@ -4604,20 +4604,83 @@ test('ncbi (a page that is not the proof of work of a download is not detected)'
   for (const html of [
     '<title>Preparing to download ...</title><h1>Preparing to download ...</h1>',
     NCBI_DOWNLOAD.replace('pow.init(', 'pow.stop('),
+    NCBI_DOWNLOAD.replace('pow.init(POW_CHALLENGE', 'pow.init(challenge'),
+    NCBI_DOWNLOAD.replace('"VwR3BGt3:OQ34m-LOYg67"', 'createChallenge()'),
+    NCBI_DOWNLOAD.replace('"4"', 'readDifficulty()'),
+    NCBI_DOWNLOAD.replace('const POW_CHALLENGE', '"use strict"; $&'),
     NCBI_DOWNLOAD.replace('const POW_CHALLENGE', 'const CHALLENGE'),
     NCBI_DOWNLOAD.replace('const POW_DIFFICULTY', 'const DIFFICULTY'),
-    NCBI_DOWNLOAD.replace(
-      '<script type="module">',
-      '<script type="text/plain">'
-    ),
-    NCBI_DOWNLOAD.replace(
-      '<script type="module">',
-      '<script type="module" src="/a.js">'
-    ),
     `<textarea>${NCBI_DOWNLOAD_SCRIPT}</textarea>`,
     `<pre>${NCBI_DOWNLOAD.replaceAll('<', '&lt;')}</pre>`
   ]) {
     t.is(isAntibot({ url, statusCode: 200, html }).detected, false, html)
+  }
+})
+
+const RUNNABLE_SCRIPT_TYPES = [
+  '',
+  'module',
+  'MoDuLe',
+  ' \t\n\f\rmodule \t\n\f\r',
+  'application/ecmascript',
+  'application/javascript',
+  'application/x-ecmascript',
+  'application/x-javascript',
+  'text/ecmascript',
+  'text/javascript',
+  'text/javascript1.0',
+  'text/javascript1.1',
+  'text/javascript1.2',
+  'text/javascript1.3',
+  'text/javascript1.4',
+  'text/javascript1.5',
+  'text/jscript',
+  'text/livescript',
+  'text/x-ecmascript',
+  'text/x-javascript'
+]
+
+const DATA_BLOCK_TYPES = [
+  ' ',
+  'text/plain',
+  'importmap',
+  'application/json',
+  'application/ld+json',
+  'modules',
+  'x-module',
+  '\u00a0module',
+  'module\u00a0',
+  'text/javascript; charset=utf-8',
+  'text/javascript1.6',
+  'application/jscript',
+  'application/javascript1.5'
+]
+
+const ncbiDownloadWith = attributes =>
+  isAntibot({
+    html: NCBI_DOWNLOAD.replaceAll(
+      '<script type="module">',
+      `<script${attributes}>`
+    )
+  }).detected
+
+test('an inlineScriptContains rule reads a script of a type the browser runs', t => {
+  for (const type of RUNNABLE_SCRIPT_TYPES) {
+    t.true(ncbiDownloadWith(` type="${type}"`), JSON.stringify(type))
+  }
+})
+
+test('an inlineScriptContains rule skips a data block and any other attribute', t => {
+  for (const type of DATA_BLOCK_TYPES) {
+    t.false(ncbiDownloadWith(` type="${type}"`), JSON.stringify(type))
+  }
+  for (const attributes of [
+    ' nomodule',
+    ' nonce="a"',
+    ' type="module" src="/a.js"',
+    ' type="module" nonce="a"'
+  ]) {
+    t.false(ncbiDownloadWith(attributes), attributes)
   }
 })
 
