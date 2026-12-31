@@ -4571,13 +4571,133 @@ test('an inlineScriptContains rule reads no other way', t => {
   })
 })
 
+const NCBI_DOWNLOAD_BODY = `
+    const POW_CHALLENGE = "VwR3BGt3:OQ34m-LOYg67"
+    const POW_DIFFICULTY = "4"
+    const POW_COOKIE_NAME = "cloudpmc-viewer-pow"
+    const POW_COOKIE_PATH = "/"
+    const POW_COOKIE_EXPIRATION = "0.208333"
+
+    window.ncbi.pmc.pow.init(POW_CHALLENGE, POW_DIFFICULTY, POW_COOKIE_NAME, POW_COOKIE_EXPIRATION, POW_COOKIE_PATH);
+`
+
+const NCBI_DOWNLOAD_SCRIPT = `<script type="module">${NCBI_DOWNLOAD_BODY}</script>`
+
+const NCBI_DOWNLOAD = `<title>Preparing to download ...</title><h1>Preparing to download ...</h1><script type="module" crossorigin="" src="https://cdn.ncbi.nlm.nih.gov/pmc/assets/pow-o51sQKbL.js"></script>${NCBI_DOWNLOAD_SCRIPT}`
+
+test('ncbi (the proof of work page of a PMC download)', t => {
+  const url = 'https://pmc.ncbi.nlm.nih.gov/articles/instance/1/bin/a.docx'
+  for (const html of [
+    NCBI_DOWNLOAD,
+    NCBI_DOWNLOAD.replaceAll('<script type="module">', '<script>'),
+    NCBI_DOWNLOAD.replaceAll('"\n', '";\n')
+  ]) {
+    const result = isAntibot({ url, statusCode: 200, html })
+    t.is(result.provider, 'ncbi')
+    t.is(result.detection, 'html')
+    t.is(result.technique, 'javascript')
+  }
+})
+
+test('ncbi (a page that is not the proof of work of a download is not detected)', t => {
+  const url = 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/'
+  for (const html of [
+    '<title>Preparing to download ...</title><h1>Preparing to download ...</h1>',
+    NCBI_DOWNLOAD.replace('pow.init(', 'pow.stop('),
+    NCBI_DOWNLOAD.replace('pow.init(POW_CHALLENGE', 'pow.init(challenge'),
+    NCBI_DOWNLOAD.replace('"VwR3BGt3:OQ34m-LOYg67"', 'createChallenge()'),
+    NCBI_DOWNLOAD.replace('"4"', 'readDifficulty()'),
+    NCBI_DOWNLOAD.replace('const POW_CHALLENGE', '"use strict"; $&'),
+    NCBI_DOWNLOAD.replace('const POW_CHALLENGE', 'const CHALLENGE'),
+    NCBI_DOWNLOAD.replace('const POW_DIFFICULTY', 'const DIFFICULTY'),
+    `<textarea>${NCBI_DOWNLOAD_SCRIPT}</textarea>`,
+    `<pre>${NCBI_DOWNLOAD.replaceAll('<', '&lt;')}</pre>`
+  ]) {
+    t.is(isAntibot({ url, statusCode: 200, html }).detected, false, html)
+  }
+})
+
+const RUNNABLE_SCRIPT_TYPES = [
+  '',
+  'module',
+  'MoDuLe',
+  ' \t\n\f\rtext/javascript \t\n\f\r',
+  'application/ecmascript',
+  'application/javascript',
+  'application/x-ecmascript',
+  'application/x-javascript',
+  'text/ecmascript',
+  'text/javascript',
+  'text/javascript1.0',
+  'text/javascript1.1',
+  'text/javascript1.2',
+  'text/javascript1.3',
+  'text/javascript1.4',
+  'text/javascript1.5',
+  'text/jscript',
+  'text/livescript',
+  'text/x-ecmascript',
+  'text/x-javascript'
+]
+
+const DATA_BLOCK_TYPES = [
+  ' ',
+  ' module',
+  'module ',
+  '\nmodule',
+  'text/plain',
+  'importmap',
+  'application/json',
+  'application/ld+json',
+  'modules',
+  'x-module',
+  '\u00a0module',
+  'module\u00a0',
+  'text/javascript; charset=utf-8',
+  'text/javascript10',
+  'text/javascript1.6',
+  'application/jscript',
+  'application/javascript1.5'
+]
+
+const ncbiDownloadWith = attributes =>
+  isAntibot({
+    html: NCBI_DOWNLOAD.replaceAll(
+      '<script type="module">',
+      `<script${attributes}>`
+    )
+  }).detected
+
+test('an inlineScriptContains rule reads a script of a type the browser runs', t => {
+  for (const type of RUNNABLE_SCRIPT_TYPES) {
+    t.true(ncbiDownloadWith(` type="${type}"`), JSON.stringify(type))
+  }
+})
+
+test('an inlineScriptContains rule skips a data block and any other attribute', t => {
+  for (const type of DATA_BLOCK_TYPES) {
+    t.false(ncbiDownloadWith(` type="${type}"`), JSON.stringify(type))
+  }
+  for (const attributes of [
+    ' nomodule',
+    ' nonce="a"',
+    ' type="module" src="/a.js"',
+    ' type="module" nonce="a"'
+  ]) {
+    t.false(ncbiDownloadWith(attributes), attributes)
+  }
+})
+
 test('ncbi (a hostile page is read in linear time)', t => {
   for (const html of [
     '<script>\nconst challengeId = "a";\n'.repeat(100000) + '"/_pow/solve"',
     '<script>' + ' '.repeat(3000000) + '"/_pow/solve"</script>',
     '"/_pow/solve"' + '<script></script>'.repeat(100000),
     '"/_pow/solve"' + '<!--'.repeat(500000),
-    '"/_pow/solve"' + '<a b="'.repeat(500000)
+    '"/_pow/solve"' + '<a b="'.repeat(500000),
+    `"/_pow/solve"<script type="text/javascript${' '.repeat(
+      3000000
+    )}x"></script>`
   ]) {
     const start = cpuMilliseconds()
     t.false(isAntibot({ html }).detected)

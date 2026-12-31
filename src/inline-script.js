@@ -4,13 +4,19 @@ const liveTags = require('./live-tags')
 
 const { SCRIPTING_CLOSINGS } = liveTags
 
+const RUNNABLE_TYPE =
+  /^(?:|module|[\t\n\f\r ]*(?:(?:text|application)\/(?:x-)?(?:java|ecma)script|text\/(?:javascript1\.[0-5]|jscript|livescript))[\t\n\f\r ]*)$/i
+
+const isPlainScript = ({ name, attributes }) =>
+  name === 'script' &&
+  (attributes.size === 0 ||
+    (attributes.size === 1 && RUNNABLE_TYPE.test(attributes.get('type'))))
+
 const hasInlineScript = (html, text, pattern) => {
   if (!html.includes(text)) return false
-  for (const { name, attributes, start, end } of liveTags(
-    html,
-    SCRIPTING_CLOSINGS
-  )) {
-    if (name !== 'script' || attributes.size > 0) continue
+  for (const tag of liveTags(html, SCRIPTING_CLOSINGS)) {
+    if (!isPlainScript(tag)) continue
+    const { start, end } = tag
     const openingEnd = html.indexOf('>', start)
     if (openingEnd === -1) continue
     const body = html.slice(openingEnd + 1, end)
