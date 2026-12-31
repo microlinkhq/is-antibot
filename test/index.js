@@ -4487,10 +4487,18 @@ const HOSTINGER_CHALLENGE =
 test('hostinger (js challenge html on any site)', t => {
   for (const html of [
     HOSTINGER_CHALLENGE,
-    HOSTINGER_CHALLENGE.replace('src="', 'src="https://example.com'),
-    HOSTINGER_CHALLENGE.replace('src="', 'src="//example.com'),
-    HOSTINGER_CHALLENGE.replace('<script', '<script defer data-id="1"'),
-    HOSTINGER_CHALLENGE.replace(/<title>.*<\/title>/, '')
+    HOSTINGER_CHALLENGE.replace(/<title>.*<\/title>/, ''),
+    '<script src="https://example.com/hcdn-cgi/jschallenge"></script>',
+    '<script src="http://example.com:8080/hcdn-cgi/jschallenge"></script>',
+    '<script src="//example.com/hcdn-cgi/jschallenge"></script>',
+    '<script src="/hcdn-cgi/jschallenge?v=1"></script>',
+    '<script src="/hcdn-cgi/jschallenge#a"></script>',
+    '<script src="\\hcdn-cgi\\jschallenge"></script>',
+    "<SCRIPT SRC = ' /hcdn-cgi/jschallenge '></SCRIPT>",
+    '<script src=/hcdn-cgi/jschallenge></script>',
+    '<script defer data-id="a<b>c"src="/hcdn-cgi/jschallenge"></script>',
+    '<script src="http://["></script><script src="/hcdn-cgi/jschallenge"></script>',
+    '<!-- a --><script>1</script><script src="/hcdn-cgi/jschallenge"></script>'
   ]) {
     for (const statusCode of [200, 403]) {
       const result = isAntibot({
@@ -4506,11 +4514,25 @@ test('hostinger (js challenge html on any site)', t => {
 })
 
 test('hostinger (a page that only mentions the challenge is not one)', t => {
+  const script = '<script src="/hcdn-cgi/jschallenge"></script>'
   for (const html of [
     '<title>Checking your browser before accessing</title>',
-    `<pre>${HOSTINGER_CHALLENGE.replaceAll('<', '&lt;')}</pre>`,
+    `<pre>${script.replaceAll('<', '&lt;')}</pre>`,
+    `<!-- ${script} -->`,
+    `<textarea>${script}</textarea>`,
+    `<template>${script}</template>`,
+    `<p title='${script}'></p>`,
+    '<script>const a = \'<script src="/hcdn-cgi/jschallenge">\'</script>',
+    '<script>const path = "/hcdn-cgi/jschallenge"</script>',
     '<a href="/hcdn-cgi/jschallenge">the challenge script</a>',
+    '<img src="/hcdn-cgi/jschallenge">',
+    '<script data-src="/hcdn-cgi/jschallenge"></script>',
     '<script data-note=\'src="/hcdn-cgi/jschallenge"\' src="/app.js"></script>',
+    '<script src="/app.js" src="/hcdn-cgi/jschallenge"></script>',
+    '<script src="/app.js?next=/hcdn-cgi/jschallenge"></script>',
+    '<script src="//example.com?/hcdn-cgi/jschallenge"></script>',
+    '<script src="data:/hcdn-cgi/jschallenge"></script>',
+    '<script src="/hcdn-cgi/jschallenge/"></script>',
     '<script src="/hcdn-cgi/jschallenge-docs.js"></script>',
     '<script src="/docs/hcdn-cgi/jschallenge"></script>'
   ]) {

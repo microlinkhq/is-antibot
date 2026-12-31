@@ -1671,14 +1671,14 @@
       "name": "hostinger",
       "label": "Hostinger",
       "category": "antibot",
-      "description": "Hostinger hCDN answers a page that runs a JavaScript challenge before it shows the site. The server: hcdn header is on every response of its CDN, so it is not a challenge.",
+      "description": "Hostinger hCDN answers a page that runs a JavaScript challenge before it shows the site. The server: hcdn header is on every response of its CDN, so it only counts on a 403 of vtforeignpolicy.com.",
       "detections": [
         {
           "type": "html",
           "technique": "javascript",
           "rules": [
             {
-              "regex": "<script(?=[\\s/])(?:[^<>\"']|\"[^\"<]*\"|'[^'<]*'){0,200}?[\\s/]src\\s*=\\s*[\"']?(?:(?:https?:)?//[^\\s\"'<>/]+)?/hcdn-cgi/jschallenge(?=[\"'?#\\s/>])"
+              "scriptPath": "/hcdn-cgi/jschallenge"
             }
           ]
         },
