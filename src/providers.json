@@ -798,7 +798,7 @@
           "technique": "captcha",
           "rules": [
             {
-              "regex": "^(?=[^]*?google\\.com/recaptcha/challengepage)(?:(?=(<!--(?:-?>|[^]*?--!?>)|<(script|style|noscript|textarea|title|xmp|iframe|noembed|noframes)(?=[\\s/>])[^]*?</\\2(?=[\\s/>])|<(?!!--|(?:script|style|noscript|textarea|title|xmp|iframe|noembed|noframes|template|plaintext)[\\s/>])[a-z/!?](?:[^<>\"']|\"[^\"]*\"|'[^']*'){0,200}>|[^<]+?(?=<)|<(?![a-z/!?])))\\1){0,1000}<link(?=[\\s/])(?=(?:[^<>\"']|\"[^\"]*\"|'[^']*'){0,200}?[\\s/]rel\\s*=\\s*[\"']?canonical[\"'\\s>])(?:[^<>\"']|\"[^\"]*\"|'[^']*'){0,200}?[\\s/]href\\s*=\\s*[\"']?https://www\\.google\\.com/recaptcha/challengepage/?(?=[\"'\\s>])"
+              "regex": "^(?=[^]*?recaptcha/challengepage)(?:(?=(<!--(?:-?>|[^]*?--!?>)|<(script|style|noscript|textarea|title|xmp|iframe|noembed|noframes)(?=[\\s/>])[^]*?</\\2(?=[\\s/>])|<(?!!--|(?:script|style|noscript|textarea|title|xmp|iframe|noembed|noframes|template|plaintext)[\\s/>])[a-z/!?](?:[^<>\"']|\"[^\"]*\"|'[^']*'){0,200}>|[^<]+?(?=<)|<(?![a-z/!?])))\\1){0,1000}<link(?=[\\s/])(?=(?:[^<>\"']|\"[^\"]*\"|'[^']*'){0,200}?[\\s/]rel\\s*=\\s*[\"']?canonical[\"'\\s>])(?:[^<>\"']|\"[^\"]*\"|'[^']*'){0,200}?[\\s/]href\\s*=\\s*[\"']?https://www\\.google\\.com/recaptcha/challengepage/?(?=[\"'\\s>])"
             }
           ]
         },

@@ -6226,7 +6226,10 @@ test('recaptcha (the canonical link of the challenge page in any spelling)', t =
     `<link href="${CANONICAL_URL}" rel="canonical">`,
     `<link href="${CANONICAL_URL}" rel=canonical>`,
     `<link rel="canonical alternate" href="${CANONICAL_URL}">`,
-    `<link data-a="b > c" rel="canonical" data-d='e > f' href="${CANONICAL_URL}">`
+    `<link data-a="b > c" data-d='e > f' rel="canonical" href="${CANONICAL_URL}">`,
+    `<link rel="canonical" data-a="b > c" data-d='e > f' href="${CANONICAL_URL}">`,
+    `<link ${'a'.repeat(190)} rel="canonical" href="${CANONICAL_URL}">`,
+    `<scripts>${RECAPTCHA_CANONICAL}</script>`
   ]) {
     const result = isAntibot({ html, statusCode: 200 })
     t.is(result.provider, 'recaptcha', html)
@@ -6250,7 +6253,10 @@ const RAW_TEXT_ELEMENTS = [
 test('recaptcha (the canonical link of the challenge page after other markup)', t => {
   for (const before of [
     '\uFEFF<?xml version="1.0"?><!doctype html>text',
-    '<!-- a > b --><!--> <!---> <!-- a --!>',
+    '<!-- a > b -->',
+    '<!-->',
+    '<!--->',
+    '<!-- a --!>',
     '1 < 2 <',
     '<div title="\'>" data-a=\'">\'></div>',
     `<p ${'a'.repeat(190)}></p>`,
@@ -6275,7 +6281,8 @@ test('recaptcha (a page with another canonical, or that quotes this one, is not 
     `<link rel="canonical" href="${CANONICAL_URL.replace('https', 'http')}">`,
     `<link rel="canonical" href="${CANONICAL_URL.replace('www.', '')}">`,
     `<link rel="canonical" href="${CANONICAL_URL.replace('www.', 'www-')}">`,
-    '<link rel="canonical" href="https://www.google.com/recaptcha/">',
+    `<link rel="canonical" href="${CANONICAL_URL.replace('.com', '-com')}">`,
+    `<link rel="canonical" href="https://www.google.com/recaptcha/"><p>${RECAPTCHA_URL}</p>`,
     `<link rel="canonical" data-href="${CANONICAL_URL}">`,
     `<link data-rel="canonical" href="${CANONICAL_URL}">`,
     `<link rel="canonicals" href="${CANONICAL_URL}">`,
@@ -6289,11 +6296,16 @@ test('recaptcha (a page with another canonical, or that quotes this one, is not 
     `<script>const page = ${JSON.stringify(RECAPTCHA_CANONICAL)}</script>`,
     `<!-- ${RECAPTCHA_CANONICAL} -->`,
     `<!-- ${RECAPTCHA_CANONICAL}`,
+    `<!-- > ${RECAPTCHA_CANONICAL}`,
     `<div data-sample='${RECAPTCHA_CANONICAL}'></div>`,
+    `<div data-sample='> ${RECAPTCHA_CANONICAL}'></div>`,
     `<meta content='${RECAPTCHA_CANONICAL}'>`,
     `<template>${RECAPTCHA_CANONICAL}</template>`,
     `<template><template></template>${RECAPTCHA_CANONICAL}</template>`,
+    `<template data-a>${RECAPTCHA_CANONICAL}</template>`,
+    `<template/>${RECAPTCHA_CANONICAL}</template>`,
     `<plaintext>${RECAPTCHA_CANONICAL}`,
+    `<style></script>${RECAPTCHA_CANONICAL}</style>`,
     ...RAW_TEXT_ELEMENTS.flatMap(name => [
       `<${name}>${RECAPTCHA_CANONICAL}</${name}>`,
       `<${name}></${name}s>${RECAPTCHA_CANONICAL}</${name}>`,
