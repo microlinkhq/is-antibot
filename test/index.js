@@ -6164,7 +6164,8 @@ test('recaptcha (the challenge page of Google on a 200)', t => {
     `<base href="${RECAPTCHA_URL.slice(0, -1)}" />`,
     `<base target="_top" data-note='a > b' href = "${RECAPTCHA_URL}">`,
     `<base/href="${RECAPTCHA_URL}">`,
-    `\uFEFF <!-- a > b --> <!doctype html> <html lang="en" dir="ltr"> <head data-a> ${RECAPTCHA_BASE}${RECAPTCHA_TITLE}`
+    `\uFEFF <!-- a > b --> <!doctype html> <html lang="en" dir="ltr"> <head data-a> ${RECAPTCHA_BASE}${RECAPTCHA_TITLE}`,
+    `<!doctype html><!----><html><!----><head><meta content='a > b'><link rel="preconnect" href="//www.gstatic.com">${RECAPTCHA_TITLE}<!---->${RECAPTCHA_BASE}`
   ]) {
     const result = isAntibot({ html, statusCode: 200 })
     t.is(result.provider, 'recaptcha', html)
@@ -6182,6 +6183,8 @@ test('recaptcha (a page about the challenge page is not one)', t => {
     `<base title=' href=${RECAPTCHA_URL} '>`,
     `<div data-sample='${RECAPTCHA_BASE}'></div>`,
     `<!-- ${RECAPTCHA_BASE} -->`,
+    `<head><meta content='${RECAPTCHA_BASE}'>`,
+    `<metadata>${RECAPTCHA_BASE}`,
     `<head><meta charset="utf-8"><script>const sample = '${RECAPTCHA_BASE}'</script>`,
     `<body><pre>${RECAPTCHA_BASE}</pre>`
   ]) {
