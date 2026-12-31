@@ -6259,6 +6259,125 @@ test('recaptcha (the challenge page of Google on a 200)', t => {
   }
 })
 
+const CANONICAL_URL = RECAPTCHA_URL.slice(0, -1)
+const RECAPTCHA_CANONICAL = `<link rel="canonical" href="${CANONICAL_URL}">`
+
+test('recaptcha (the challenge page of Google with a script or a style before its base)', t => {
+  for (const first of [
+    '<script>var a = 1</script>',
+    '<style>a > b {}</style>',
+    '<noscript></noscript>'
+  ]) {
+    const html = `<!doctype html><html><head>${first}${RECAPTCHA_BASE}${RECAPTCHA_TITLE}${RECAPTCHA_CANONICAL}</head>`
+    const result = isAntibot({ html, statusCode: 203 })
+    t.is(result.provider, 'recaptcha', html)
+    t.is(result.detection, 'html', html)
+    t.is(result.technique, 'captcha', html)
+  }
+})
+
+test('recaptcha (the canonical link of the challenge page in any spelling)', t => {
+  for (const html of [
+    `<link rel="canonical" href="${RECAPTCHA_URL}">`,
+    `<link rel='canonical' href='${CANONICAL_URL}'>`,
+    `<link rel=canonical href=${CANONICAL_URL}>`,
+    `<link rel=canonical href=${CANONICAL_URL} >`,
+    `<LINK REL="CANONICAL" HREF="${CANONICAL_URL}"/>`,
+    `<link\n  rel = "canonical"\n  href = "${CANONICAL_URL}">`,
+    `<link/rel="canonical"/href="${CANONICAL_URL}">`,
+    `<link href="${CANONICAL_URL}" rel="canonical">`,
+    `<link href="${CANONICAL_URL}" rel=canonical>`,
+    `<link rel="canonical alternate" href="${CANONICAL_URL}">`,
+    `<link data-a="b > c" data-d='e > f' rel="canonical" href="${CANONICAL_URL}">`,
+    `<link rel="canonical" data-a="b > c" data-d='e > f' href="${CANONICAL_URL}">`,
+    `<link ${'a'.repeat(190)} rel="canonical" href="${CANONICAL_URL}">`,
+    `<scripts>${RECAPTCHA_CANONICAL}</script>`
+  ]) {
+    const result = isAntibot({ html, statusCode: 200 })
+    t.is(result.provider, 'recaptcha', html)
+    t.is(result.detection, 'html', html)
+    t.is(result.technique, 'captcha', html)
+  }
+})
+
+const RAW_TEXT_ELEMENTS = [
+  'script',
+  'style',
+  'noscript',
+  'textarea',
+  'title',
+  'xmp',
+  'iframe',
+  'noembed',
+  'noframes'
+]
+
+test('recaptcha (the canonical link of the challenge page after other markup)', t => {
+  for (const before of [
+    '\uFEFF<?xml version="1.0"?><!doctype html>text',
+    '<!-- a > b -->',
+    '<!-->',
+    '<!--->',
+    '<!-- a --!>',
+    '1 < 2 <',
+    '<div title="\'>" data-a=\'">\'></div>',
+    `<p ${'a'.repeat(190)}></p>`,
+    '<br>'.repeat(1000),
+    ...RAW_TEXT_ELEMENTS.flatMap(name => [
+      `<${name}>a < b "</${name}>`,
+      `<${name} data-a>'</${name} >`,
+      `<${name}/>'</${name}/>`
+    ]),
+    '<scripts>',
+    '<templates>'
+  ]) {
+    const html = `${before}${RECAPTCHA_CANONICAL}`
+    t.is(isAntibot({ html, statusCode: 200 }).provider, 'recaptcha', html)
+  }
+})
+
+test('recaptcha (a page with another canonical, or that quotes this one, is not the challenge)', t => {
+  for (const html of [
+    `<link rel="canonical" href="${RECAPTCHA_URL}docs">`,
+    `<link rel="canonical" href="${CANONICAL_URL}?a=b">`,
+    `<link rel="canonical" href="${CANONICAL_URL.replace('https', 'http')}">`,
+    `<link rel="canonical" href="${CANONICAL_URL.replace('www.', '')}">`,
+    `<link rel="canonical" href="${CANONICAL_URL.replace('www.', 'www-')}">`,
+    `<link rel="canonical" href="${CANONICAL_URL.replace('.com', '-com')}">`,
+    `<link rel="canonical" href="https://www.google.com/recaptcha/"><p>${RECAPTCHA_URL}</p>`,
+    `<link rel="canonical" data-href="${CANONICAL_URL}">`,
+    `<link data-rel="canonical" href="${CANONICAL_URL}">`,
+    `<link rel="canonicals" href="${CANONICAL_URL}">`,
+    `<link href="${CANONICAL_URL}" rel=canonical/>`,
+    `<link title=' rel=canonical ' href="${CANONICAL_URL}">`,
+    `<link rel="canonical" title=' href=${CANONICAL_URL} '>`,
+    `<links rel="canonical" href="${CANONICAL_URL}">`,
+    `<link rel="alternate" href="${RECAPTCHA_URL}">`,
+    `<link rel="canonical" href="https://example.com/?u=${RECAPTCHA_URL}">`,
+    `<pre>${RECAPTCHA_CANONICAL.replace('<', '&lt;')}</pre>`,
+    `<script>const page = ${JSON.stringify(RECAPTCHA_CANONICAL)}</script>`,
+    `<!-- ${RECAPTCHA_CANONICAL} -->`,
+    `<!-- ${RECAPTCHA_CANONICAL}`,
+    `<!-- > ${RECAPTCHA_CANONICAL}`,
+    `<div data-sample='${RECAPTCHA_CANONICAL}'></div>`,
+    `<div data-sample='> ${RECAPTCHA_CANONICAL}'></div>`,
+    `<meta content='${RECAPTCHA_CANONICAL}'>`,
+    `<template>${RECAPTCHA_CANONICAL}</template>`,
+    `<template><template></template>${RECAPTCHA_CANONICAL}</template>`,
+    `<template data-a>${RECAPTCHA_CANONICAL}</template>`,
+    `<template/>${RECAPTCHA_CANONICAL}</template>`,
+    `<plaintext>${RECAPTCHA_CANONICAL}`,
+    `<style></script>${RECAPTCHA_CANONICAL}</style>`,
+    ...RAW_TEXT_ELEMENTS.flatMap(name => [
+      `<${name}>${RECAPTCHA_CANONICAL}</${name}>`,
+      `<${name}></${name}s>${RECAPTCHA_CANONICAL}</${name}>`,
+      `<${name}>${RECAPTCHA_CANONICAL}`
+    ])
+  ]) {
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
+  }
+})
+
 test('recaptcha (a page about the challenge page is not one)', t => {
   for (const html of [
     `${RECAPTCHA_TITLE}<a href="${RECAPTCHA_URL}">docs</a>`,
