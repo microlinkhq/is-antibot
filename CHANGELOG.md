@@ -1,3 +1,9 @@
+## 2.15.2 (2026-12-31)
+
+### Bug Fixes
+
+* **recaptcha:** detect the challenge page by its canonical link ([#158](https://github.com/microlinkhq/is-antibot/issues/158)) ([cf85d1a](https://github.com/microlinkhq/is-antibot/commit/cf85d1a114f42c261c30c6397fb9abce700a8884))
+
 ## 2.15.1 (2026-12-31)
 
 ### Bug Fixes
