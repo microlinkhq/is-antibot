@@ -1878,7 +1878,7 @@
           "statusCodes": [403],
           "rules": [
             {
-              "regex": "<script(?:[\\s/][^<>]*)?[\\s/]src\\s*=\\s*[\"']?(?:(?:https?:)?//[^\\s\"'<>/]+)?/\\.azwaf/jsc/challenge\\."
+              "regex": "<script(?=[\\s/])(?:[^<>\"']|\"[^\"<]*\"|'[^'<]*'){0,200}?[\\s/]src\\s*=\\s*[\"']?(?:(?:https?:)?//[^\\s\"'<>/]+)?/\\.azwaf/jsc/challenge\\."
             }
           ]
         }
@@ -1896,7 +1896,7 @@
           "statusCodes": [403],
           "rules": [
             {
-              "regex": "_jsc_ch_conf\\s*="
+              "regex": "<script(?:[\\s/](?:[^<>\"']|\"[^\"<]*\"|'[^'<]*'){0,200}?)?>[^<]*_jsc_ch_conf\\s*="
             }
           ]
         }
@@ -1914,7 +1914,7 @@
           "statusCodes": [403],
           "rules": [
             {
-              "regex": "\\sid\\s*=\\s*[\"']?notice-jiasule(?=[\"'\\s>])"
+              "regex": "<[a-z](?:[^<>\"']|\"[^\"<]*\"|'[^'<]*'){0,200}?[\\s/]id\\s*=\\s*[\"']?notice-jiasule(?=[\"'\\s/>])"
             }
           ]
         }

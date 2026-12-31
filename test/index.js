@@ -6080,49 +6080,69 @@ const VENDOR_BLOCK_PAGES = [
   ],
   ['wangsu', 'javascript', WANGSU_CHALLENGE],
   ['wangsu', 'javascript', WANGSU_CHALLENGE.replace('conf=', 'conf = ')],
+  [
+    'wangsu',
+    'javascript',
+    WANGSU_CHALLENGE.replace('<script>', '<script data-a="a > b">')
+  ],
+  [
+    'azure-waf',
+    'javascript',
+    AZURE_CHALLENGE.replace('<script ', '<script data-a="a > b" ')
+  ],
+  ['knownsec', 'waf', KNOWNSEC_BLOCK.replace('<div ', '<div data-a="a > b" ')],
   ['knownsec', 'waf', KNOWNSEC_BLOCK],
   ['knownsec', 'waf', KNOWNSEC_BLOCK.replaceAll("'", '"')],
   ['knownsec', 'waf', '<div id = notice-jiasule></div>']
 ]
 
-test('azure-waf, wangsu and knownsec (the block page on a 403)', t => {
-  for (const [provider, technique, html] of VENDOR_BLOCK_PAGES) {
-    const result = isAntibot({ html, statusCode: 403 })
-    t.is(result.provider, provider, html)
-    t.is(result.detection, 'html', html)
-    t.is(result.technique, technique, html)
-  }
-})
+for (const vendor of ['azure-waf', 'wangsu', 'knownsec']) {
+  const pages = VENDOR_BLOCK_PAGES.filter(([provider]) => provider === vendor)
 
-test('azure-waf, wangsu and knownsec (a page served with a 200 is not a block)', t => {
-  for (const [, , html] of VENDOR_BLOCK_PAGES) {
-    t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
-  }
-})
+  test(`${vendor} (the block page on a 403)`, t => {
+    for (const [provider, technique, html] of pages) {
+      const result = isAntibot({ html, statusCode: 403 })
+      t.is(result.provider, provider, html)
+      t.is(result.detection, 'html', html)
+      t.is(result.technique, technique, html)
+    }
+  })
 
-test('azure-waf, wangsu and knownsec (the headers of the CDN alone are not a block)', t => {
-  for (const headers of [
+  test(`${vendor} (a page served with a 200 is not a block)`, t => {
+    for (const [, , html] of pages) {
+      t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
+    }
+  })
+}
+
+for (const [vendor, headers] of [
+  [
+    'azure-waf',
     {
       'x-azure-ref': '20261231T070819Z-r197cc579df7',
       'x-cache': 'CONFIG_NOCACHE'
-    },
+    }
+  ],
+  [
+    'wangsu',
     {
       'x-ws-request-id': '6b35ff63_shd65',
       'x-via': '1.1 shd65:11 (Cdn Cache Server V2.0)'
-    },
+    }
+  ],
+  [
+    'knownsec',
     {
       'x-via-jsl': 'b5593ff,-',
       'set-cookie': '__jsluid_s=c603a1f3; path=/; HttpOnly'
     }
-  ]) {
+  ]
+]) {
+  test(`${vendor} (the headers of the CDN alone are not a block)`, t => {
     const html = '<title>403 Forbidden</title><h1>Forbidden</h1>'
-    t.is(
-      isAntibot({ headers, html, statusCode: 403 }).detected,
-      false,
-      JSON.stringify(headers)
-    )
-  }
-})
+    t.is(isAntibot({ headers, html, statusCode: 403 }).detected, false)
+  })
+}
 
 test('azure-waf (a page that shows the challenge script as text is not one)', t => {
   const html = `<pre>${AZURE_CHALLENGE.replaceAll('<', '&lt;').replaceAll(
@@ -6141,7 +6161,15 @@ test('azure-waf, wangsu and knownsec (a look-alike marker is not a block)', t =>
     '<script>window._jsc_ch_conf.mo = location.hash</script>',
     '<script>window.page_conf={}</script>',
     '<div data-id="notice-jiasule"></div>',
-    '<div id="notice-jiasule-docs"></div>'
+    '<div id="notice-jiasule-docs"></div>',
+    '<pre>&lt;script&gt;window._jsc_ch_conf={};&lt;/script&gt;</pre>',
+    '<p>_jsc_ch_conf=1</p>',
+    '<script>a()</script><pre>_jsc_ch_conf=1</pre>',
+    '<scripts>_jsc_ch_conf=1</scripts>',
+    '<scripts src="/.azwaf/jsc/challenge.a.js"></scripts>',
+    "<pre>&lt;div id='notice-jiasule'&gt;&lt;/div&gt;</pre>",
+    '<div title=" id=notice-jiasule "></div>',
+    '<script data-note=" src=/.azwaf/jsc/challenge.a.js"></script>'
   ]) {
     t.is(isAntibot({ html, statusCode: 403 }).detected, false, html)
   }
