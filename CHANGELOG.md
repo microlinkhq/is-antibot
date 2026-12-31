@@ -1,3 +1,9 @@
+## 2.16.0 (2026-12-31)
+
+### Features
+
+* **ncbi:** detect the proof of work page of PubMed and PMC ([#159](https://github.com/microlinkhq/is-antibot/issues/159)) ([39f1035](https://github.com/microlinkhq/is-antibot/commit/39f103564852daa18a2d08c28f2f4c1f4fafa9be))
+
 ## 2.15.2 (2026-12-31)
 
 ### Bug Fixes
