@@ -4691,7 +4691,8 @@ test('ncbi (a hostile page is read in linear time)', t => {
     '<script>' + ' '.repeat(3000000) + '"/_pow/solve"</script>',
     '"/_pow/solve"' + '<script></script>'.repeat(100000),
     '"/_pow/solve"' + '<!--'.repeat(500000),
-    '"/_pow/solve"' + '<a b="'.repeat(500000)
+    '"/_pow/solve"' + '<a b="'.repeat(500000),
+    `"/_pow/solve"<script type="module${' '.repeat(3000000)}x"></script>`
   ]) {
     const start = cpuMilliseconds()
     t.false(isAntibot({ html }).detected)
