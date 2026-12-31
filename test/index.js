@@ -6137,6 +6137,21 @@ test('azure-waf (a page that shows the challenge script as text is not one)', t 
   t.is(isAntibot({ html, statusCode: 403 }).detected, false)
 })
 
+test('azure-waf, wangsu and knownsec (a look-alike marker is not a block)', t => {
+  for (const html of [
+    '<img src="/.azwaf/jsc/challenge.a.js">',
+    '<script data-src="/.azwaf/jsc/challenge.a.js"></script>',
+    '<script src="/docs/.azwaf/jsc/challenge.a.js"></script>',
+    '<script src="/.azwaf/jsc/fingerprint.a.js"></script>',
+    '<script>window._jsc_ch_conf.mo = location.hash</script>',
+    '<script>window.page_conf={}</script>',
+    '<div data-id="notice-jiasule"></div>',
+    '<div id="notice-jiasule-docs"></div>'
+  ]) {
+    t.is(isAntibot({ html, statusCode: 403 }).detected, false, html)
+  }
+})
+
 const RECAPTCHA_URL = 'https://www.google.com/recaptcha/challengepage/'
 const RECAPTCHA_BASE = `<base href="${RECAPTCHA_URL}">`
 const RECAPTCHA_TITLE = '<title>Checking your browser - reCAPTCHA</title>'
@@ -6163,6 +6178,7 @@ test('recaptcha (a page about the challenge page is not one)', t => {
     `${RECAPTCHA_TITLE}<a href="${RECAPTCHA_URL}">docs</a>`,
     `<base href="${RECAPTCHA_URL}docs">`,
     `<base data-href="${RECAPTCHA_URL}">`,
+    `<base href="${RECAPTCHA_URL.replace('www.', '')}">`,
     `<base title=' href=${RECAPTCHA_URL} '>`,
     `<div data-sample='${RECAPTCHA_BASE}'></div>`,
     `<!-- ${RECAPTCHA_BASE} -->`,
