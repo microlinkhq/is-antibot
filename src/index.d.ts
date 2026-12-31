@@ -52,6 +52,7 @@ declare namespace isAntibot {
     | 'facebook'
     | 'youtube'
     | 'amazon'
+    | 'ncbi'
     | 'newgrounds'
     | 'anubis'
     | 'fullstory-challenge'
