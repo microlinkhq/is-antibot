@@ -5,7 +5,7 @@ const liveTags = require('./live-tags')
 const { SCRIPTING_CLOSINGS } = liveTags
 
 const RUNNABLE_TYPE =
-  /^(?:|[\t\n\f\r ]*(?:module|(?:text|application)\/(?:x-)?(?:java|ecma)script|text\/(?:javascript1\.[0-5]|jscript|livescript))[\t\n\f\r ]*)$/i
+  /^(?:|module|[\t\n\f\r ]*(?:(?:text|application)\/(?:x-)?(?:java|ecma)script|text\/(?:javascript1\.[0-5]|jscript|livescript))[\t\n\f\r ]*)$/i
 
 const isPlainScript = ({ name, attributes }) =>
   name === 'script' &&

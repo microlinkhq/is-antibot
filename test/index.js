@@ -4621,7 +4621,7 @@ const RUNNABLE_SCRIPT_TYPES = [
   '',
   'module',
   'MoDuLe',
-  ' \t\n\f\rmodule \t\n\f\r',
+  ' \t\n\f\rtext/javascript \t\n\f\r',
   'application/ecmascript',
   'application/javascript',
   'application/x-ecmascript',
@@ -4642,6 +4642,9 @@ const RUNNABLE_SCRIPT_TYPES = [
 
 const DATA_BLOCK_TYPES = [
   ' ',
+  ' module',
+  'module ',
+  '\nmodule',
   'text/plain',
   'importmap',
   'application/json',
@@ -4692,7 +4695,9 @@ test('ncbi (a hostile page is read in linear time)', t => {
     '"/_pow/solve"' + '<script></script>'.repeat(100000),
     '"/_pow/solve"' + '<!--'.repeat(500000),
     '"/_pow/solve"' + '<a b="'.repeat(500000),
-    `"/_pow/solve"<script type="module${' '.repeat(3000000)}x"></script>`
+    `"/_pow/solve"<script type="text/javascript${' '.repeat(
+      3000000
+    )}x"></script>`
   ]) {
     const start = cpuMilliseconds()
     t.false(isAntibot({ html }).detected)
