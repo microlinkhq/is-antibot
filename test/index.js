@@ -4497,6 +4497,9 @@ test('hostinger (js challenge html on any site)', t => {
     "<SCRIPT SRC = ' /hcdn-cgi/jschallenge '></SCRIPT>",
     '<script src=/hcdn-cgi/jschallenge></script>',
     '<script defer data-id="a<b>c"src="/hcdn-cgi/jschallenge"></script>',
+    `<script data-build=${'a'.repeat(
+      5000
+    )} src="/hcdn-cgi/jschallenge"></script>`,
     '<script src="http://["></script><script src="/hcdn-cgi/jschallenge"></script>',
     '<!-- a --><script>1</script><script src="/hcdn-cgi/jschallenge"></script>'
   ]) {
