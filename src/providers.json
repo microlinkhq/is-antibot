@@ -1403,7 +1403,8 @@
           "technique": "javascript",
           "rules": [
             {
-              "regex": "^(?=[^]*?\"/_pow/solve\")(?:(?=(<!--(?:-?>|[^]*?--!?>)|<(script|style|noscript|textarea|title|xmp|iframe|noembed|noframes)(?=[\\s/>])[^]*?</\\2(?=[\\s/>])|<(?!!--|(?:script|style|noscript|textarea|title|xmp|iframe|noembed|noframes|template|plaintext)[\\s/>])[a-z/!?](?:[^<>\"']|\"[^\"]*\"|'[^']*'){0,200}>|[^<]+?(?=<)|<(?![a-z/!?])))\\1){0,1000}?<script>\\s*const challengeId = \"[^\"]*\";\\s*const challengeDomain = \""
+              "regex": "^\\s*const challengeId = \"[^\"]*\";\\s*const challengeDomain = \"",
+              "inlineScriptContains": "\"/_pow/solve\""
             }
           ]
         }

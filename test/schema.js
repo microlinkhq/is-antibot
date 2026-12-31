@@ -344,6 +344,35 @@ test('regex rule sets metaRefresh or unlessOpenGraph, not both', t => {
   ])
 })
 
+test('inlineScriptContains names a text and excludes the other readers', t => {
+  const provider = options =>
+    validateProvider({
+      name: 'acme',
+      label: 'Acme',
+      category: 'antibot',
+      detections: [
+        {
+          type: 'html',
+          technique: 'javascript',
+          rules: [{ regex: 'wall', ...options }]
+        }
+      ]
+    })
+  const rejected = [
+    '$.detections[0].rules[0] should match exactly one schema in oneOf'
+  ]
+
+  t.deepEqual(provider({ inlineScriptContains: 'solve' }), [])
+  for (const invalid of [
+    { inlineScriptContains: '' },
+    { inlineScriptContains: 'solve', flags: 'g' },
+    { inlineScriptContains: 'solve', metaRefresh: true },
+    { inlineScriptContains: 'solve', unlessOpenGraph: true }
+  ]) {
+    t.deepEqual(provider(invalid), rejected, JSON.stringify(invalid))
+  }
+})
+
 test('scriptPath rule is an absolute path that names a file', t => {
   const provider = scriptPath =>
     validateProvider({

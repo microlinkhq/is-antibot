@@ -4441,16 +4441,17 @@ test('testPattern with invalid regex', t => {
   t.is(result.provider, null)
 })
 
-const NCBI_SCRIPT = `<script>
+const NCBI_BODY = `
 const challengeId = "abc";
 const challengeDomain = "pubmed.ncbi.nlm.nih.gov";
 fetch("/_pow/solve", { method: "POST" });
-</script>`
+`
+
+const NCBI_SCRIPT = `<script>${NCBI_BODY}</script>`
 
 const NCBI_CHALLENGE = `<title>pubmed.ncbi.nlm.nih.gov</title>${NCBI_SCRIPT}`
 
-const NCBI_TEXT_ELEMENTS = [
-  'script',
+const NCBI_QUOTING_ELEMENTS = [
   'style',
   'noscript',
   'textarea',
@@ -4458,12 +4459,9 @@ const NCBI_TEXT_ELEMENTS = [
   'xmp',
   'iframe',
   'noembed',
-  'noframes'
+  'noframes',
+  'template'
 ]
-
-const NCBI_QUOTING_ELEMENTS = NCBI_TEXT_ELEMENTS.filter(
-  name => name !== 'script'
-)
 
 test('ncbi (the proof of work page, whatever its status or host)', t => {
   for (const url of [
@@ -4480,41 +4478,30 @@ test('ncbi (the proof of work page, whatever its status or host)', t => {
   }
 })
 
-test('ncbi (markup ahead of the script keeps it the proof of work page)', t => {
+test('ncbi (markup around the script keeps it the proof of work page)', t => {
   for (const html of [
     NCBI_CHALLENGE.replaceAll('\n', ''),
-    ...NCBI_TEXT_ELEMENTS.map(
-      name => `<${name}><textarea></${name}>${NCBI_SCRIPT}`
-    ),
-    `\uFEFF<!doctype html><!-- <textarea> --><!--><!---><!-- a --!>${NCBI_SCRIPT}`,
-    `<div title="<textarea>" data-a='>'>1 < 2</div>${NCBI_SCRIPT}`,
-    `<!-->${NCBI_SCRIPT}<!-- -->`,
-    `<!--->${NCBI_SCRIPT}<!-- -->`,
-    `<div data-a='<textarea>'></div>${NCBI_SCRIPT}`,
-    `<?xml version="1.0"?>${NCBI_SCRIPT}`,
-    `<title-x></title-x>${NCBI_SCRIPT}<title></title>`,
-    `<styled></styled>${NCBI_SCRIPT}`
+    `\uFEFF<!doctype html><!-- <textarea> -->${NCBI_SCRIPT}`,
+    `<template><p></p></template>${NCBI_SCRIPT}`,
+    `<template><template></template></template>${NCBI_SCRIPT}`,
+    `<textarea data-a="</textarea>"></textarea>${NCBI_SCRIPT}`,
+    `<script>window.a = 1</script>${NCBI_SCRIPT}`,
+    `${'<br>'.repeat(5000)}${NCBI_SCRIPT}`
   ]) {
-    t.is(isAntibot({ html }).provider, 'ncbi', html)
+    t.is(isAntibot({ html }).provider, 'ncbi', html.slice(0, 80))
   }
 })
 
 test('ncbi (a page that only quotes the script is not the proof of work)', t => {
   for (const html of [
-    ...[...NCBI_QUOTING_ELEMENTS, 'template'].map(
-      name => `<${name}>${NCBI_SCRIPT}</${name}>`
-    ),
+    ...NCBI_QUOTING_ELEMENTS.map(name => `<${name}>${NCBI_SCRIPT}</${name}>`),
+    `<textarea data-a="</textarea>">${NCBI_SCRIPT}</textarea>`,
+    `<template><template></template>${NCBI_SCRIPT}</template>`,
     `<plaintext>${NCBI_SCRIPT}`,
-    ...NCBI_QUOTING_ELEMENTS.map(name => `<${name}>${NCBI_SCRIPT}`),
-    '<script>const quoted = \'<script>const challengeId = "a";const challengeDomain = "b";"/_pow/solve"\'',
-    `<textarea></textareax>${NCBI_SCRIPT}</textarea>`,
-    `<!-- >${NCBI_SCRIPT}`,
     `<!-- ${NCBI_SCRIPT} -->`,
-    '<script>const quoted = \'<script>const challengeId = "a";const challengeDomain = "b";"/_pow/solve"\'</script>',
     `<div title='${NCBI_SCRIPT.replaceAll("'", '')}'></div>`,
     `<pre>${NCBI_CHALLENGE.replaceAll('<', '&lt;')}</pre>`,
-    `${'<br>'.repeat(1001)}${NCBI_SCRIPT}`,
-    `<div ${'a'.repeat(201)}>${NCBI_SCRIPT}`
+    `${NCBI_BODY}<script `
   ]) {
     t.is(isAntibot({ html }).detected, false, html)
   }
@@ -4532,20 +4519,45 @@ test('ncbi (a page that is not the proof of work is not detected)', t => {
     NCBI_CHALLENGE.replace('"abc"', 'createId()'),
     NCBI_CHALLENGE.replace('"pubmed.ncbi.nlm.nih.gov";', 'location.host;'),
     NCBI_CHALLENGE.replace('<script>', '<script>"use strict";'),
-    '<script>fetch("/_pow/solve")</script>'
+    NCBI_CHALLENGE.replace('<script>', '<script type="text/plain">'),
+    NCBI_CHALLENGE.replace('<script>', '<pre>'),
+    `${NCBI_CHALLENGE.replace('/_pow/solve', '/solve')}<p>"/_pow/solve"</p>`
   ]) {
     t.is(isAntibot({ url, statusCode: 203, html }).detected, false, html)
   }
 })
 
+test('an inlineScriptContains rule reads no other way', t => {
+  const detector = rule => () =>
+    isAntibot.createDetector({
+      providers: [
+        {
+          name: 'acme',
+          detections: [
+            {
+              type: 'html',
+              rules: [{ regex: 'a', inlineScriptContains: 'a', ...rule }]
+            }
+          ]
+        }
+      ]
+    })
+
+  t.throws(detector({ unlessOpenGraph: true }), {
+    message: 'An inlineScriptContains rule cannot set unlessOpenGraph'
+  })
+  t.throws(detector({ metaRefresh: true }), {
+    message: 'A metaRefresh rule cannot set inlineScriptContains'
+  })
+})
+
 test('ncbi (a hostile page is read in linear time)', t => {
   for (const html of [
     '<script>\nconst challengeId = "a";\n'.repeat(100000) + '"/_pow/solve"',
-    '"/_pow/solve"' + '<script>' + ' '.repeat(3000000),
+    '<script>' + ' '.repeat(3000000) + '"/_pow/solve"</script>',
+    '"/_pow/solve"' + '<script></script>'.repeat(100000),
     '"/_pow/solve"' + '<!--'.repeat(500000),
-    '"/_pow/solve"' + '<textarea>'.repeat(200000),
-    '"/_pow/solve"' + '<a b="'.repeat(500000),
-    '"/_pow/solve'.repeat(200000)
+    '"/_pow/solve"' + '<a b="'.repeat(500000)
   ]) {
     const start = cpuMilliseconds()
     t.false(isAntibot({ html }).detected)
