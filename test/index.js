@@ -4651,6 +4651,7 @@ const DATA_BLOCK_TYPES = [
   '\u00a0module',
   'module\u00a0',
   'text/javascript; charset=utf-8',
+  'text/javascript10',
   'text/javascript1.6',
   'application/jscript',
   'application/javascript1.5'
