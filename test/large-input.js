@@ -593,11 +593,10 @@ test('no provider regex repeats a group or an open count without a limit', t => 
 test('recaptcha (a page that never names the challenge page is not walked)', t => {
   const RUNS = 200
   const MIN_SPEEDUP = 5
-  const { regex } = providers
-    .find(({ name }) => name === 'recaptcha')
-    .detections.flatMap(({ rules }) => rules)
-    .find(({ regex }) => regex?.includes('canonical'))
-  const canonicalLink = new RegExp(regex, 'i')
+  const canonicalLink = new RegExp(
+    ALL_REGEX_SOURCES.find(source => source.includes('canonical')),
+    'i'
+  )
   const cpuTimeOn = html => {
     const start = cpuMilliseconds()
     for (let run = 0; run < RUNS; run++) canonicalLink.test(html)
