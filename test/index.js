@@ -4486,7 +4486,8 @@ test('ncbi (markup around the script keeps it the proof of work page)', t => {
     `<template><template></template></template>${NCBI_SCRIPT}`,
     `<textarea data-a="</textarea>"></textarea>${NCBI_SCRIPT}`,
     `<script>window.a = 1</script>${NCBI_SCRIPT}`,
-    `${'<br>'.repeat(5000)}${NCBI_SCRIPT}`
+    `${'<br>'.repeat(5000)}${NCBI_SCRIPT}`,
+    `<noscript></noscript>${NCBI_SCRIPT}`
   ]) {
     t.is(isAntibot({ html }).provider, 'ncbi', html.slice(0, 80))
   }
@@ -4498,6 +4499,8 @@ test('ncbi (a page that only quotes the script is not the proof of work)', t => 
     `<textarea data-a="</textarea>">${NCBI_SCRIPT}</textarea>`,
     `<template><template></template>${NCBI_SCRIPT}</template>`,
     `<plaintext>${NCBI_SCRIPT}`,
+    `<noscript></noscriptx>${NCBI_SCRIPT}</noscript>`,
+    `<style>${NCBI_BODY}</style>`,
     `<!-- ${NCBI_SCRIPT} -->`,
     `<div title='${NCBI_SCRIPT.replaceAll("'", '')}'></div>`,
     `<pre>${NCBI_CHALLENGE.replaceAll('<', '&lt;')}</pre>`,
