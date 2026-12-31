@@ -4483,7 +4483,13 @@ test('ncbi (markup ahead of the script keeps it the proof of work page)', t => {
       name => `<${name}><textarea></${name}>${NCBI_SCRIPT}`
     ),
     `\uFEFF<!doctype html><!-- <textarea> --><!--><!---><!-- a --!>${NCBI_SCRIPT}`,
-    `<div title="<textarea>" data-a='>'>1 < 2</div>${NCBI_SCRIPT}`
+    `<div title="<textarea>" data-a='>'>1 < 2</div>${NCBI_SCRIPT}`,
+    `<!-->${NCBI_SCRIPT}<!-- -->`,
+    `<!--->${NCBI_SCRIPT}<!-- -->`,
+    `<div data-a='<textarea>'></div>${NCBI_SCRIPT}`,
+    `<?xml version="1.0"?>${NCBI_SCRIPT}`,
+    `<title-x></title-x>${NCBI_SCRIPT}<title></title>`,
+    `<styled></styled>${NCBI_SCRIPT}`
   ]) {
     t.is(isAntibot({ html }).provider, 'ncbi', html)
   }
@@ -4495,6 +4501,12 @@ test('ncbi (a page that only quotes the script is not the proof of work)', t => 
       .filter(name => name !== 'script')
       .map(name => `<${name}>${NCBI_SCRIPT}</${name}>`),
     `<plaintext>${NCBI_SCRIPT}`,
+    ...NCBI_TEXT_ELEMENTS.filter(name => name !== 'script').map(
+      name => `<${name}>${NCBI_SCRIPT}`
+    ),
+    '<script>const quoted = \'<script>const challengeId = "a";const challengeDomain = "b";"/_pow/solve"\'',
+    `<textarea></textareax>${NCBI_SCRIPT}</textarea>`,
+    `<!-- >${NCBI_SCRIPT}`,
     `<!-- ${NCBI_SCRIPT} -->`,
     '<script>const quoted = \'<script>const challengeId = "a";const challengeDomain = "b";"/_pow/solve"\'</script>',
     `<div title='${NCBI_SCRIPT.replaceAll("'", '')}'></div>`,
@@ -4515,6 +4527,8 @@ test('ncbi (a page that is not the proof of work is not detected)', t => {
     NCBI_CHALLENGE.replace('/_pow/solve', '/_pow/solved'),
     NCBI_CHALLENGE.replace('challengeId', 'articleId'),
     NCBI_CHALLENGE.replace('challengeDomain', 'articleDomain'),
+    NCBI_CHALLENGE.replace('"abc"', 'createId()'),
+    NCBI_CHALLENGE.replace('"pubmed.ncbi.nlm.nih.gov";', 'location.host;'),
     NCBI_CHALLENGE.replace('<script>', '<script>"use strict";'),
     '<script>fetch("/_pow/solve")</script>'
   ]) {
