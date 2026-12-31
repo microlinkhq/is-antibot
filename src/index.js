@@ -6,6 +6,7 @@ const { setImmediate: nextTurn } = require('timers/promises')
 const debug = require('debug-logfmt')('is-antibot')
 
 const hasImmediateRefresh = require('./meta-refresh')
+const createLoadsScript = require('./script-path')
 const providersData = require('./providers.json')
 
 const DETECTION = {
@@ -19,6 +20,7 @@ const DETECTION = {
 
 const OPEN_GRAPH = 'openGraph'
 const META_REFRESH = 'metaRefresh'
+const SCRIPT_PATH = 'scriptPath'
 const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
 const META_ATTRIBUTE =
   /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|["'][\s\S]*|([^\t\n\f\r >]+)))?/g
@@ -171,6 +173,7 @@ const createCompiledTestPattern = (value, anyLiteral) => {
     if (pattern?.type === META_REFRESH) {
       return hasImmediateRefresh(value, pattern.pattern)
     }
+    if (pattern?.type === SCRIPT_PATH) return pattern.loadsScript(value)
     const inner =
       pattern && pattern.type === OPEN_GRAPH ? pattern.pattern : pattern
     let matched = false
@@ -389,6 +392,12 @@ const compileAsnRule = rule => {
 }
 
 const compileTextPattern = (rule, shellTitle) => {
+  if (rule.scriptPath !== undefined) {
+    return {
+      type: SCRIPT_PATH,
+      loadsScript: createLoadsScript(rule.scriptPath)
+    }
+  }
   const pattern =
     rule.contains !== undefined
       ? { type: 'contains', value: rule.contains.toLowerCase() }

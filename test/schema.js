@@ -343,3 +343,24 @@ test('regex rule sets metaRefresh or unlessOpenGraph, not both', t => {
     '$.detections[0].rules[0] should match exactly one schema in oneOf'
   ])
 })
+
+test('scriptPath rule is an absolute path that names a file', t => {
+  const provider = scriptPath =>
+    validateProvider({
+      name: 'acme',
+      label: 'Acme',
+      category: 'antibot',
+      detections: [
+        { type: 'html', technique: 'javascript', rules: [{ scriptPath }] }
+      ]
+    })
+
+  t.deepEqual(provider('/cdn/challenge'), [])
+  for (const invalid of ['cdn/challenge', '/cdn/', '/', '']) {
+    t.deepEqual(
+      provider(invalid),
+      ['$.detections[0].rules[0] should match exactly one schema in oneOf'],
+      invalid
+    )
+  }
+})

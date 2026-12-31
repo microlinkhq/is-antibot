@@ -118,6 +118,15 @@ const detectMetaRefresh = isAntibot.createDetector({
   ]
 })
 
+const detectScriptPath = isAntibot.createDetector({
+  providers: [
+    {
+      name: 'script-path',
+      detections: [{ type: 'html', rules: [{ scriptPath: '/shell-marker' }] }]
+    }
+  ]
+})
+
 const detectBlocked = input => isAntibot({ ...input, statusCode: 403 })
 
 const setCookieSubject = {
@@ -131,6 +140,22 @@ const detectorSubjects = [
     title: 'the open graph reader',
     literals: ['shell-marker', '<meta ', 'property="og:title" ', 'content="'],
     run: html => detectOpenGraph({ html: `shell-marker${html}` })
+  },
+  {
+    title: 'the script path reader',
+    literals: [
+      '<!--',
+      '-->',
+      '<script ',
+      '</script',
+      '<template>',
+      'a="',
+      "b='",
+      'src="//',
+      'src=/',
+      '>'
+    ],
+    run: html => detectScriptPath({ html: `shell-marker${html}` })
   },
   {
     title: 'the meta refresh reader',
