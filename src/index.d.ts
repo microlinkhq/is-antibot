@@ -68,6 +68,9 @@ declare namespace isAntibot {
     | 'tiktok'
     | 'baidu'
     | 'zhihu'
+    | 'azure-waf'
+    | 'wangsu'
+    | 'knownsec'
 
   interface Input {
     headers?: HeadersLike

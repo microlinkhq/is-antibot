@@ -798,6 +798,15 @@
           "technique": "captcha",
           "rules": [
             {
+              "regex": "<base href=\"https://www\\.google\\.com/recaptcha/challengepage/?\">"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "technique": "captcha",
+          "rules": [
+            {
               "regex": "^(?=[\\s\\S]*?\\sid=[\"']captcha-form[\"'])(?=[\\s\\S]*?g-recaptcha)",
               "flags": "i"
             }
@@ -1852,6 +1861,60 @@
           "rules": [
             {
               "regex": "^https?://[^/?#]+/account/unhuman(?![^/?#])"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "azure-waf",
+      "label": "Azure WAF",
+      "category": "antibot",
+      "description": "Azure Web Application Firewall answers a 403 page titled “Azure WAF” that runs a JavaScript challenge before it shows the site. The x-azure-ref header is on every response of Azure Front Door, so it is not a challenge.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "regex": "<script src=\"(?:https?://[^\"/]+)?/\\.azwaf/jsc/challenge\\."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wangsu",
+      "label": "Wangsu",
+      "category": "antibot",
+      "description": "Wangsu, sold as CDNetworks outside China, answers a 403 page that checks the browser before it shows the site. The x-via and x-ws-request-id headers are on every response of its CDN, so they are not a challenge.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "contains": "_jsc_ch_conf="
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "knownsec",
+      "label": "Knownsec",
+      "category": "antibot",
+      "description": "Knownsec CloudWAF (创宇盾, formerly Jiasule) answers a 403 page that says the IP address or the request is not allowed. The x-via-jsl header and the __jsluid cookies are on every response of its CDN, so they are not a block.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "waf",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "regex": "\\sid=[\"']notice-jiasule[\"']"
             }
           ]
         }

@@ -1,0 +1,77 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "microlink-api",
+      "version": "1.0.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "",
+        "startedDateTime": "2026-12-31T07:08:19.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 100
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-31T07:08:19.000Z",
+        "time": 100,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://rexian.cnwest.com/data/html/org/xianshi.html",
+          "httpVersion": "http/2.0",
+          "cookies": [],
+          "headers": [],
+          "queryString": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 403,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "content-type",
+              "value": "text/html"
+            },
+            {
+              "name": "x-via-jsl",
+              "value": "23ef22f,-"
+            },
+            {
+              "name": "x-cache",
+              "value": "error"
+            },
+            {
+              "name": "set-cookie",
+              "value": "__jsluid_s=00000000000000000000000000000000; max-age=31536000; path=/; HttpOnly"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 7380,
+            "mimeType": "text/html",
+            "text": "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\" />\n<style>\nbody{ background:#fff; font-family: microsoft yahei; color:#969696; font-size:14px;}\n.online-desc-con { text-align:center; }\n.r-tip01 { color: #333; font-size: 18px; display: block; text-align: center; width: 600px; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; margin: 0 auto 15px; }\n.r-tip02 { color: #585858; font-size: 14px; display: block; margin-top: 20px; margin-bottom: 20px; }\n#notice-jiasule {\n  word-wrap: break-word;\n  word-break: normal;\n  color:#585858;\n  border:1px solid #ddd;\n  padding:0px 20px 0px 20px\n}\nimg { border: 0; }\n.u-ico{ vertical-align: middle; margin-right: 12px;}\n.btn{ padding: 8px 22px; border-radius: 3px; border: 0; display: inline-block;vertical-align: middle;text-decoration: none;}\n.btn-g{ background-color: #61b25e; color: #fff;}\n.report {color: #858585; text-decoration: none;}\n.report:hover {text-decoration: underline; color: #0088CC;}\nhr{ border-top: 1px dashed #ddd;}\ncenter{ line-height: 48px; color: #919191;}\n.b-box {display: none;background: #0B6FD6;margin: -8px -8px 0 -8px;height: 32px;}\n.b-body {position: relative;left:50%;max-width: 1200px;transform: translateX(-50%);padding-top: 5px;white-space:nowrap;}\n.b-ico-box {display: inline-block;margin-right: 4px;}\n.b-ico {height: 18px;width: 18px;}\n.b-msg-box {display: inline-block;font-size: 14px;color: #fff;width: 96%;white-space:nowrap;overflow:hidden;}\n.b-msg {display: inline-block;font-size: 14px;color: #fff;padding-right: 20px;}\n#second {font-style: normal;}\n.dn {display: none;}\n</style>\n</head>\n<body>\n<div class=\"b-box\"><div class=\"b-body\"><div class=\"b-ico-box\"><img class=\"b-ico\" src=\"/cdn-cgi/image/alt.svg\" alt=\"\"></div><div id=\"msg-box\" class=\"b-msg-box\"><a id=\"flink\" class=\"b-msg\" href=\"#\"></a><a id=\"slink\" class=\"b-msg\" href=\"#\"></a></div></div></div>\n<div class=\"online-desc-con\" style=\"width:640px;padding-top:15px;margin:34px auto;\" >\n    <img id=\"wafblock\" alt=\"\" style=\"margin: 0 auto 17px auto;\" />\n    <div id=\"content_rendered\">\n        <span class=\"r-tip01\" id=\"error_403\"></span>\n        <span class=\"r-tip01\" id=\"error_403_en\"></span>\n        <div id='notice-jiasule'>\n            <p>当前网址：<span id=\"url\"></span></p>\n            <p>客户端特征：<span id=\"user_agent\"></span></p>\n            <p>拦截时间：<span id=\"now\"></span>&nbsp;&nbsp;本次事件ID&nbsp;<span id=\"rule_id\"></span></p>\n        </div>\n        <span class='r-tip02'>\n            <img class='u-ico' alt='' src='/cdn-cgi/image/guest.png' />如果您是网站管理员，请登录知道创宇云防御&nbsp;\n            <a class='btn btn-g' id='detail-link' href='#' target='_blank'>查看详情</a>\n            &nbsp;或者&nbsp;\n            <a class='report' id='report-link' href='#' target='_blank'>反馈误报</a>\n        </span>\n        <!-- <span class='r-tip02 dn' id=\"second-box\"><em id=\"second\"></em>秒后进入帮助页面</span> -->\n    </div>\n    <hr />\n    <center>client: <span id=\"client_ip\"></span>, server: 23ef22f, time: <span id=\"time_error\"></span></center>\n</div>\n<script>\n    void(function fuckie6(){if(location.hash && /MSIE 6/.test(navigator.userAgent) && !/jsl_sec/.test(location.href)){location.href = location.href.split('#')[0] + '&jsl_sec' + location.hash}})();\n    var data = {\"t_msg\":\"\",\"t_link\":\"\",\"display\":false,\"error_403_en\":\"\",\"error_403\":\"创宇盾提示您：Knownsec CloudWAF: Your IP is not allowed to visit this website!\",\"client_ip\":\"192.0.2.1\",\"time_error\":\"31\\/Dec\\/2026:15:06:20 +0800\",\"error_403_type\":\"foregin_ip\"};\n    var from = encodeURIComponent(document.referrer.substr(0, 1024));\n    var rule_id = parseInt(data['rule_id']) || '';\n    var client_ip = data['client_ip'];\n    if (!('display' in data) || data['display'] === true) {\n        var divs = document.getElementsByClassName('b-box');\n        for (var i = 0; i < divs.length; i++) {\n            divs[i].style.display = 'block';\n        }\n    }\n    var ref = encodeURIComponent(document.URL.substr(0, 1024));\n    document.getElementById(\"wafblock\").src = '/cdn-cgi/image/' + (data['error_403_type'] || 'hacker') + '.png';\n    document.getElementById('error_403').innerText = data['error_403'] || '创宇盾提示您：当前访问疑似黑客攻击，已被网站管理员设置为拦截';\n    document.getElementById('error_403_en').innerText = data['error_403_en'];\n    document.getElementById('url').innerText = document.URL.replace(/\\</g,\"%3C\").replace(/\\>/g,\"%3E\");\n    document.getElementById('user_agent').innerText = navigator.userAgent;\n    document.getElementById('now').innerText = new Date(new Date() - -8 * 3600000).toISOString().substr(0, 19).replace('T', ' ');\n    document.getElementById('rule_id').innerText = rule_id;\n    document.getElementById('client_ip').innerText = client_ip;\n    document.getElementById('time_error').innerText = data['time_error'];\n    document.getElementById('detail-link').href = 'http://help.yunaq.com/feedback.html?from=' + from + '&rule_id=' + rule_id + '&client_ip=' + client_ip + '&referrer=' + ref + '#pus';\n    document.getElementById('report-link').href = 'http://help.yunaq.com/feedback.html?from=' + from + '&rule_id=' + rule_id + '&client_ip=' + client_ip + '&referrer=' + ref + '#hus';\n    // if (data['error_403_type'] === 'pac' || data['error_403_type'] === 'frequency_high') {\n    //     var sbox = document.getElementById('second-box');\n    //     sbox.classList.remove('dn');\n    //     var second = 2;\n    //     var ele = document.getElementById('second');\n    //     ele.innerText = second;\n    //     var link_url;\n    //     if (data['error_403_type'] === 'pac') {\n    //         link_url = \"https://help.yunaq.com/pac.html\";\n    //     } else if (data['error_403_type'] === 'frequency_high') {\n    //         link_url = \"https://help.yunaq.com/limit_rate.html\";\n    //     }\n    //     var eid = setInterval(function() {\n    //         second--;\n    //         ele.innerText = second;\n    //         if (second == 0) {\n    //             clearInterval(eid);\n    //             sbox.outerHTML = \"\";\n    //             window.location.href = link_url;\n    //         }\n    //     }, 1000);\n    //     document.getElementById('detail-link').addEventListener(\"click\", function() {\n    //         clearInterval(eid);\n    //         sbox.outerHTML = \"\";\n    //     });\n    //     document.getElementById('report-link').addEventListener(\"click\", function() {\n    //         clearInterval(eid);\n    //         sbox.outerHTML = \"\";\n    //     });\n    // }\n    function getOffsetLimit(msgW, boxW, pad) {var limit = init = 0;if (msgW+pad>boxW){limit = msgW+pad;if (msgW + pad - boxW > 20){init = pad}}else{limit = (msgW+pad)*2;init = -boxW}return {limit: limit, init: init}};\n    var fst = document.getElementById('flink');\n    var last = document.getElementById('slink');\n    fst.innerText = last.innerText = data['t_msg'];\n    fst.href = last.href = data['t_link'];\n    var msgW = fst.getBoundingClientRect().width;\n    var msgBox = document.getElementById('msg-box');\n    var boxW = msgBox.getBoundingClientRect().width;\n    var run = getOffsetLimit(msgW, boxW, 20);\n    var ofst = 0;\n    function runner() {ofst = ofst >= run.limit ? run.init : (ofst + 2);fst.style.transform = 'translateX('+(-ofst)+'px)';last.style.transform = 'translateX('+(-ofst)+'px)';};\n    setInterval(runner, 100);\n</script>\n</body>\n</html>"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 7380
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 100,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}

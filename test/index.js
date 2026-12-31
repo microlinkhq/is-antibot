@@ -6054,3 +6054,83 @@ test('oneshield (a 12 MiB body does not make the regexes throw)', t => {
     t.is(isAntibot({ html }).detected, false)
   }
 })
+
+const AZURE_CHALLENGE =
+  '<title>Azure WAF</title><script src="/.azwaf/jsc/challenge.6d150e3a23cfe647a1dc.js"></script>'
+const WANGSU_CHALLENGE =
+  '<title>Embed Iframe</title><script>(function (){ window._jsc_ch_conf={"ev":"1"};})()</script>'
+const KNOWNSEC_BLOCK = "<div id='notice-jiasule'><p>当前网址：</p></div>"
+
+const VENDOR_BLOCK_PAGES = [
+  ['azure-waf', 'javascript', AZURE_CHALLENGE],
+  [
+    'azure-waf',
+    'javascript',
+    AZURE_CHALLENGE.replace('src="', 'src="https://www.ed.gov')
+  ],
+  ['wangsu', 'javascript', WANGSU_CHALLENGE],
+  ['knownsec', 'waf', KNOWNSEC_BLOCK],
+  ['knownsec', 'waf', KNOWNSEC_BLOCK.replaceAll("'", '"')]
+]
+
+test('azure-waf, wangsu and knownsec (the block page on a 403)', t => {
+  for (const [provider, technique, html] of VENDOR_BLOCK_PAGES) {
+    const result = isAntibot({ html, statusCode: 403 })
+    t.is(result.provider, provider, html)
+    t.is(result.detection, 'html', html)
+    t.is(result.technique, technique, html)
+  }
+})
+
+test('azure-waf, wangsu and knownsec (a page served with a 200 is not a block)', t => {
+  for (const [, , html] of VENDOR_BLOCK_PAGES) {
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
+  }
+})
+
+test('azure-waf, wangsu and knownsec (the headers of the CDN alone are not a block)', t => {
+  for (const headers of [
+    {
+      'x-azure-ref': '20261231T070819Z-r197cc579df7',
+      'x-cache': 'CONFIG_NOCACHE'
+    },
+    {
+      'x-ws-request-id': '6b35ff63_shd65',
+      'x-via': '1.1 shd65:11 (Cdn Cache Server V2.0)'
+    },
+    {
+      'x-via-jsl': 'b5593ff,-',
+      'set-cookie': '__jsluid_s=c603a1f3; path=/; HttpOnly'
+    }
+  ]) {
+    const html = '<title>403 Forbidden</title><h1>Forbidden</h1>'
+    t.is(
+      isAntibot({ headers, html, statusCode: 403 }).detected,
+      false,
+      JSON.stringify(headers)
+    )
+  }
+})
+
+test('azure-waf (a page that shows the challenge script as text is not one)', t => {
+  const html = `<pre>${AZURE_CHALLENGE.replaceAll('<', '&lt;').replaceAll(
+    '"',
+    '&quot;'
+  )}</pre>`
+  t.is(isAntibot({ html, statusCode: 403 }).detected, false)
+})
+
+test('recaptcha (the challenge page of Google on a 200)', t => {
+  const html =
+    '<head><base href="https://www.google.com/recaptcha/challengepage/"><title>Checking your browser - reCAPTCHA</title></head>'
+  const result = isAntibot({ html, statusCode: 200 })
+  t.is(result.provider, 'recaptcha')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'captcha')
+})
+
+test('recaptcha (a page about the challenge page is not one)', t => {
+  const html =
+    '<title>Checking your browser - reCAPTCHA</title><a href="https://www.google.com/recaptcha/challengepage/">docs</a>'
+  t.is(isAntibot({ html, statusCode: 200 }).detected, false)
+})
