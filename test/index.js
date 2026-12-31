@@ -4481,12 +4481,49 @@ test('hostinger (hcdn 403 without challenge html)', t => {
   t.is(result.technique, 'waf')
 })
 
-test('hostinger (challenge html on other host should not match)', t => {
+const HOSTINGER_CHALLENGE =
+  '<title>Checking your browser before accessing. Just a moment...</title><script src="/hcdn-cgi/jschallenge"></script>'
+
+test('hostinger (js challenge html on any site)', t => {
+  for (const html of [
+    HOSTINGER_CHALLENGE,
+    HOSTINGER_CHALLENGE.replace('src="', 'src="https://example.com'),
+    HOSTINGER_CHALLENGE.replace('src="', 'src="//example.com'),
+    HOSTINGER_CHALLENGE.replace('<script', '<script defer data-id="1"'),
+    HOSTINGER_CHALLENGE.replace(/<title>.*<\/title>/, '')
+  ]) {
+    for (const statusCode of [200, 403]) {
+      const result = isAntibot({
+        url: 'https://example.com/',
+        statusCode,
+        html
+      })
+      t.is(result.provider, 'hostinger', html)
+      t.is(result.detection, 'html', html)
+      t.is(result.technique, 'javascript', html)
+    }
+  }
+})
+
+test('hostinger (a page that only mentions the challenge is not one)', t => {
+  for (const html of [
+    '<title>Checking your browser before accessing</title>',
+    `<pre>${HOSTINGER_CHALLENGE.replaceAll('<', '&lt;')}</pre>`,
+    '<a href="/hcdn-cgi/jschallenge">the challenge script</a>',
+    '<script data-note=\'src="/hcdn-cgi/jschallenge"\' src="/app.js"></script>',
+    '<script src="/hcdn-cgi/jschallenge-docs.js"></script>',
+    '<script src="/docs/hcdn-cgi/jschallenge"></script>'
+  ]) {
+    t.is(isAntibot({ url: 'https://example.com/', html }).detected, false, html)
+  }
+})
+
+test('hostinger (the 403 of a site behind hcdn is not a challenge)', t => {
   const result = isAntibot({
     url: 'https://example.com/',
     statusCode: 403,
-    headers: { server: 'hcdn' },
-    html: '<title>Checking your browser before accessing. Just a moment...</title><script src="/hcdn-cgi/jschallenge"></script>'
+    headers: { server: 'hcdn', 'x-hcdn-request-id': 'abc' },
+    html: '<title> 403 Forbidden\n</title><h1>403</h1><h2>Forbidden</h2>'
   })
   t.is(result.detected, false)
   t.is(result.provider, null)
