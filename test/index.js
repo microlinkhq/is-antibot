@@ -3403,6 +3403,23 @@ test('facebook (a login redirect next to comments and scripts is a wall)', t => 
   }
 })
 
+test('a metaRefresh rule reads inside noscript', t => {
+  const detect = isAntibot.createDetector({
+    providers: [
+      {
+        name: 'acme',
+        detections: [
+          { type: 'html', rules: [{ regex: 'wall', metaRefresh: true }] }
+        ]
+      }
+    ]
+  })
+  const html =
+    '<noscript><meta http-equiv="refresh" content="0;url=/wall"></noscript>'
+
+  t.is(detect({ html }).provider, 'acme')
+})
+
 test('a metaRefresh rule cannot set unlessOpenGraph', t => {
   const providers = [
     {
