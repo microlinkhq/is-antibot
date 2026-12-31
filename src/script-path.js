@@ -16,8 +16,7 @@ const createLoadsScript = path => {
     if (!html.includes(fileName)) return false
     for (const { name, attributes } of liveTags(html)) {
       if (name !== 'script') continue
-      const src = attributes.get('src')
-      if (src !== undefined && pathOf(src) === path) return true
+      if (pathOf(attributes.get('src')) === path) return true
     }
     return false
   }

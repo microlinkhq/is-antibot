@@ -99,6 +99,7 @@ declare namespace isAntibot {
     | { cookie: string }
     | { contains: string }
     | { regex: string; flags?: string; metaRefresh?: true }
+    | { scriptPath: string }
     | { status: number }
     | { asn: number }
 
