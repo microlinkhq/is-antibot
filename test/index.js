@@ -4441,18 +4441,33 @@ test('testPattern with invalid regex', t => {
   t.is(result.provider, null)
 })
 
-const NCBI_CHALLENGE = `<title>pubmed.ncbi.nlm.nih.gov</title><script>
+const NCBI_SCRIPT = `<script>
 const challengeId = "abc";
 const challengeDomain = "pubmed.ncbi.nlm.nih.gov";
 fetch("/_pow/solve", { method: "POST" });
 </script>`
 
+const NCBI_CHALLENGE = `<title>pubmed.ncbi.nlm.nih.gov</title>${NCBI_SCRIPT}`
+
+const NCBI_TEXT_ELEMENTS = [
+  'script',
+  'style',
+  'noscript',
+  'textarea',
+  'title',
+  'xmp',
+  'iframe',
+  'noembed',
+  'noframes'
+]
+
 test('ncbi (the proof of work page, whatever its status or host)', t => {
   for (const url of [
     'https://pubmed.ncbi.nlm.nih.gov/1/',
-    'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/'
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/',
+    'https://example.com/'
   ]) {
-    for (const statusCode of [200, 203]) {
+    for (const statusCode of [200, 203, 403, undefined]) {
       const result = isAntibot({ url, statusCode, html: NCBI_CHALLENGE })
       t.is(result.provider, 'ncbi')
       t.is(result.detection, 'html')
@@ -4461,13 +4476,46 @@ test('ncbi (the proof of work page, whatever its status or host)', t => {
   }
 })
 
+test('ncbi (markup ahead of the script keeps it the proof of work page)', t => {
+  for (const html of [
+    NCBI_CHALLENGE.replaceAll('\n', ''),
+    ...NCBI_TEXT_ELEMENTS.map(
+      name => `<${name}><textarea></${name}>${NCBI_SCRIPT}`
+    ),
+    `\uFEFF<!doctype html><!-- <textarea> --><!--><!---><!-- a --!>${NCBI_SCRIPT}`,
+    `<div title="<textarea>" data-a='>'>1 < 2</div>${NCBI_SCRIPT}`
+  ]) {
+    t.is(isAntibot({ html }).provider, 'ncbi', html)
+  }
+})
+
+test('ncbi (a page that only quotes the script is not the proof of work)', t => {
+  for (const html of [
+    ...[...NCBI_TEXT_ELEMENTS, 'template']
+      .filter(name => name !== 'script')
+      .map(name => `<${name}>${NCBI_SCRIPT}</${name}>`),
+    `<plaintext>${NCBI_SCRIPT}`,
+    `<!-- ${NCBI_SCRIPT} -->`,
+    '<script>const quoted = \'<script>const challengeId = "a";const challengeDomain = "b";"/_pow/solve"\'</script>',
+    `<div title='${NCBI_SCRIPT.replaceAll("'", '')}'></div>`,
+    `<pre>${NCBI_CHALLENGE.replaceAll('<', '&lt;')}</pre>`,
+    `${'<br>'.repeat(1001)}${NCBI_SCRIPT}`,
+    `<div ${'a'.repeat(201)}>${NCBI_SCRIPT}`
+  ]) {
+    t.is(isAntibot({ html }).detected, false, html)
+  }
+})
+
 test('ncbi (a page that is not the proof of work is not detected)', t => {
   const url = 'https://pubmed.ncbi.nlm.nih.gov/1/'
   for (const html of [
     '<title>pubmed.ncbi.nlm.nih.gov</title>',
-    `<pre>${NCBI_CHALLENGE.replaceAll('<', '&lt;')}</pre>`,
     NCBI_CHALLENGE.replace('/_pow/solve', '/solve'),
+    NCBI_CHALLENGE.replace('/_pow/solve', '/api/_pow/solve'),
+    NCBI_CHALLENGE.replace('/_pow/solve', '/_pow/solved'),
     NCBI_CHALLENGE.replace('challengeId', 'articleId'),
+    NCBI_CHALLENGE.replace('challengeDomain', 'articleDomain'),
+    NCBI_CHALLENGE.replace('<script>', '<script>"use strict";'),
     '<script>fetch("/_pow/solve")</script>'
   ]) {
     t.is(isAntibot({ url, statusCode: 203, html }).detected, false, html)
@@ -4475,15 +4523,17 @@ test('ncbi (a page that is not the proof of work is not detected)', t => {
 })
 
 test('ncbi (a hostile page is read in linear time)', t => {
-  const url = 'https://example.com/'
   for (const html of [
     '<script>\nconst challengeId = "a";\n'.repeat(100000) + '"/_pow/solve"',
     '"/_pow/solve"' + '<script>' + ' '.repeat(3000000),
+    '"/_pow/solve"' + '<!--'.repeat(500000),
+    '"/_pow/solve"' + '<textarea>'.repeat(200000),
+    '"/_pow/solve"' + '<a b="'.repeat(500000),
     '"/_pow/solve'.repeat(200000)
   ]) {
-    const startedAt = Date.now()
-    t.false(isAntibot({ url, html }).detected)
-    t.true(Date.now() - startedAt < 2000)
+    const start = cpuMilliseconds()
+    t.false(isAntibot({ html }).detected)
+    t.true(cpuMilliseconds() - start < LINEAR_SCAN_BUDGET_MS, html.slice(0, 80))
   }
 })
 
