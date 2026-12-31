@@ -6197,6 +6197,38 @@ test('recaptcha (the challenge page of Google on a 200)', t => {
   }
 })
 
+const RECAPTCHA_CANONICAL = `<link rel="canonical" href="${RECAPTCHA_URL.slice(
+  0,
+  -1
+)}">`
+
+test('recaptcha (the challenge page of Google with a script or a style before its base)', t => {
+  for (const first of [
+    '<script>var a = 1</script>',
+    '<style>a > b {}</style>',
+    '<noscript></noscript>'
+  ]) {
+    const html = `<!doctype html><html><head>${first}${RECAPTCHA_BASE}${RECAPTCHA_TITLE}${RECAPTCHA_CANONICAL}</head>`
+    const result = isAntibot({ html, statusCode: 203 })
+    t.is(result.provider, 'recaptcha', html)
+    t.is(result.detection, 'html', html)
+    t.is(result.technique, 'captcha', html)
+  }
+})
+
+test('recaptcha (a page with another canonical, or that quotes this one, is not the challenge)', t => {
+  for (const html of [
+    `<link rel="canonical" href="${RECAPTCHA_URL}docs">`,
+    '<link rel="canonical" href="https://www.google.com/recaptcha/">',
+    `<link rel="alternate" href="${RECAPTCHA_URL}">`,
+    `<link rel="canonical" href="https://example.com/?u=${RECAPTCHA_URL}">`,
+    `<pre>${RECAPTCHA_CANONICAL.replace('<', '&lt;')}</pre>`,
+    `<script>const page = ${JSON.stringify(RECAPTCHA_CANONICAL)}</script>`
+  ]) {
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
+  }
+})
+
 test('recaptcha (a page about the challenge page is not one)', t => {
   for (const html of [
     `${RECAPTCHA_TITLE}<a href="${RECAPTCHA_URL}">docs</a>`,
