@@ -6063,16 +6063,11 @@ const KNOWNSEC_BLOCK = "<div id='notice-jiasule'><p>当前网址：</p></div>"
 
 const VENDOR_BLOCK_PAGES = [
   ['azure-waf', 'javascript', AZURE_CHALLENGE],
-  [
+  ...['https://www.ed.gov', '//www.ed.gov'].map(host => [
     'azure-waf',
     'javascript',
-    AZURE_CHALLENGE.replace('src="', 'src="https://www.ed.gov')
-  ],
-  [
-    'azure-waf',
-    'javascript',
-    AZURE_CHALLENGE.replace('src="', 'src="//www.ed.gov')
-  ],
+    AZURE_CHALLENGE.replace('src="', `src="${host}`)
+  ]),
   [
     'azure-waf',
     'javascript',
