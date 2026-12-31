@@ -4461,6 +4461,10 @@ const NCBI_TEXT_ELEMENTS = [
   'noframes'
 ]
 
+const NCBI_QUOTING_ELEMENTS = NCBI_TEXT_ELEMENTS.filter(
+  name => name !== 'script'
+)
+
 test('ncbi (the proof of work page, whatever its status or host)', t => {
   for (const url of [
     'https://pubmed.ncbi.nlm.nih.gov/1/',
@@ -4497,13 +4501,11 @@ test('ncbi (markup ahead of the script keeps it the proof of work page)', t => {
 
 test('ncbi (a page that only quotes the script is not the proof of work)', t => {
   for (const html of [
-    ...[...NCBI_TEXT_ELEMENTS, 'template']
-      .filter(name => name !== 'script')
-      .map(name => `<${name}>${NCBI_SCRIPT}</${name}>`),
-    `<plaintext>${NCBI_SCRIPT}`,
-    ...NCBI_TEXT_ELEMENTS.filter(name => name !== 'script').map(
-      name => `<${name}>${NCBI_SCRIPT}`
+    ...[...NCBI_QUOTING_ELEMENTS, 'template'].map(
+      name => `<${name}>${NCBI_SCRIPT}</${name}>`
     ),
+    `<plaintext>${NCBI_SCRIPT}`,
+    ...NCBI_QUOTING_ELEMENTS.map(name => `<${name}>${NCBI_SCRIPT}`),
     '<script>const quoted = \'<script>const challengeId = "a";const challengeDomain = "b";"/_pow/solve"\'',
     `<textarea></textareax>${NCBI_SCRIPT}</textarea>`,
     `<!-- >${NCBI_SCRIPT}`,
