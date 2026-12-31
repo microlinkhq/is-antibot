@@ -4571,6 +4571,56 @@ test('an inlineScriptContains rule reads no other way', t => {
   })
 })
 
+const NCBI_DOWNLOAD_BODY = `
+    const POW_CHALLENGE = "VwR3BGt3:OQ34m-LOYg67"
+    const POW_DIFFICULTY = "4"
+    const POW_COOKIE_NAME = "cloudpmc-viewer-pow"
+    const POW_COOKIE_PATH = "/"
+    const POW_COOKIE_EXPIRATION = "0.208333"
+
+    window.ncbi.pmc.pow.init(POW_CHALLENGE, POW_DIFFICULTY, POW_COOKIE_NAME, POW_COOKIE_EXPIRATION, POW_COOKIE_PATH);
+`
+
+const NCBI_DOWNLOAD_SCRIPT = `<script type="module">${NCBI_DOWNLOAD_BODY}</script>`
+
+const NCBI_DOWNLOAD = `<title>Preparing to download ...</title><h1>Preparing to download ...</h1><script type="module" crossorigin="" src="https://cdn.ncbi.nlm.nih.gov/pmc/assets/pow-o51sQKbL.js"></script>${NCBI_DOWNLOAD_SCRIPT}`
+
+test('ncbi (the proof of work page of a PMC download)', t => {
+  const url = 'https://pmc.ncbi.nlm.nih.gov/articles/instance/1/bin/a.docx'
+  for (const html of [
+    NCBI_DOWNLOAD,
+    NCBI_DOWNLOAD.replaceAll('<script type="module">', '<script>'),
+    NCBI_DOWNLOAD.replaceAll('"\n', '";\n')
+  ]) {
+    const result = isAntibot({ url, statusCode: 200, html })
+    t.is(result.provider, 'ncbi')
+    t.is(result.detection, 'html')
+    t.is(result.technique, 'javascript')
+  }
+})
+
+test('ncbi (a page that is not the proof of work of a download is not detected)', t => {
+  const url = 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/'
+  for (const html of [
+    '<title>Preparing to download ...</title><h1>Preparing to download ...</h1>',
+    NCBI_DOWNLOAD.replace('pow.init(', 'pow.stop('),
+    NCBI_DOWNLOAD.replace('const POW_CHALLENGE', 'const CHALLENGE'),
+    NCBI_DOWNLOAD.replace('const POW_DIFFICULTY', 'const DIFFICULTY'),
+    NCBI_DOWNLOAD.replace(
+      '<script type="module">',
+      '<script type="text/plain">'
+    ),
+    NCBI_DOWNLOAD.replace(
+      '<script type="module">',
+      '<script type="module" src="/a.js">'
+    ),
+    `<textarea>${NCBI_DOWNLOAD_SCRIPT}</textarea>`,
+    `<pre>${NCBI_DOWNLOAD.replaceAll('<', '&lt;')}</pre>`
+  ]) {
+    t.is(isAntibot({ url, statusCode: 200, html }).detected, false, html)
+  }
+})
+
 test('ncbi (a hostile page is read in linear time)', t => {
   for (const html of [
     '<script>\nconst challengeId = "a";\n'.repeat(100000) + '"/_pow/solve"',

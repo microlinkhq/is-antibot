@@ -345,7 +345,7 @@
     },
     "inlineScript": {
       "type": "object",
-      "description": "Match when the html has a script element without attributes whose body contains the case-sensitive inlineScriptContains text and matches the regex. Scripts inside comments, templates, noscript and raw text elements are ignored.",
+      "description": "Match when the html has a script element with no attribute, or with only type=\"module\", whose body contains the case-sensitive inlineScriptContains text and matches the regex. Scripts inside comments, templates, noscript and raw text elements are ignored.",
       "required": [
         "regex",
         "inlineScriptContains"
