@@ -168,6 +168,9 @@
           "$ref": "#/$defs/regex"
         },
         {
+          "$ref": "#/$defs/inlineScript"
+        },
+        {
           "$ref": "#/$defs/scriptPath"
         },
         {
@@ -337,6 +340,30 @@
         "metaRefresh": {
           "const": true,
           "description": "Test the regex against the target of each immediate meta refresh in the html, not against the whole document. Refreshes inside comments, templates and raw text elements are ignored. Cannot be combined with unlessOpenGraph."
+        }
+      }
+    },
+    "inlineScript": {
+      "type": "object",
+      "description": "Match when the html has a script element without attributes whose body contains the case-sensitive inlineScriptContains text and matches the regex. Scripts inside comments, templates, noscript and raw text elements are ignored.",
+      "required": [
+        "regex",
+        "inlineScriptContains"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "regex": {
+          "type": "string",
+          "format": "regex"
+        },
+        "flags": {
+          "type": "string",
+          "pattern": "^[imsu]*$",
+          "default": "i"
+        },
+        "inlineScriptContains": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },

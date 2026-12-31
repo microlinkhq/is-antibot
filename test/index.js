@@ -3403,6 +3403,23 @@ test('facebook (a login redirect next to comments and scripts is a wall)', t => 
   }
 })
 
+test('a metaRefresh rule reads inside noscript', t => {
+  const detect = isAntibot.createDetector({
+    providers: [
+      {
+        name: 'acme',
+        detections: [
+          { type: 'html', rules: [{ regex: 'wall', metaRefresh: true }] }
+        ]
+      }
+    ]
+  })
+  const html =
+    '<noscript><meta http-equiv="refresh" content="0;url=/wall"></noscript>'
+
+  t.is(detect({ html }).provider, 'acme')
+})
+
 test('a metaRefresh rule cannot set unlessOpenGraph', t => {
   const providers = [
     {
@@ -4439,6 +4456,133 @@ test('testPattern with invalid regex', t => {
   // Should not throw and should return no detection
   t.is(result.detected, false)
   t.is(result.provider, null)
+})
+
+const NCBI_BODY = `
+const challengeId = "abc";
+const challengeDomain = "pubmed.ncbi.nlm.nih.gov";
+fetch("/_pow/solve", { method: "POST" });
+`
+
+const NCBI_SCRIPT = `<script>${NCBI_BODY}</script>`
+
+const NCBI_CHALLENGE = `<title>pubmed.ncbi.nlm.nih.gov</title>${NCBI_SCRIPT}`
+
+const NCBI_QUOTING_ELEMENTS = [
+  'style',
+  'noscript',
+  'textarea',
+  'title',
+  'xmp',
+  'iframe',
+  'noembed',
+  'noframes',
+  'template'
+]
+
+test('ncbi (the proof of work page, whatever its status or host)', t => {
+  for (const url of [
+    'https://pubmed.ncbi.nlm.nih.gov/1/',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/',
+    'https://example.com/'
+  ]) {
+    for (const statusCode of [200, 203, 403, undefined]) {
+      const result = isAntibot({ url, statusCode, html: NCBI_CHALLENGE })
+      t.is(result.provider, 'ncbi')
+      t.is(result.detection, 'html')
+      t.is(result.technique, 'javascript')
+    }
+  }
+})
+
+test('ncbi (markup around the script keeps it the proof of work page)', t => {
+  for (const html of [
+    NCBI_CHALLENGE.replaceAll('\n', ''),
+    `\uFEFF<!doctype html><!-- <textarea> -->${NCBI_SCRIPT}`,
+    `<template><p></p></template>${NCBI_SCRIPT}`,
+    `<template><template></template></template>${NCBI_SCRIPT}`,
+    `<textarea data-a="</textarea>"></textarea>${NCBI_SCRIPT}`,
+    `<script>window.a = 1</script>${NCBI_SCRIPT}`,
+    `${'<br>'.repeat(5000)}${NCBI_SCRIPT}`,
+    `<noscript></noscript>${NCBI_SCRIPT}`
+  ]) {
+    t.is(isAntibot({ html }).provider, 'ncbi', html.slice(0, 80))
+  }
+})
+
+test('ncbi (a page that only quotes the script is not the proof of work)', t => {
+  for (const html of [
+    ...NCBI_QUOTING_ELEMENTS.map(name => `<${name}>${NCBI_SCRIPT}</${name}>`),
+    `<textarea data-a="</textarea>">${NCBI_SCRIPT}</textarea>`,
+    `<template><template></template>${NCBI_SCRIPT}</template>`,
+    `<plaintext>${NCBI_SCRIPT}`,
+    `<noscript></noscriptx>${NCBI_SCRIPT}</noscript>`,
+    `<style>${NCBI_BODY}</style>`,
+    `<!-- ${NCBI_SCRIPT} -->`,
+    `<div title='${NCBI_SCRIPT.replaceAll("'", '')}'></div>`,
+    `<pre>${NCBI_CHALLENGE.replaceAll('<', '&lt;')}</pre>`,
+    `${NCBI_BODY}<script `
+  ]) {
+    t.is(isAntibot({ html }).detected, false, html)
+  }
+})
+
+test('ncbi (a page that is not the proof of work is not detected)', t => {
+  const url = 'https://pubmed.ncbi.nlm.nih.gov/1/'
+  for (const html of [
+    '<title>pubmed.ncbi.nlm.nih.gov</title>',
+    NCBI_CHALLENGE.replace('/_pow/solve', '/solve'),
+    NCBI_CHALLENGE.replace('/_pow/solve', '/api/_pow/solve'),
+    NCBI_CHALLENGE.replace('/_pow/solve', '/_pow/solved'),
+    NCBI_CHALLENGE.replace('challengeId', 'articleId'),
+    NCBI_CHALLENGE.replace('challengeDomain', 'articleDomain'),
+    NCBI_CHALLENGE.replace('"abc"', 'createId()'),
+    NCBI_CHALLENGE.replace('"pubmed.ncbi.nlm.nih.gov";', 'location.host;'),
+    NCBI_CHALLENGE.replace('<script>', '<script>"use strict";'),
+    NCBI_CHALLENGE.replace('<script>', '<script type="text/plain">'),
+    NCBI_CHALLENGE.replace('<script>', '<pre>'),
+    `${NCBI_CHALLENGE.replace('/_pow/solve', '/solve')}<p>"/_pow/solve"</p>`
+  ]) {
+    t.is(isAntibot({ url, statusCode: 203, html }).detected, false, html)
+  }
+})
+
+test('an inlineScriptContains rule reads no other way', t => {
+  const detector = rule => () =>
+    isAntibot.createDetector({
+      providers: [
+        {
+          name: 'acme',
+          detections: [
+            {
+              type: 'html',
+              rules: [{ regex: 'a', inlineScriptContains: 'a', ...rule }]
+            }
+          ]
+        }
+      ]
+    })
+
+  t.throws(detector({ unlessOpenGraph: true }), {
+    message: 'An inlineScriptContains rule cannot set unlessOpenGraph'
+  })
+  t.throws(detector({ metaRefresh: true }), {
+    message: 'A metaRefresh rule cannot set inlineScriptContains'
+  })
+})
+
+test('ncbi (a hostile page is read in linear time)', t => {
+  for (const html of [
+    '<script>\nconst challengeId = "a";\n'.repeat(100000) + '"/_pow/solve"',
+    '<script>' + ' '.repeat(3000000) + '"/_pow/solve"</script>',
+    '"/_pow/solve"' + '<script></script>'.repeat(100000),
+    '"/_pow/solve"' + '<!--'.repeat(500000),
+    '"/_pow/solve"' + '<a b="'.repeat(500000)
+  ]) {
+    const start = cpuMilliseconds()
+    t.false(isAntibot({ html }).detected)
+    t.true(cpuMilliseconds() - start < LINEAR_SCAN_BUDGET_MS, html.slice(0, 80))
+  }
 })
 
 test('hostinger (hcdn js challenge html)', t => {

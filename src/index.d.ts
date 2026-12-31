@@ -52,6 +52,7 @@ declare namespace isAntibot {
     | 'facebook'
     | 'youtube'
     | 'amazon'
+    | 'ncbi'
     | 'newgrounds'
     | 'anubis'
     | 'fullstory-challenge'
@@ -99,6 +100,7 @@ declare namespace isAntibot {
     | { cookie: string }
     | { contains: string }
     | { regex: string; flags?: string; metaRefresh?: true }
+    | { regex: string; flags?: string; inlineScriptContains: string }
     | { scriptPath: string }
     | { status: number }
     | { asn: number }

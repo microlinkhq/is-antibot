@@ -1393,6 +1393,24 @@
       ]
     },
     {
+      "name": "ncbi",
+      "label": "NCBI",
+      "category": "platform",
+      "description": "PubMed and PMC answer some visitors a blank page, titled with the hostname, whose script does a small proof of work and posts it to /_pow/solve. Its status is a 203, so only the HTML tells it from the article.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "rules": [
+            {
+              "regex": "^\\s*const challengeId = \"[^\"]*\";\\s*const challengeDomain = \"",
+              "inlineScriptContains": "\"/_pow/solve\""
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "newgrounds",
       "label": "Newgrounds",
       "category": "platform",

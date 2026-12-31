@@ -1,0 +1,81 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "microlink-api",
+      "version": "1.0.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "",
+        "startedDateTime": "2026-12-31T15:53:16.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 100
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-31T15:53:16.000Z",
+        "time": 100,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33301246/",
+          "httpVersion": "http/2.0",
+          "cookies": [],
+          "headers": [],
+          "queryString": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 203,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "cache-control",
+              "value": "no-store, no-cache, must-revalidate"
+            },
+            {
+              "name": "content-type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "strict-transport-security",
+              "value": "max-age=31536000; includeSubDomains; preload"
+            },
+            {
+              "name": "vary",
+              "value": "Accept-Encoding"
+            },
+            {
+              "name": "via",
+              "value": "1.1 google"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 5590,
+            "mimeType": "text/html",
+            "text": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>pubmed.ncbi.nlm.nih.gov</title>\n  <style>\n    html, body {\n      min-height: 100%;\n      margin: 0;\n      background: rgba(255, 255, 255, 0);\n      color: transparent;\n    }\n    body { visibility: hidden; }\n    body.cookies-required {\n      visibility: visible;\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      min-height: 100vh;\n      padding: 24px;\n      background: #fff;\n      color: #202124;\n      font-family: system-ui, -apple-system, Segoe UI, sans-serif;\n    }\n    .cookie-required-message {\n      max-width: 520px;\n      line-height: 1.45;\n      text-align: center;\n    }\n    .cookie-required-message h1 {\n      margin: 0 0 10px;\n      font-size: 22px;\n      line-height: 1.2;\n    }\n    .cookie-required-message p {\n      margin: 0;\n      color: #555;\n      font-size: 15px;\n    }\n  </style>\n</head>\n<body>\n<div id=\"cookie-required\" class=\"cookie-required-message\" hidden>\n  <h1>Cookies must be enabled</h1>\n  <p>Enable cookies for <span id=\"cookie-domain\">pubmed.ncbi.nlm.nih.gov</span> and reload this page to continue.</p>\n</div>\n<script>\nconst challengeId = \"AAAAAAAAAAAAAAAAAAAAAA\";\nconst challengeDomain = \"pubmed.ncbi.nlm.nih.gov\";\nconst bits = 14;\nconst maxMs = 60000;\nconst diagnosticMode = false;\n\nfunction normalizedHostname(value) {\n  return String(value || \"\").trim().replace(/^\\.+/, \"\").toLowerCase();\n}\n\nfunction cookieDomainForCurrentHost(domain) {\n  const host = normalizedHostname(window.location.hostname);\n  const target = normalizedHostname(domain);\n  if (!target || !host) return null;\n  return host === target || host.endsWith(`.${target}`) ? target : null;\n}\n\nfunction cookieString(name, value, maxAge) {\n  const domain = cookieDomainForCurrentHost(challengeDomain);\n  if (domain === null) return \"\";\n  const parts = [\n    `${encodeURIComponent(name)}=${encodeURIComponent(value)}`,\n    `Max-Age=${maxAge}`,\n    \"Path=/\",\n    \"SameSite=Lax\"\n  ];\n  parts.push(`Domain=${domain}`);\n  if (window.location.protocol === \"https:\") parts.push(\"Secure\");\n  return parts.join(\"; \");\n}\n\nfunction cookieHasValue(name, value) {\n  const expected = `${encodeURIComponent(name)}=${encodeURIComponent(value)}`;\n  return document.cookie.split(\";\").some(part => part.trim() === expected);\n}\n\nfunction browserAcceptsCookies() {\n  if (navigator.cookieEnabled === false) return false;\n  const suffix = String(challengeId).replace(/[^A-Za-z0-9]/g, \"\").slice(0, 32) || \"probe\";\n  const name = `__identity_pow_cookie_check_${suffix}`;\n  const value = String(Date.now());\n  const setCookie = cookieString(name, value, 60);\n  const clearCookie = cookieString(name, \"\", 0);\n  if (!setCookie || !clearCookie) return false;\n  try {\n    document.cookie = setCookie;\n    const accepted = cookieHasValue(name, value);\n    document.cookie = clearCookie;\n    return accepted;\n  } catch (_error) {\n    return false;\n  }\n}\n\nfunction showCookiesRequired() {\n  const message = document.getElementById(\"cookie-required\");\n  if (message) message.hidden = false;\n  document.body.classList.add(\"cookies-required\");\n}\n\nfunction leadingZeroBits(bytes) {\n  let total = 0;\n  for (const byte of bytes) {\n    if (byte === 0) {\n      total += 8;\n      continue;\n    }\n    for (let bit = 7; bit >= 0; bit--) {\n      if ((byte & (1 << bit)) === 0) total += 1;\n      else return total;\n    }\n  }\n  return total;\n}\n\nasync function sha256Bytes(text) {\n  return new Uint8Array(await crypto.subtle.digest(\"SHA-256\", new TextEncoder().encode(text)));\n}\n\nasync function submitSolve(nonce) {\n  const redirectUrl = diagnosticMode\n    ? `${window.location.href.split(\"#\", 1)[0]}#pow-complete`\n    : window.location.href;\n  const response = await fetch(\"/_pow/solve\", {\n    method: \"POST\",\n    cache: \"no-store\",\n    credentials: \"same-origin\",\n    headers: {\"Content-Type\": \"application/json\"},\n    body: JSON.stringify({\n      challenge_id: challengeId,\n      nonce: String(nonce),\n      redirect_url: redirectUrl\n    })\n  });\n  const result = await response.json();\n  if (result.success) {\n    if (diagnosticMode || result.diagnostic === true) {\n      window.location.hash = \"pow-complete\";\n    } else {\n      finishNavigation(result.redirect_url || window.location.href);\n    }\n    return true;\n  }\n  return false;\n}\n\nfunction finishNavigation(targetUrl) {\n  try {\n    const current = new URL(window.location.href);\n    const target = new URL(targetUrl || current.href, current.href);\n    if (target.origin === current.origin && target.pathname === current.pathname && target.search === current.search) {\n      if (target.hash && target.hash !== current.hash) {\n        window.location.hash = target.hash;\n      }\n      window.location.reload();\n      return;\n    }\n    window.location.replace(target.href);\n  } catch (_error) {\n    window.location.reload();\n  }\n}\n\nasync function run() {\n  if (!browserAcceptsCookies()) {\n    showCookiesRequired();\n    return;\n  }\n  const started = Date.now();\n  for (let nonce = 0; Date.now() - started < maxMs; nonce++) {\n    const digest = await sha256Bytes(`${challengeId}:${nonce}`);\n    if (leadingZeroBits(digest) >= bits) {\n      if (await submitSolve(nonce)) return;\n      break;\n    }\n  }\n  if (diagnosticMode) return;\n  window.location.reload();\n}\n\nrun().catch(() => {\n  if (!diagnosticMode) window.location.reload();\n});\n</script>\n<footer><p><a href=\"https://www.hhs.gov/vulnerability-disclosure-policy/index.html\" id=\"vdp\">HHS Vulnerability Disclosure</a></p></footer>\n</body>\n</html>\n"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 5590
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 100,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}

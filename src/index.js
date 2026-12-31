@@ -6,6 +6,7 @@ const { setImmediate: nextTurn } = require('timers/promises')
 const debug = require('debug-logfmt')('is-antibot')
 
 const hasImmediateRefresh = require('./meta-refresh')
+const hasInlineScript = require('./inline-script')
 const createLoadsScript = require('./script-path')
 const providersData = require('./providers.json')
 
@@ -20,6 +21,7 @@ const DETECTION = {
 
 const OPEN_GRAPH = 'openGraph'
 const META_REFRESH = 'metaRefresh'
+const INLINE_SCRIPT = 'inlineScript'
 const SCRIPT_PATH = 'scriptPath'
 const LEADING_BYTE_ORDER_MARK = /^\uFEFF/
 const META_ATTRIBUTE =
@@ -174,6 +176,9 @@ const createCompiledTestPattern = (value, anyLiteral) => {
       return hasImmediateRefresh(value, pattern.pattern)
     }
     if (pattern?.type === SCRIPT_PATH) return pattern.loadsScript(value)
+    if (pattern?.type === INLINE_SCRIPT) {
+      return hasInlineScript(value, pattern.contains, pattern.pattern)
+    }
     const inner =
       pattern && pattern.type === OPEN_GRAPH ? pattern.pattern : pattern
     let matched = false
@@ -403,10 +408,25 @@ const compileTextPattern = (rule, shellTitle) => {
       ? { type: 'contains', value: rule.contains.toLowerCase() }
       : createRegExp(rule.regex, rule.flags ?? 'i')
   if (rule.metaRefresh) {
+    if (rule.inlineScriptContains !== undefined) {
+      throw new TypeError('A metaRefresh rule cannot set inlineScriptContains')
+    }
     if (rule.unlessOpenGraph) {
       throw new TypeError('A metaRefresh rule cannot set unlessOpenGraph')
     }
     return { type: META_REFRESH, pattern }
+  }
+  if (rule.inlineScriptContains !== undefined) {
+    if (rule.unlessOpenGraph) {
+      throw new TypeError(
+        'An inlineScriptContains rule cannot set unlessOpenGraph'
+      )
+    }
+    return {
+      type: INLINE_SCRIPT,
+      contains: rule.inlineScriptContains,
+      pattern
+    }
   }
   if (!rule.unlessOpenGraph) return pattern
   return { type: OPEN_GRAPH, pattern, shellTitle }

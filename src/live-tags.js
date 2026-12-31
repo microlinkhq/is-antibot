@@ -19,6 +19,11 @@ const RAW_TEXT_CLOSINGS = new Map(
   ].map(name => [name, new RegExp(`</${name}(?=[\\s/>])`, 'gi')])
 )
 
+const SCRIPTING_CLOSINGS = new Map([
+  ...RAW_TEXT_CLOSINGS,
+  ['noscript', /<\/noscript(?=[\s/>])/gi]
+])
+
 const endOf = (pattern, html, from) => {
   pattern.lastIndex = from
   return pattern.test(html) ? pattern.lastIndex : html.length
@@ -47,7 +52,7 @@ const readAttributes = (html, from) => {
   return { attributes, end }
 }
 
-function * liveTags (html) {
+function * liveTags (html, rawTextClosings = RAW_TEXT_CLOSINGS) {
   let templateDepth = 0
   let position = 0
   let match
@@ -68,11 +73,14 @@ function * liveTags (html) {
         templateDepth = Math.max(0, templateDepth + (slash ? -1 : 1))
       } else if (!slash) {
         if (name === 'plaintext') return
-        if (templateDepth === 0) yield { name, attributes }
-        const closing = RAW_TEXT_CLOSINGS.get(name)
+        const start = position
+        const closing = rawTextClosings.get(name)
         if (closing) {
           closing.lastIndex = position
           position = closing.exec(html)?.index ?? html.length
+        }
+        if (templateDepth === 0) {
+          yield { name, attributes, start, end: position }
         }
       }
     }
@@ -80,3 +88,4 @@ function * liveTags (html) {
 }
 
 module.exports = liveTags
+module.exports.SCRIPTING_CLOSINGS = SCRIPTING_CLOSINGS

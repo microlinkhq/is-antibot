@@ -127,6 +127,22 @@ const detectScriptPath = isAntibot.createDetector({
   ]
 })
 
+const detectInlineScript = isAntibot.createDetector({
+  providers: [
+    {
+      name: 'inline-script',
+      detections: [
+        {
+          type: 'html',
+          rules: [
+            { regex: '^shell-marker', inlineScriptContains: 'shell-marker' }
+          ]
+        }
+      ]
+    }
+  ]
+})
+
 const detectBlocked = input => isAntibot({ ...input, statusCode: 403 })
 
 const setCookieSubject = {
@@ -156,6 +172,20 @@ const detectorSubjects = [
       '>'
     ],
     run: html => detectScriptPath({ html: `shell-marker${html}` })
+  },
+  {
+    title: 'the inline script reader',
+    literals: [
+      '<!--',
+      '-->',
+      '<script',
+      '</script',
+      '<template>',
+      'a="',
+      "b='",
+      '>'
+    ],
+    run: html => detectInlineScript({ html: `shell-marker${html}` })
   },
   {
     title: 'the meta refresh reader',
