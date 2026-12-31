@@ -6054,3 +6054,164 @@ test('oneshield (a 12 MiB body does not make the regexes throw)', t => {
     t.is(isAntibot({ html }).detected, false)
   }
 })
+
+const AZURE_CHALLENGE =
+  '<title>Azure WAF</title><script src="/.azwaf/jsc/challenge.6d150e3a23cfe647a1dc.js"></script>'
+const WANGSU_CHALLENGE =
+  '<title>Embed Iframe</title><script>(function (){ window._jsc_ch_conf={"ev":"1"};})()</script>'
+const KNOWNSEC_BLOCK = "<div id='notice-jiasule'><p>当前网址：</p></div>"
+
+const VENDOR_BLOCK_PAGES = [
+  ['azure-waf', 'javascript', AZURE_CHALLENGE],
+  ...['https://www.ed.gov', '//www.ed.gov'].map(host => [
+    'azure-waf',
+    'javascript',
+    AZURE_CHALLENGE.replace('src="', `src="${host}`)
+  ]),
+  [
+    'azure-waf',
+    'javascript',
+    "<script defer src = '/.azwaf/jsc/challenge.a.js'></script>"
+  ],
+  [
+    'azure-waf',
+    'javascript',
+    '<script/src=/.azwaf/jsc/challenge.a.js></script>'
+  ],
+  ['wangsu', 'javascript', WANGSU_CHALLENGE],
+  ['wangsu', 'javascript', WANGSU_CHALLENGE.replace('conf=', 'conf = ')],
+  [
+    'wangsu',
+    'javascript',
+    WANGSU_CHALLENGE.replace('<script>', '<script data-a="a > b">')
+  ],
+  [
+    'azure-waf',
+    'javascript',
+    AZURE_CHALLENGE.replace('<script ', '<script data-a="a > b" ')
+  ],
+  ['knownsec', 'waf', KNOWNSEC_BLOCK.replace('<div ', '<div data-a="a > b" ')],
+  ['knownsec', 'waf', KNOWNSEC_BLOCK],
+  ['knownsec', 'waf', KNOWNSEC_BLOCK.replaceAll("'", '"')],
+  ['knownsec', 'waf', '<div id = notice-jiasule></div>']
+]
+
+for (const vendor of ['azure-waf', 'wangsu', 'knownsec']) {
+  const pages = VENDOR_BLOCK_PAGES.filter(([provider]) => provider === vendor)
+
+  test(`${vendor} (the block page on a 403)`, t => {
+    for (const [provider, technique, html] of pages) {
+      const result = isAntibot({ html, statusCode: 403 })
+      t.is(result.provider, provider, html)
+      t.is(result.detection, 'html', html)
+      t.is(result.technique, technique, html)
+    }
+  })
+
+  test(`${vendor} (a page served with a 200 is not a block)`, t => {
+    for (const [, , html] of pages) {
+      t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
+    }
+  })
+}
+
+for (const [vendor, headers] of [
+  [
+    'azure-waf',
+    {
+      'x-azure-ref': '20261231T070819Z-r197cc579df7',
+      'x-cache': 'CONFIG_NOCACHE'
+    }
+  ],
+  [
+    'wangsu',
+    {
+      'x-ws-request-id': '6b35ff63_shd65',
+      'x-via': '1.1 shd65:11 (Cdn Cache Server V2.0)'
+    }
+  ],
+  [
+    'knownsec',
+    {
+      'x-via-jsl': 'b5593ff,-',
+      'set-cookie': '__jsluid_s=c603a1f3; path=/; HttpOnly'
+    }
+  ]
+]) {
+  test(`${vendor} (the headers of the CDN alone are not a block)`, t => {
+    const html = '<title>403 Forbidden</title><h1>Forbidden</h1>'
+    t.is(isAntibot({ headers, html, statusCode: 403 }).detected, false)
+  })
+}
+
+test('azure-waf (a page that shows the challenge script as text is not one)', t => {
+  const html = `<pre>${AZURE_CHALLENGE.replaceAll('<', '&lt;').replaceAll(
+    '"',
+    '&quot;'
+  )}</pre>`
+  t.is(isAntibot({ html, statusCode: 403 }).detected, false)
+})
+
+test('azure-waf, wangsu and knownsec (a look-alike marker is not a block)', t => {
+  for (const html of [
+    '<img src="/.azwaf/jsc/challenge.a.js">',
+    '<script data-src="/.azwaf/jsc/challenge.a.js"></script>',
+    '<script src="/docs/.azwaf/jsc/challenge.a.js"></script>',
+    '<script src="/.azwaf/jsc/fingerprint.a.js"></script>',
+    '<script>window._jsc_ch_conf.mo = location.hash</script>',
+    '<script>window.page_conf={}</script>',
+    '<div data-id="notice-jiasule"></div>',
+    '<div id="notice-jiasule-docs"></div>',
+    '<pre>&lt;script&gt;window._jsc_ch_conf={};&lt;/script&gt;</pre>',
+    '<p>_jsc_ch_conf=1</p>',
+    '<script>a()</script><pre>_jsc_ch_conf=1</pre>',
+    '<scripts>_jsc_ch_conf=1</scripts>',
+    '<scripts src="/.azwaf/jsc/challenge.a.js"></scripts>',
+    "<pre>&lt;div id='notice-jiasule'&gt;&lt;/div&gt;</pre>",
+    '<div title=" id=notice-jiasule "></div>',
+    '<script data-note=" src=/.azwaf/jsc/challenge.a.js"></script>'
+  ]) {
+    t.is(isAntibot({ html, statusCode: 403 }).detected, false, html)
+  }
+})
+
+const RECAPTCHA_URL = 'https://www.google.com/recaptcha/challengepage/'
+const RECAPTCHA_BASE = `<base href="${RECAPTCHA_URL}">`
+const RECAPTCHA_TITLE = '<title>Checking your browser - reCAPTCHA</title>'
+
+test('recaptcha (the challenge page of Google on a 200)', t => {
+  for (const html of [
+    `<head>${RECAPTCHA_BASE}${RECAPTCHA_TITLE}</head>`,
+    `<base href='${RECAPTCHA_URL}'>`,
+    `<base href=${RECAPTCHA_URL}>`,
+    `<base href="${RECAPTCHA_URL.slice(0, -1)}" />`,
+    `<base target="_top" data-note='a > b' href = "${RECAPTCHA_URL}">`,
+    `<base/href="${RECAPTCHA_URL}">`,
+    `\uFEFF <!-- a > b --> <!doctype html> <html lang="en" dir="ltr"> <head data-a> ${RECAPTCHA_BASE}${RECAPTCHA_TITLE}`,
+    `<!doctype html><!----><html><!----><head><meta content='a > b'><link rel="preconnect" href="//www.gstatic.com">${RECAPTCHA_TITLE}<!---->${RECAPTCHA_BASE}`
+  ]) {
+    const result = isAntibot({ html, statusCode: 200 })
+    t.is(result.provider, 'recaptcha', html)
+    t.is(result.detection, 'html', html)
+    t.is(result.technique, 'captcha', html)
+  }
+})
+
+test('recaptcha (a page about the challenge page is not one)', t => {
+  for (const html of [
+    `${RECAPTCHA_TITLE}<a href="${RECAPTCHA_URL}">docs</a>`,
+    `<base href="${RECAPTCHA_URL}docs">`,
+    `<base data-href="${RECAPTCHA_URL}">`,
+    `<basefont href="${RECAPTCHA_URL}">`,
+    `<base href="${RECAPTCHA_URL.replace('www.', '')}">`,
+    `<base title=' href=${RECAPTCHA_URL} '>`,
+    `<div data-sample='${RECAPTCHA_BASE}'></div>`,
+    `<!-- ${RECAPTCHA_BASE} -->`,
+    `<head><meta content='${RECAPTCHA_BASE}'>`,
+    `<metadata>${RECAPTCHA_BASE}`,
+    `<head><meta charset="utf-8"><script>const sample = '${RECAPTCHA_BASE}'</script>`,
+    `<body><pre>${RECAPTCHA_BASE}</pre>`
+  ]) {
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false, html)
+  }
+})

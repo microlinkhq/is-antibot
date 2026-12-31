@@ -1,0 +1,77 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "microlink-api",
+      "version": "1.0.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "",
+        "startedDateTime": "2026-12-31T07:08:19.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 100
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2026-12-31T07:08:19.000Z",
+        "time": 100,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://m.instrument.com.cn/download/d-1353232.html",
+          "httpVersion": "http/2.0",
+          "cookies": [],
+          "headers": [],
+          "queryString": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 403,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "content-type",
+              "value": "text/html"
+            },
+            {
+              "name": "server",
+              "value": "nginx"
+            },
+            {
+              "name": "x-via",
+              "value": "1.1 shd65:11 (Cdn Cache Server V2.0)"
+            },
+            {
+              "name": "x-ws-request-id",
+              "value": "6b35ff63_shd65_18781-4333"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 6077,
+            "mimeType": "text/html",
+            "text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Embed Iframe</title>\n    <style>\n        iframe {\n            border: none;\n        }\n        body {\n            background: linear-gradient(180deg, #fff, #e3e3e3 100%);\n            min-height: 100vh;\n            margin: 0;\n            font-family: Arial, sans-serif;\n            color: #222;\n            display: flex;\n            flex-direction: column;\n            align-items: center;\n            justify-content: center;\n        }\n        .container {\n            text-align: center;\n            box-sizing: border-box;\n            padding: 40px;\n            display: inline-block;\n        }\n        .text-overflow{\n            word-break: break-all;\n            word-wrap: break-word;\n            white-space: normal;\n        }\n        .url {\n            font-size: 2.5rem;\n            margin-bottom: 77px;\n            letter-spacing: 1px;\n            overflow: hidden;\n            padding:16px 30px;\n        }\n        .tip {\n            margin-bottom: 50px;\n            color: #262626;\n            font-size: 1.1rem;\n        }\n        .footer-tip {\n            color: #777777;\n            font-size: 1rem;\n            margin-top: 20px;\n        }\n\n        .decorated-box {\n            position: relative;\n        }\n\n        .decorated-box .corner {\n            position: absolute;\n            width: 22px;\n            height: 22px;\n        }\n\n        .decorated-box .top-left {\n            bottom: -10px;\n            right: -10px;\n        }\n\n        .decorated-box .top-right {\n            bottom: -10px;\n            left:-10px;\n        }\n\n        .decorated-box .bottom-left {\n            top: -10px;\n            right: -10px;\n        }\n\n        .decorated-box .bottom-right {\n            top: -10px;\n            left: -10px;\n        }\n\n        /* 移动端样式 */\n        @media (max-width: 600px) {\n            .container{\n                width:90%;\n                padding: 0;\n                margin: 0 auto;\n            }\n            /*.url,*/\n            /*.tip,*/\n            /*.footer-tip{*/\n            /*    text-align: left;*/\n            /*}*/\n        }\n    </style>\n</head>\n<body>\n  <script>(function (){\n    window._jsc_ch_conf={\"chType\":1,\"cv\":\"m.instrument.com.cn\",\"chTs\":1798700783.817,\"chID\":\"ea18c1f28817987007835088c3bf\",\"jsc_wid\":\"9de6a2c3ae36bdde342ff62e023cd634\",\"mt\":\"plab987\",\"chHash\":\"38504174c6ab484fb75fb8f0fd52eae7\",\"ev\":\"1\",\"jv\":\"0.0.1\"};\n    var cspu = document.createElement('script');\n    cspu.src = '/_jsc_sbu/ws_sec_page.js?sc=9587&chType=1&chHash=38504174c6ab484fb75fb8f0fd52eae7&jv=0.0.1&ev=1&chTs=1798700783.817&chID=ea18c1f28817987007835088c3bf';\n    window._jsc_ch_conf.mo = location.hash === '' && location.href.indexOf('#') !== -1 ? '#' : location.hash;\n    window._jsc_ch_conf.search = location.search === '' && location.href.slice(0, location.href.length - window._jsc_ch_conf.mo.length).indexOf('?') !== -1 ? '' : location.search;\n    if (window.history && window.history.replaceState) {\n        var link = location.pathname + window._jsc_ch_conf.search;\n        var host = window.location.host;\n        var referrer = document.referrer;\n        var newUrl;\n        if (referrer && referrer.length > 1 && referrer.indexOf(host) === -1) {\n            referrer = referrer.replace(/[&\\\\?]ws_referrer_origin=([^&]+&?)/g, '')\n            if(link.indexOf(\"ws_referrer_origin\") === -1) {\n                if(link.indexOf(\"?\") == 0) {\n                    newUrl = link + \"&ws_referrer_origin=\" + encodeURIComponent(referrer)\n                }else {\n                    newUrl = link + \"?ws_referrer_origin=\" + encodeURIComponent(referrer)\n                }\n            }else {\n                newUrl = link.replace(/ws_referrer_origin=([^&]+&?)/g, function (match, a, b) {\n                    return 'ws_referrer_origin=' + encodeURIComponent(referrer)\n                })\n                // link = link.replace(/[&\\\\?]ws_referrer_origin=([^&]+&?)/g, '')\n            }\n            var url = window.location.protocol + \"//\" + location.host + newUrl + window._jsc_ch_conf.mo;\n            history.replaceState(null, null, url);\n            // cspu.onload = function() {history.replaceState(null, null, link+ window._jsc_ch_conf.mo)};\n        }\n    }\n    document.getElementsByTagName('head')[0].appendChild(cspu);\n        })()</script>\n<div class=\"container\">\n    <div class=\"url text-overflow decorated-box\">\n        <span id=\"h1-ctx\"></span>\n        <svg class=\"corner top-left\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\">\n            <line x1=\"-2\" y1=\"10\" x2=\"12\" y2=\"10\" stroke=\"#2D74FF\" stroke-width=\"2\" />\n            <line x1=\"10\" y1=\"10\" x2=\"10\" y2=\"0\" stroke=\"#2D74FF\" stroke-width=\"2\" />\n        </svg>\n        <svg class=\"corner top-right\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\">\n            <line x1=\"10\" y1=\"0\" x2=\"10\" y2=\"10\" stroke=\"#000000\" stroke-width=\"2\" />\n            <line x1=\"8\" y1=\"10\" x2=\"22\" y2=\"10\" stroke=\"#000000\" stroke-width=\"2\" />\n        </svg>\n        <svg class=\"corner bottom-left\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\">\n            <line x1=\"-2\" y1=\"10\" x2=\"12\" y2=\"10\" stroke=\"#000000\" stroke-width=\"2\" />\n            <line x1=\"10\" y1=\"10\" x2=\"10\" y2=\"20\" stroke=\"#000000\" stroke-width=\"2\" />\n        </svg>\n        <svg class=\"corner bottom-right\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\">\n            <line x1=\"10\" y1=\"20\" x2=\"10\" y2=\"10\" stroke=\"#2D74FF\" stroke-width=\"2\" />\n            <line x1=\"8\" y1=\"10\" x2=\"22\" y2=\"10\" stroke=\"#2D74FF\" stroke-width=\"2\" />\n        </svg>\n    </div>\n    <div class=\"tip text-overflow\" id=\"h2-ctx\">\n        Before accessing the website, it is necessary to verify the security of the connection and browser environment.\n    </div>\n    <div id=\"wss-captcha\"></div>\n    <div class=\"footer-tip text-overflow\" id=\"description\">\n        Verifying browser environment, this process may take a few seconds, please wait...\n    </div>\n</div>\n\n</body>\n</html>"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 6077
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 100,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}
