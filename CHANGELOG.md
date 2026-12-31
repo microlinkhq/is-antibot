@@ -1,3 +1,9 @@
+## 2.15.1 (2026-12-31)
+
+### Bug Fixes
+
+* detect the Hostinger challenge on every site ([#157](https://github.com/microlinkhq/is-antibot/issues/157)) ([d886f4a](https://github.com/microlinkhq/is-antibot/commit/d886f4a1d6f4ae4a50a42ff92fff333be1634833))
+
 ## 2.15.0 (2026-12-31)
 
 ### Features
