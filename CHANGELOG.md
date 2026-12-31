@@ -1,3 +1,9 @@
+## 2.16.1 (2026-12-31)
+
+### Bug Fixes
+
+* **ncbi:** detect the proof of work page of a PMC download ([#160](https://github.com/microlinkhq/is-antibot/issues/160)) ([dda7e33](https://github.com/microlinkhq/is-antibot/commit/dda7e33d46396054e7a633a8b116b5f0246bd453))
+
 ## 2.16.0 (2026-12-31)
 
 ### Features
