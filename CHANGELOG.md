@@ -1,3 +1,9 @@
+## 2.15.0 (2026-12-31)
+
+### Features
+
+* detect the Azure WAF, Wangsu, Knownsec and reCAPTCHA challenge pages ([#156](https://github.com/microlinkhq/is-antibot/issues/156)) ([0138757](https://github.com/microlinkhq/is-antibot/commit/0138757e1fb532324d3d2b1e9ab6aa9f6fffdd43))
+
 ## 2.14.12 (2026-12-30)
 
 ### Bug Fixes
