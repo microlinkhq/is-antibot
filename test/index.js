@@ -6497,33 +6497,68 @@ for (const [name, technique, html] of [
   })
 }
 
-test('azure-waf (a look-alike of its tracking pixel is not a block)', t => {
-  for (const html of [
-    '<a href="/.azwaf/captcha/telemetry/tp/index.gif">pixel</a>',
-    '<img data-src="/.azwaf/captcha/telemetry/tp/index.gif">',
-    '<img src="/docs/.azwaf/captcha/telemetry/tp/index.gif">',
-    '<img src="/.azwaf/captcha/logo.gif">',
-    '<pre>&lt;img src="/.azwaf/captcha/telemetry/tp/index.gif"&gt;</pre>'
-  ]) {
-    t.is(isAntibot({ html, statusCode: 403 }).detected, false, html)
-  }
-})
+for (const [technique, pixel] of [
+  ['captcha', '/.azwaf/captcha/telemetry/tp/index.gif'],
+  ['javascript', '/.azwaf/jsc/tp/index.gif']
+]) {
+  test(`azure-waf (its ${technique} tracking pixel in any spelling)`, t => {
+    for (const html of [
+      `<IMG SRC="${pixel}">`,
+      `<img src = '${pixel}'>`,
+      `<img/src=${pixel}>`,
+      `<img alt="a > b" data-a='c > d' src="${pixel}">`,
+      `<img src="http://www.nrc.govt.nz${pixel}">`
+    ]) {
+      const result = isAntibot({ html, statusCode: 403 })
+      t.is(result.provider, 'azure-waf', html)
+      t.is(result.technique, technique, html)
+    }
+  })
+
+  test(`azure-waf (a look-alike of its ${technique} tracking pixel is not a block)`, t => {
+    for (const html of [
+      `<a href="${pixel}">pixel</a>`,
+      `<a src="${pixel}">pixel</a>`,
+      `<imgs src="${pixel}">`,
+      `<img data-src="${pixel}">`,
+      `<img alt=" src=${pixel}">`,
+      `<img alt=' src=${pixel}'>`,
+      `<img src="/docs${pixel}">`,
+      `<img src="${pixel.replace('/tp/index.gif', '/logo.gif')}">`,
+      `<img src="${pixel.replace('/.azwaf', '/-azwaf')}">`,
+      `<img src="${pixel.replace('index.gif', 'index-gif')}">`,
+      `<pre>&lt;img src="${pixel}"&gt;</pre>`
+    ]) {
+      t.is(isAntibot({ html, statusCode: 403 }).detected, false, html)
+    }
+  })
+}
 
 test('azure-waf (the block page of Front Door)', t => {
   const html =
     "<title>Service unavailable</title><div id='content'><div id='message'><h2>The request is blocked.</h2></div><div id='errorref'><span>20270101T103943Z</span></div></div>"
   const headers = { 'x-azure-ref': '20270101T103943Z' }
 
-  const result = isAntibot({ html, headers, statusCode: 403 })
-  t.is(result.provider, 'azure-waf')
-  t.is(result.detection, 'html')
-  t.is(result.technique, 'waf')
+  for (const statusCode of [403, 405, 406, 429]) {
+    const result = isAntibot({ html, headers, statusCode })
+    t.is(result.provider, 'azure-waf', `${statusCode}`)
+    t.is(result.detection, 'html', `${statusCode}`)
+    t.is(result.technique, 'waf', `${statusCode}`)
+  }
 
   t.is(isAntibot({ html, statusCode: 403 }).detected, false)
   t.is(isAntibot({ html, headers, statusCode: 200 }).detected, false)
   t.is(
     isAntibot({
       html: html.replace('The request is blocked.', 'Down for maintenance.'),
+      headers,
+      statusCode: 403
+    }).detected,
+    false
+  )
+  t.is(
+    isAntibot({
+      html: '<h2>The request is blocked</h2><p>The request is blocked.</p>',
       headers,
       statusCode: 403
     }).detected,
@@ -6564,6 +6599,49 @@ test('ozon (the JavaScript challenge)', t => {
   t.is(result.technique, 'javascript')
   t.is(isAntibot({ html, statusCode: 200 }).detected, false)
 })
+
+test('ozon (a script of the block page is not its JavaScript challenge)', t => {
+  const html = `${OZON_BLOCK}<script src="https://st.ozone.ru/s3/abt-challenge/incidents/index.js"></script>`
+  t.is(isAntibot({ html, statusCode: 403 }).technique, 'waf')
+})
+
+for (const [technique, tag, attribute, path] of [
+  ['javascript', 'script', 'src', 'abt-challenge/v51/a.js'],
+  ['waf', 'link', 'href', 'abt-challenge/incidents/common.css']
+]) {
+  test(`ozon (its ${technique} asset in any spelling)`, t => {
+    for (const html of [
+      `<${tag.toUpperCase()} ${attribute.toUpperCase()}="/s3/${path}">`,
+      `<${tag} ${attribute} = '/s3/${path}'>`,
+      `<${tag}/${attribute}=/s3/${path}>`,
+      `<${tag} title="a > b" data-a='c > d' ${attribute}="/s3/${path}">`,
+      `<${tag} ${attribute}="//st.ozone.ru/s3/${path}">`,
+      `<${tag} ${attribute}="http://st.ozone.ru/s3/${path}">`,
+      `<${tag} ${attribute}="/${path}">`,
+      `<${tag} ${attribute}="/a/b/c/${path}">`
+    ]) {
+      const result = isAntibot({ html, statusCode: 403 })
+      t.is(result.provider, 'ozon', html)
+      t.is(result.technique, technique, html)
+    }
+  })
+
+  test(`ozon (a look-alike of its ${technique} asset is not a block)`, t => {
+    for (const html of [
+      `<a ${attribute}="/s3/${path}">asset</a>`,
+      `<${tag}s ${attribute}="/s3/${path}">`,
+      `<${tag} data-${attribute}="/s3/${path}">`,
+      `<${tag} title=" ${attribute}=/s3/${path}">`,
+      `<${tag} title=' ${attribute}=/s3/${path}'>`,
+      `<${tag} ${attribute}="/s3/not-${path}">`,
+      `<${tag} ${attribute}="/s3/?from=/${path}">`,
+      `<${tag} ${attribute}="/s3/#/${path}">`,
+      `<${tag} ${attribute}="/s3/${path.replace(/v51|incidents/, 'vendor')}">`
+    ]) {
+      t.is(isAntibot({ html, statusCode: 403 }).detected, false, html)
+    }
+  })
+}
 
 test('ozon (a page that only names the block page is not one)', t => {
   for (const html of [
