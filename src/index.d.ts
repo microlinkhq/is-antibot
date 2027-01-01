@@ -54,6 +54,7 @@ declare namespace isAntibot {
     | 'amazon'
     | 'ncbi'
     | 'newgrounds'
+    | 'ozon'
     | 'anubis'
     | 'fullstory-challenge'
     | 'aws-waf'

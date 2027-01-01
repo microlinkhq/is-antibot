@@ -77,7 +77,7 @@ const regexSubjects = detections.flatMap(({ name, type, rules }) =>
     .map(rule => ({ rule, source: rule.regex ?? rule.headerNamePattern }))
     .filter(({ source }) => source)
     .map(({ rule, source }) => ({
-      title: `${name} ${type} ${source.slice(0, 80)}`,
+      title: `${name} ${type} ${source.slice(0, 80)} … ${source.slice(-40)}`,
       inputs: () => inputsFor(source, flagsFor(type, rule)),
       run: regexRunner(new RegExp(source, flagsFor(type, rule)))
     }))
