@@ -1,3 +1,9 @@
+## 2.16.2 (2027-01-01)
+
+### Bug Fixes
+
+* **akamai:** detect a 429 that prints the akamai reference ([#163](https://github.com/microlinkhq/is-antibot/issues/163)) ([32e2221](https://github.com/microlinkhq/is-antibot/commit/32e22212248976933c995ca120609d407648c807))
+
 ## 2.16.1 (2026-12-31)
 
 ### Bug Fixes
