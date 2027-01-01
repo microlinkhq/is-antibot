@@ -5362,6 +5362,28 @@ test('akamai (a 403 in the words of the site that prints the akamai reference)',
   }
 })
 
+const AKAMAI_RATE_LIMIT =
+  '<!DOCTYPE html><html><head><title>Online Shopping India | Buy Mobiles, Electronics, Appliances, Clothing and More Online at Flipkart.com</title></head><body><div class="errorTitle">Wow, looks like all of India is here!</div><div class="deny-ref">GRN: <span>0.29132817.1798800313.8766474</span></div></body></html>'
+
+test('akamai (a 429 in the words of the site that prints the akamai reference)', t => {
+  const result = isAntibot({
+    url: 'https://www.flipkart.com/product/p/itm0dc58b8a3068f',
+    headers: { 'ak-grn': '0.29132817.1798800313.8766474' },
+    html: AKAMAI_RATE_LIMIT,
+    statusCode: 429
+  })
+  t.is(result.detected, true)
+  t.is(result.provider, 'akamai')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'waf')
+})
+
+test('akamai (a 429 with no akamai reference in the page is not a block)', t => {
+  const html = AKAMAI_RATE_LIMIT.replace(/<span>.*<\/span>/, '')
+  const headers = { 'ak-grn': '0.29132817.1798800313.8766474' }
+  t.is(isAntibot({ html, headers, statusCode: 429 }).detected, false)
+})
+
 test('akamai (every shape of a reference a 403 prints)', t => {
   const references = [
     '18.dd6c1402.1798319449.6680d934',
