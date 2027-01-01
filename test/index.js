@@ -5412,7 +5412,13 @@ test('akamai (a page that quotes a reference is not a block)', t => {
 test('akamai (a custom denial of an expired signed URL is the origin refusing)', t => {
   const headers = { 'x-failure-reason': 'failure-expired' }
   const html = AKAMAI_CUSTOM_DENIALS.dutch
-  t.is(isAntibot({ html, headers, statusCode: 403 }).detected, false)
+  for (const statusCode of [403, 429]) {
+    t.is(
+      isAntibot({ html, headers, statusCode }).detected,
+      false,
+      `${statusCode}`
+    )
+  }
 })
 
 test('akamai (dotted numbers of a 403 that are not a reference)', t => {
