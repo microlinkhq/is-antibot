@@ -6507,7 +6507,10 @@ for (const [technique, pixel] of [
       `<img src = '${pixel}'>`,
       `<img/src=${pixel}>`,
       `<img alt="a > b" data-a='c > d' src="${pixel}">`,
-      `<img src="http://www.nrc.govt.nz${pixel}">`
+      `<img src="http://www.nrc.govt.nz${pixel}">`,
+      `<img src="${pixel}?azureRef=a">`,
+      `<img src="${pixel}#a">`,
+      `<img src=${pixel} alt="">`
     ]) {
       const result = isAntibot({ html, statusCode: 403 })
       t.is(result.provider, 'azure-waf', html)
@@ -6527,6 +6530,7 @@ for (const [technique, pixel] of [
       `<img src="${pixel.replace('/tp/index.gif', '/logo.gif')}">`,
       `<img src="${pixel.replace('/.azwaf', '/-azwaf')}">`,
       `<img src="${pixel.replace('index.gif', 'index-gif')}">`,
+      `<img src="${pixel}.backup">`,
       `<pre>&lt;img src="${pixel}"&gt;</pre>`
     ]) {
       t.is(isAntibot({ html, statusCode: 403 }).detected, false, html)
@@ -6639,6 +6643,13 @@ for (const [technique, tag, attribute, path] of [
     }
   })
 }
+
+test('ozon (a script outside of a version of its challenge is not a block)', t => {
+  for (const version of ['v', 'v51-example', '51', 'version']) {
+    const html = `<script src="/s3/abt-challenge/${version}/a.js"></script>`
+    t.is(isAntibot({ html, statusCode: 403 }).detected, false, html)
+  }
+})
 
 test('ozon (a page that shows the block page as text is not one)', t => {
   const html = `<pre>${OZON_BLOCK.replaceAll('<', '&lt;')}</pre>`
