@@ -193,7 +193,7 @@
         {
           "type": "html",
           "technique": "waf",
-          "statusCodes": [403],
+          "statusCodes": [403, 429],
           "unlessHeaders": ["x-failure-reason"],
           "rules": [
             {
