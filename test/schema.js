@@ -267,9 +267,13 @@ test('asn detection takes integer asn rules and no statusCodes', t => {
   ])
 })
 
-for (const [key, header] of [
-  ['requiredHeaders', 'cf-ray'],
-  ['unlessHeaders', 'x-failure-reason']
+for (const [key, header, emptyNameError] of [
+  ['requiredHeaders', 'cf-ray', 'should be at least 1 characters'],
+  [
+    'unlessHeaders',
+    'x-failure-reason',
+    'should match exactly one schema in oneOf'
+  ]
 ]) {
   test(`${key} lists at least one non-empty header name`, t => {
     const provider = detection =>
@@ -292,7 +296,7 @@ for (const [key, header] of [
       `$.detections[0].${key} should contain at least 1 items`
     ])
     t.deepEqual(provider({ [key]: [''] }), [
-      `$.detections[0].${key}[0] should be at least 1 characters`
+      `$.detections[0].${key}[0] ${emptyNameError}`
     ])
   })
 }

@@ -110,11 +110,14 @@
         "unlessHeaders": {
           "type": "array",
           "items": {
-            "type": "string",
-            "minLength": 1
+            "oneOf": [
+              { "type": "string", "minLength": 1 },
+              { "$ref": "#/$defs/headerEquals" },
+              { "$ref": "#/$defs/headerRegex" }
+            ]
           },
           "minItems": 1,
-          "description": "Response headers whose presence vetoes the detection, whatever their value. For origins that state why they refused (e.g. x-failure-reason: failure-expired on an expired signed URL) behind an edge that otherwise looks like a block."
+          "description": "Response headers that veto the detection: a name vetoes whatever the value, a rule vetoes when it matches. For origins that state why they refused (e.g. x-failure-reason: failure-expired on an expired signed URL) behind an edge that otherwise looks like a block."
         },
         "unlessHtml": {
           "type": "array",
