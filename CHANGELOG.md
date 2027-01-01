@@ -1,3 +1,9 @@
+## 2.16.3 (2027-01-01)
+
+### Bug Fixes
+
+* **cloudfront:** a 503 of a site that is down is not a block ([#161](https://github.com/microlinkhq/is-antibot/issues/161)) ([27ad491](https://github.com/microlinkhq/is-antibot/commit/27ad491b83441b13b6f879b365d8c0fe9b479f1b))
+
 ## 2.16.2 (2027-01-01)
 
 ### Bug Fixes
