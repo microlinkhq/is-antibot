@@ -6470,6 +6470,93 @@ for (const [vendor, headers] of [
   })
 }
 
+const AZURE_CAPTCHA =
+  '<title>Azure WAF</title><header id="challenge-header"><img id="index-gif-tracking-pixel" src="/.azwaf/captcha/telemetry/tp/index.gif?azureRef=20270101T103812Z" width="1" height="1" alt="" loading="lazy"/></header>'
+const AZURE_CHALLENGE_BEFORE_ITS_SCRIPT_RUNS =
+  '<title>Azure WAF</title><img src="/.azwaf/jsc/tp/index.gif"/><script>(function(){var s=document.createElement("script");s.setAttribute("src", "/.azwaf/jsc/challenge.6d150e3a23cfe647a1dc.js");document.head.appendChild(s);}());</script>'
+
+for (const [name, technique, html] of [
+  ['captcha page', 'captcha', AZURE_CAPTCHA],
+  [
+    'challenge page read before its script runs',
+    'javascript',
+    AZURE_CHALLENGE_BEFORE_ITS_SCRIPT_RUNS
+  ]
+]) {
+  test(`azure-waf (the ${name} on a 403)`, t => {
+    for (const host of ['', 'https://www.nrc.govt.nz', '//www.nrc.govt.nz']) {
+      const result = isAntibot({
+        html: html.replace('src="/.azwaf', `src="${host}/.azwaf`),
+        statusCode: 403
+      })
+      t.is(result.provider, 'azure-waf', host)
+      t.is(result.detection, 'html', host)
+      t.is(result.technique, technique, host)
+    }
+    t.is(isAntibot({ html, statusCode: 200 }).detected, false)
+  })
+}
+
+test('azure-waf (a look-alike of its tracking pixel is not a block)', t => {
+  for (const html of [
+    '<a href="/.azwaf/captcha/telemetry/tp/index.gif">pixel</a>',
+    '<img data-src="/.azwaf/captcha/telemetry/tp/index.gif">',
+    '<img src="/docs/.azwaf/captcha/telemetry/tp/index.gif">',
+    '<img src="/.azwaf/captcha/logo.gif">',
+    '<pre>&lt;img src="/.azwaf/captcha/telemetry/tp/index.gif"&gt;</pre>'
+  ]) {
+    t.is(isAntibot({ html, statusCode: 403 }).detected, false, html)
+  }
+})
+
+test('azure-waf (the block page of Front Door)', t => {
+  const html =
+    "<title>Service unavailable</title><div id='content'><div id='message'><h2>The request is blocked.</h2></div><div id='errorref'><span>20270101T103943Z</span></div></div>"
+  const headers = { 'x-azure-ref': '20270101T103943Z' }
+
+  const result = isAntibot({ html, headers, statusCode: 403 })
+  t.is(result.provider, 'azure-waf')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'waf')
+
+  t.is(isAntibot({ html, statusCode: 403 }).detected, false)
+  t.is(isAntibot({ html, headers, statusCode: 200 }).detected, false)
+  t.is(
+    isAntibot({
+      html: html.replace('The request is blocked.', 'Down for maintenance.'),
+      headers,
+      statusCode: 403
+    }).detected,
+    false
+  )
+})
+
+const OZON_BLOCK =
+  '<html lang="en" data-support-domain="www.ozon.ru"><head><link rel="stylesheet" href="https://st.ozone.ru/s3/abt-challenge/incidents/styles_v3/common.css"><title>It seems there is no connection</title></head><body><h1>It seems there is no connection</h1></body></html>'
+
+test('ozon (the page that says there is no connection)', t => {
+  const input = {
+    url: 'https://www.ozon.ru/product/6474983122/',
+    html: OZON_BLOCK,
+    statusCode: 403
+  }
+  const result = isAntibot(input)
+  t.is(result.provider, 'ozon')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'waf')
+  t.is(isAntibot({ ...input, statusCode: 200 }).detected, false)
+})
+
+test('ozon (a page that only names the block page is not one)', t => {
+  for (const html of [
+    OZON_BLOCK.replace('abt-challenge/incidents', 'product/styles'),
+    `<pre>${OZON_BLOCK.replaceAll('<', '&lt;')}</pre>`,
+    '<a href="https://st.ozone.ru/s3/abt-challenge/incidents/styles_v3/common.css">css</a>'
+  ]) {
+    t.is(isAntibot({ html, statusCode: 403 }).detected, false, html)
+  }
+})
+
 test('azure-waf (a page that shows the challenge script as text is not one)', t => {
   const html = `<pre>${AZURE_CHALLENGE.replaceAll('<', '&lt;').replaceAll(
     '"',
