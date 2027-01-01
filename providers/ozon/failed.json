@@ -1,0 +1,73 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "curl",
+      "version": "8"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "https://job.ozon.ru/",
+        "startedDateTime": "2027-01-01T16:22:22.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 100
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2027-01-01T16:22:22.000Z",
+        "time": 100,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://job.ozon.ru/",
+          "httpVersion": "http/2.0",
+          "cookies": [],
+          "headers": [],
+          "queryString": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 403,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "content-type",
+              "value": "text/html"
+            },
+            {
+              "name": "server",
+              "value": "nginx"
+            },
+            {
+              "name": "ozon-antibot",
+              "value": "1"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 3402,
+            "mimeType": "text/html",
+            "text": "\n\n    \n\n<!DOCTYPE html><html lang=\"ru\"><head>\n  <meta charset=\"UTF-8\">\n  <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1,minimum-scale=1\">\n  <meta content=\"text/html; charset=utf-8\" http-equiv=\"Content-Type\">\n  <link rel=\"stylesheet\" href=\"https://st.ozone.ru/s3/abt-challenge/incidents/styles_v3/common.css\">\n  <title>Antibot Challenge Page</title>\n  <style></style>\n</head>\n\n<body>\n  <noscript>\n    <div class=\"container\">\n      <div class=\"message\">\n        <div class=\"variant\">\n          <h2 class=\"h2\">Пожалуйста, включите JavaScript для продолжения</h2>\n          <span class=\"subtitle\">Нам нужно убедиться, что вы не робот.</span>\n        </div>\n        <div class=\"variant\" lang=\"en\">\n          <h2 class=\"h2\">Please, enable JavaScript to continue</h2>\n          <span class=\"subtitle\">We need to make sure that you are not a robot.</span>\n        </div>\n      </div>\n      <div class=\"details\">\n        <span class=\"details-text\"><b>ID:</b> fab_chlg_REDACTED</span>,\n        <span class=\"details-text\"><b>IP:</b> 192.0.2.1</span>,\n        <span class=\"details-text\">Friday, 01-Jan-2027 16:22:22 UTC</span>\n      </div>\n    </div>\n  </noscript>\n  <div class=\"container\" id=\"container\">\n    <div class=\"content\" id=\"content\">\n      <input id=\"challenge\" type=\"hidden\" value=\"REDACTED\">\n      <input id=\"incident\" type=\"hidden\" value=\"fab_chlg_REDACTED\">\n      <input id=\"complaints-token\" type=\"hidden\" value=\"1.REDACTED\">\n      <input id=\"challenge-ip\" type=\"hidden\" value=\"192.0.2.1\">\n      <input id=\"challenge-date\" type=\"hidden\" value=\"Friday, 01-Jan-2027 16:22:22 UTC\">\n      <input id=\"complain-new-window\" type=\"hidden\" value=\"\">\n      <input id=\"support-domain\" type=\"hidden\" value=\"www.ozon.ru\">\n      <div class=\"message\">\n        <div class=\"loader\">\n          <div class=\"loader-ellipse\"></div>\n          <div class=\"loader-ellipse\"></div>\n          <div class=\"loader-ellipse\"></div>\n          <div class=\"loader-ellipse\"></div>\n        </div>\n      </div>\n      <div class=\"challenge-data\">\n        <div class=\"details\">\n          <span class=\"details-text\">fab_chlg_REDACTED</span>\n        </div>\n        <div class=\"run-status-box\">\n          <span id=\"run-status\"></span>\n        </div>\n      </div>\n      <div class=\"challenge-information\" hidden=\"hidden\">\n        <div data-i18n=\"try\">Попробуйте:</div>\n        <ul class=\"recommendations\">\n          <li data-i18n=\"reload\">обновить страницу</li>\n          <li data-i18n=\"extensions\">отключить расширения и вновь обновить страницу</li>\n          <li data-i18n=\"browser\">воспользоваться другим браузером или мобильным приложением</li>\n        </ul>\n      </div>\n    </div>\n  </div>\n  <script>\n    performance.mark('jobStart', { startTime: Date.now() })\n    function showInformation() {\n      const informationElement = document.querySelector('.challenge-information');\n      if (informationElement) {\n        informationElement.removeAttribute(\"hidden\");\n      }\n    }\n  </script>\n  <script>window.__abtCdnDomain = \"st.ozone.ru\";</script>\n  <script src=\"https://st.ozone.ru/s3/abt-challenge/v51/a0021bfcd45df7cb.js\" onerror=\"showInformation()\"></script>\n</body></html>\n\n\n"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 3402
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 100,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}

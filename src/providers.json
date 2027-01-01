@@ -1434,6 +1434,34 @@
       ]
     },
     {
+      "name": "ozon",
+      "label": "Ozon",
+      "category": "platform",
+      "description": "Ozon answers a 403 page titled “Antibot Challenge Page” that runs a JavaScript challenge, and refuses other clients with a 403 page that says there is no connection, in the language of the visitor. Both load its abt-challenge assets.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "regex": "<script(?=[\\s/])(?:[^<>\"']|\"[^\"<]*\"|'[^'<]*'){0,200}?[\\s/]src\\s*=\\s*[\"']?(?:(?:https?:)?//[^\\s\"'<>/]+)?/(?:[^\\s\"'<>/?#]+/){0,3}abt-challenge/v\\d+/"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "technique": "waf",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "regex": "<link(?=[\\s/])(?:[^<>\"']|\"[^\"<]*\"|'[^'<]*'){0,200}?[\\s/]href\\s*=\\s*[\"']?(?:(?:https?:)?//[^\\s\"'<>/]+)?/(?:[^\\s\"'<>/?#]+/){0,3}abt-challenge/incidents/"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "anubis",
       "label": "Anubis",
       "category": "antibot",
@@ -1921,7 +1949,7 @@
       "name": "azure-waf",
       "label": "Azure WAF",
       "category": "antibot",
-      "description": "Azure Web Application Firewall answers a 403 page titled “Azure WAF” that runs a JavaScript challenge before it shows the site. The x-azure-ref header is on every response of Azure Front Door, so it is not a challenge.",
+      "description": "Azure Web Application Firewall answers a 403 page titled “Azure WAF” that runs a JavaScript challenge or asks for a captcha before it shows the site. Azure Front Door can also refuse with a page that says “The request is blocked.”. The x-azure-ref header is on every response of Azure Front Door, so it is not a challenge.",
       "detections": [
         {
           "type": "html",
@@ -1930,6 +1958,30 @@
           "rules": [
             {
               "regex": "<script(?=[\\s/])(?:[^<>\"']|\"[^\"<]*\"|'[^'<]*'){0,200}?[\\s/]src\\s*=\\s*[\"']?(?:(?:https?:)?//[^\\s\"'<>/]+)?/\\.azwaf/jsc/challenge\\."
+            },
+            {
+              "regex": "<img(?=[\\s/])(?:[^<>\"']|\"[^\"<]*\"|'[^'<]*'){0,200}?[\\s/]src\\s*=\\s*[\"']?(?:(?:https?:)?//[^\\s\"'<>/]+)?/\\.azwaf/jsc/tp/index\\.gif(?=[?#\"'\\s>])"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "technique": "captcha",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "regex": "<img(?=[\\s/])(?:[^<>\"']|\"[^\"<]*\"|'[^'<]*'){0,200}?[\\s/]src\\s*=\\s*[\"']?(?:(?:https?:)?//[^\\s\"'<>/]+)?/\\.azwaf/captcha/telemetry/tp/index\\.gif(?=[?#\"'\\s>])"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "technique": "waf",
+          "statusCodes": [403, 405, 406, 429],
+          "requiredHeaders": ["x-azure-ref"],
+          "rules": [
+            {
+              "regex": "<h2>The request is blocked\\.</h2>"
             }
           ]
         }

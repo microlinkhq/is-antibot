@@ -86,7 +86,7 @@ const regexSubjects = typedRules
   }))
   .filter(({ source }) => source)
   .map(({ name, type, rule, source }) => ({
-    title: `${name} ${type} ${source.slice(0, 80)}`,
+    title: `${name} ${type} ${source.slice(0, 80)} … ${source.slice(-40)}`,
     inputs: () => inputsFor(source, flagsFor(type, rule)),
     run: regexRunner(new RegExp(source, flagsFor(type, rule)))
   }))
