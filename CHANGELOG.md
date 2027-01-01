@@ -1,3 +1,9 @@
+## 2.17.0 (2027-01-01)
+
+### Features
+
+* detect the block pages of Azure WAF and Ozon ([#162](https://github.com/microlinkhq/is-antibot/issues/162)) ([927a9b6](https://github.com/microlinkhq/is-antibot/commit/927a9b6d7b7d28c4fd8a0700c500281dd68a321d))
+
 ## 2.16.3 (2027-01-01)
 
 ### Bug Fixes
