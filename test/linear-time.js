@@ -80,10 +80,9 @@ const typedRules = detections.flatMap(
 )
 
 const regexSubjects = typedRules
-  .map(({ rule, ...rest }) => ({
-    ...rest,
-    rule,
-    source: rule.regex ?? rule.headerNamePattern
+  .map(typedRule => ({
+    ...typedRule,
+    source: typedRule.rule.regex ?? typedRule.rule.headerNamePattern
   }))
   .filter(({ source }) => source)
   .map(({ name, type, rule, source }) => ({
