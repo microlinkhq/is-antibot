@@ -1437,8 +1437,18 @@
       "name": "ozon",
       "label": "Ozon",
       "category": "platform",
-      "description": "Ozon answers the clients it refuses with a 403 page titled “It seems there is no connection”, styled by its abt-challenge assets.",
+      "description": "Ozon answers a 403 page titled “Antibot Challenge Page” that runs a JavaScript challenge, and refuses other clients with a 403 page that says there is no connection, in the language of the visitor. Both load its abt-challenge assets.",
       "detections": [
+        {
+          "type": "html",
+          "technique": "javascript",
+          "statusCodes": [403],
+          "rules": [
+            {
+              "regex": "<script(?=[\\s/])(?:[^<>\"']|\"[^\"<]*\"|'[^'<]*'){0,200}?[\\s/]src\\s*=\\s*[\"']?(?:(?:https?:)?//[^\\s\"'<>/]+)?/(?:[^\\s\"'<>/?#]+/){0,3}abt-challenge/v\\d"
+            }
+          ]
+        },
         {
           "type": "html",
           "technique": "waf",

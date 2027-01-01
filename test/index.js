@@ -6536,7 +6536,7 @@ const OZON_BLOCK =
 
 test('ozon (the page that says there is no connection)', t => {
   const input = {
-    url: 'https://www.ozon.ru/product/6474983122/',
+    url: 'https://www.ozon.ru/',
     html: OZON_BLOCK,
     statusCode: 403
   }
@@ -6545,6 +6545,24 @@ test('ozon (the page that says there is no connection)', t => {
   t.is(result.detection, 'html')
   t.is(result.technique, 'waf')
   t.is(isAntibot({ ...input, statusCode: 200 }).detected, false)
+})
+
+test('ozon (the block page in another language)', t => {
+  const html = OZON_BLOCK.replaceAll(
+    'It seems there is no connection',
+    'Похоже, нет соединения'
+  )
+  t.is(isAntibot({ html, statusCode: 403 }).provider, 'ozon')
+})
+
+test('ozon (the JavaScript challenge)', t => {
+  const html =
+    '<link rel="stylesheet" href="https://st.ozone.ru/s3/abt-challenge/incidents/styles_v3/common.css"><title>Antibot Challenge Page</title><script src="https://st.ozone.ru/s3/abt-challenge/v51/a0021bfcd45df7cb.js" onerror="showInformation()"></script>'
+  const result = isAntibot({ html, statusCode: 403 })
+  t.is(result.provider, 'ozon')
+  t.is(result.detection, 'html')
+  t.is(result.technique, 'javascript')
+  t.is(isAntibot({ html, statusCode: 200 }).detected, false)
 })
 
 test('ozon (a page that only names the block page is not one)', t => {
