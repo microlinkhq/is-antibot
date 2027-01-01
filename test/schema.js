@@ -297,6 +297,28 @@ for (const [key, header] of [
   })
 }
 
+test('unlessHeaders takes a header name or a rule on its value', t => {
+  const provider = unlessHeaders =>
+    validateProvider({
+      name: 'acme',
+      label: 'Acme',
+      category: 'antibot',
+      detections: [
+        {
+          type: 'headers',
+          technique: 'waf',
+          rules: [{ header: 'server', equals: 'edge' }],
+          unlessHeaders
+        }
+      ]
+    })
+
+  t.deepEqual(provider([{ header: 'content-length', equals: '0' }]), [])
+  t.deepEqual(provider([{ header: 'content-type', regex: '^text/plain' }]), [])
+  t.not(provider([{ contains: 'x' }]).length, 0)
+  t.not(provider([{ header: 'content-length' }]).length, 0)
+})
+
 test('unlessHtml lists at least one non-empty text', t => {
   const provider = detection =>
     validateProvider({
