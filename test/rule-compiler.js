@@ -242,6 +242,33 @@ test('unlessHeaders vetoes a detection when any listed header is present', t => 
   )
 })
 
+test('unlessHeaders vetoes a detection by the value of a header', t => {
+  const detect = createDetector({
+    providers: [
+      {
+        name: 'vetoed',
+        detections: [
+          {
+            type: 'headers',
+            unlessHeaders: [
+              'x-failure-reason',
+              { header: 'content-length', equals: '0' }
+            ],
+            rules: [{ header: 'server', equals: 'edge' }]
+          }
+        ]
+      }
+    ]
+  })
+  const detected = headers =>
+    detect({ headers: { server: 'edge', ...headers } }).detected
+
+  t.true(detected({}))
+  t.true(detected({ 'content-length': '10' }))
+  t.false(detected({ 'Content-Length': '0' }))
+  t.false(detected({ 'x-failure-reason': 'expired' }))
+})
+
 test('requiredHeaders gates a detection on every listed header', t => {
   const detect = createDetector({
     providers: [

@@ -1,0 +1,85 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "microlink-api",
+      "version": "1.0.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "",
+        "startedDateTime": "2027-01-01T10:45:13.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 100
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2027-01-01T10:45:13.000Z",
+        "time": 100,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://www.edology.com/online-courses/masters/",
+          "httpVersion": "http/2.0",
+          "cookies": [],
+          "headers": [],
+          "queryString": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 503,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "content-length",
+              "value": "190"
+            },
+            {
+              "name": "content-type",
+              "value": "text/html"
+            },
+            {
+              "name": "date",
+              "value": "Fri, 01 Jan 2027 10:45:13 GMT"
+            },
+            {
+              "name": "via",
+              "value": "1.1 10a23502057a5449ee9e08eab6e9c0d4.cloudfront.net (CloudFront)"
+            },
+            {
+              "name": "x-amz-cf-pop",
+              "value": "JFK50-P2"
+            },
+            {
+              "name": "x-cache",
+              "value": "Error from cloudfront"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 326,
+            "mimeType": "text/html",
+            "text": "<!DOCTYPE html><html><head><title>503 Service Temporarily Unavailable</title><meta property=\"og:site_name\" content=\"edology.com\"><link rel=\"canonical\" href=\"https://www.edology.com/online-courses/masters/\"></head>\n<body>\n<center><h1>503 Service Temporarily Unavailable</h1></center>\n<hr><center>nginx</center>\n\n\n</body></html>"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 326
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 100,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}
