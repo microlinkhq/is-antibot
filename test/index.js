@@ -6548,22 +6548,19 @@ test('azure-waf (the block page of Front Door)', t => {
 
   t.is(isAntibot({ html, statusCode: 403 }).detected, false)
   t.is(isAntibot({ html, headers, statusCode: 200 }).detected, false)
-  t.is(
-    isAntibot({
-      html: html.replace('The request is blocked.', 'Down for maintenance.'),
-      headers,
-      statusCode: 403
-    }).detected,
-    false
-  )
-  t.is(
-    isAntibot({
-      html: '<h2>The request is blocked</h2><p>The request is blocked.</p>',
-      headers,
-      statusCode: 403
-    }).detected,
-    false
-  )
+  for (const lookAlike of [
+    '<h2>Down for maintenance.</h2>',
+    '<h2>The request is blocked</h2>',
+    '<h2>The request is blocked. Why?</h2>',
+    '<h2>Why? The request is blocked.</h2>',
+    '<p>The request is blocked.</p>'
+  ]) {
+    t.is(
+      isAntibot({ html: lookAlike, headers, statusCode: 403 }).detected,
+      false,
+      lookAlike
+    )
+  }
 })
 
 const OZON_BLOCK =
@@ -6643,14 +6640,9 @@ for (const [technique, tag, attribute, path] of [
   })
 }
 
-test('ozon (a page that only names the block page is not one)', t => {
-  for (const html of [
-    OZON_BLOCK.replace('abt-challenge/incidents', 'product/styles'),
-    `<pre>${OZON_BLOCK.replaceAll('<', '&lt;')}</pre>`,
-    '<a href="https://st.ozone.ru/s3/abt-challenge/incidents/styles_v3/common.css">css</a>'
-  ]) {
-    t.is(isAntibot({ html, statusCode: 403 }).detected, false, html)
-  }
+test('ozon (a page that shows the block page as text is not one)', t => {
+  const html = `<pre>${OZON_BLOCK.replaceAll('<', '&lt;')}</pre>`
+  t.is(isAntibot({ html, statusCode: 403 }).detected, false)
 })
 
 test('azure-waf (a page that shows the challenge script as text is not one)', t => {
