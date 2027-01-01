@@ -4265,18 +4265,20 @@ test('cloudfront (html error page on 403)', t => {
 test('cloudfront (a private Kahoot quiz is the answer of its site, not a block)', t => {
   const input = {
     url: 'https://create.kahoot.it/details/quiz/00000000-0000-4000-8000-000000000000',
-    headers: { server: 'openresty', 'x-cache': 'Error from cloudfront' },
-    statusCode: 403
+    headers: { server: 'openresty', 'x-cache': 'Error from cloudfront' }
   }
   const page =
     '<!DOCTYPE html><html lang="en"><head></head><body><h1>We couldn’t find what you were looking for!</h1><script>window.ENV = {"environment":"production","kahootHostname":"kahoot.it"};</script></body></html>'
-  t.is(isAntibot({ ...input, html: page }).detected, false)
+  for (const statusCode of [403, 503]) {
+    t.is(isAntibot({ ...input, statusCode, html: page }).detected, false)
 
-  const blocked = isAntibot({
-    ...input,
-    html: '<html><head><title>403 Forbidden</title></head><body></body></html>'
-  })
-  t.is(blocked.provider, 'cloudfront')
+    const blocked = isAntibot({
+      ...input,
+      statusCode,
+      html: '<html><head><title>403 Forbidden</title></head><body></body></html>'
+    })
+    t.is(blocked.provider, 'cloudfront')
+  }
 })
 
 const RELAYED_BY_CLOUDFRONT = { 'x-cache': 'Error from cloudfront' }
@@ -4339,6 +4341,10 @@ test('cloudfront (a 503 that is not a down origin is a block)', t => {
     [
       { 'content-type': 'text/html' },
       '<h1>503 Service Temporarily Unavailable</h1>'
+    ],
+    [
+      { 'content-type': 'multipart/mixed; type="text/plain"' },
+      'A body that is not plain text'
     ]
   ]) {
     const result = isAntibot({

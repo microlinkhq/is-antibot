@@ -161,6 +161,25 @@ test('typescript DetectorDetection matches the schema detection keys', t => {
   )
 })
 
+test('typescript HeaderVeto matches the schema', t => {
+  const dts = fs.readFileSync(path.join(__dirname, '../src/index.d.ts'), 'utf8')
+  const [, union] = dts.match(/type HeaderVeto =((?:\n {4}\| .+)+)/)
+  const members = [...union.matchAll(/\| (.+)/g)].map(([, member]) => member)
+
+  const { oneOf } = schema.$defs.detection.properties.unlessHeaders.items
+  const expected = oneOf.map(option => {
+    if (!option.$ref) return option.type
+    const { properties, required } = resolveRef(schema, option.$ref)
+    const fields = Object.entries(properties).map(
+      ([key, { type }]) => `${key}${required.includes(key) ? '' : '?'}: ${type}`
+    )
+    return `{ ${fields.join('; ')} }`
+  })
+
+  t.deepEqual(members, expected)
+  t.regex(dts, /unlessHeaders\?: HeaderVeto\[\]/)
+})
+
 test('providers json conforms to providers schema', t => {
   const errors = validate(providers, schema, schema)
   t.deepEqual(errors, [])

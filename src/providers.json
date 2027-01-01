@@ -1673,7 +1673,7 @@
       "name": "cloudfront",
       "label": "CloudFront",
       "category": "antibot",
-      "description": "CloudFront sets x-cache: Error from cloudfront on every error it relays, its own blocks and the errors of the site behind it. A 503 that is empty, plain text or a stock server page is a site that is down.",
+      "description": "CloudFront sets x-cache: Error from cloudfront on every error it relays, its own blocks and the errors of the site behind it. A 503 that is empty, plain text or the stock 503 Service Temporarily Unavailable page is a site that is down.",
       "detections": [
         {
           "type": "headers",
@@ -1695,7 +1695,7 @@
             { "header": "content-length", "equals": "0" },
             {
               "header": "content-type",
-              "regex": "^text/plain\\b",
+              "regex": "^text/plain",
               "flags": "i"
             }
           ],

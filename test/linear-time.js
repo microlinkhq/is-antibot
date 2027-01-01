@@ -72,16 +72,25 @@ const detections = providers.flatMap(provider =>
   provider.detections.map(detection => ({ ...detection, name: provider.name }))
 )
 
-const regexSubjects = detections.flatMap(({ name, type, rules }) =>
-  rules
-    .map(rule => ({ rule, source: rule.regex ?? rule.headerNamePattern }))
-    .filter(({ source }) => source)
-    .map(({ rule, source }) => ({
-      title: `${name} ${type} ${source.slice(0, 80)}`,
-      inputs: () => inputsFor(source, flagsFor(type, rule)),
-      run: regexRunner(new RegExp(source, flagsFor(type, rule)))
-    }))
+const typedRules = detections.flatMap(
+  ({ name, type, rules, unlessHeaders = [] }) => [
+    ...rules.map(rule => ({ name, type, rule })),
+    ...unlessHeaders.map(rule => ({ name, type: 'headers', rule }))
+  ]
 )
+
+const regexSubjects = typedRules
+  .map(({ rule, ...rest }) => ({
+    ...rest,
+    rule,
+    source: rule.regex ?? rule.headerNamePattern
+  }))
+  .filter(({ source }) => source)
+  .map(({ name, type, rule, source }) => ({
+    title: `${name} ${type} ${source.slice(0, 80)}`,
+    inputs: () => inputsFor(source, flagsFor(type, rule)),
+    run: regexRunner(new RegExp(source, flagsFor(type, rule)))
+  }))
 
 const rulesOfType = wanted =>
   detections.filter(({ type }) => type === wanted).flatMap(({ rules }) => rules)
@@ -243,11 +252,14 @@ const PATTERN_KEYS = new Set(
   )
 )
 
+const patternsIn = node =>
+  Object.entries(node).flatMap(([key, value]) => {
+    if (PATTERN_KEYS.has(key)) return value
+    return value && typeof value === 'object' ? patternsIn(value) : []
+  })
+
 test('every pattern the schema allows is measured', t => {
-  const patterns = detections
-    .flatMap(({ rules }) => rules)
-    .flatMap(rule => [...PATTERN_KEYS].filter(key => key in rule))
-  t.is(regexSubjects.length, patterns.length)
+  t.is(regexSubjects.length, patternsIn(providers).length)
 })
 
 test('the set-cookie input reaches the cookie rules', t => {
