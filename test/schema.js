@@ -161,6 +161,25 @@ test('typescript DetectorDetection matches the schema detection keys', t => {
   )
 })
 
+test('typescript HeaderVeto matches the schema', t => {
+  const dts = fs.readFileSync(path.join(__dirname, '../src/index.d.ts'), 'utf8')
+  const [, union] = dts.match(/type HeaderVeto =((?:\n {4}\| .+)+)/)
+  const members = [...union.matchAll(/\| (.+)/g)].map(([, member]) => member)
+
+  const { oneOf } = schema.$defs.detection.properties.unlessHeaders.items
+  const expected = oneOf.map(option => {
+    if (!option.$ref) return option.type
+    const { properties, required } = resolveRef(schema, option.$ref)
+    const fields = Object.entries(properties).map(
+      ([key, { type }]) => `${key}${required.includes(key) ? '' : '?'}: ${type}`
+    )
+    return `{ ${fields.join('; ')} }`
+  })
+
+  t.deepEqual(members, expected)
+  t.regex(dts, /unlessHeaders\?: HeaderVeto\[\]/)
+})
+
 test('providers json conforms to providers schema', t => {
   const errors = validate(providers, schema, schema)
   t.deepEqual(errors, [])
@@ -267,9 +286,13 @@ test('asn detection takes integer asn rules and no statusCodes', t => {
   ])
 })
 
-for (const [key, header] of [
-  ['requiredHeaders', 'cf-ray'],
-  ['unlessHeaders', 'x-failure-reason']
+for (const [key, header, emptyNameError] of [
+  ['requiredHeaders', 'cf-ray', 'should be at least 1 characters'],
+  [
+    'unlessHeaders',
+    'x-failure-reason',
+    'should match exactly one schema in oneOf'
+  ]
 ]) {
   test(`${key} lists at least one non-empty header name`, t => {
     const provider = detection =>
@@ -292,10 +315,32 @@ for (const [key, header] of [
       `$.detections[0].${key} should contain at least 1 items`
     ])
     t.deepEqual(provider({ [key]: [''] }), [
-      `$.detections[0].${key}[0] should be at least 1 characters`
+      `$.detections[0].${key}[0] ${emptyNameError}`
     ])
   })
 }
+
+test('unlessHeaders takes a header name or a rule on its value', t => {
+  const provider = unlessHeaders =>
+    validateProvider({
+      name: 'acme',
+      label: 'Acme',
+      category: 'antibot',
+      detections: [
+        {
+          type: 'headers',
+          technique: 'waf',
+          rules: [{ header: 'server', equals: 'edge' }],
+          unlessHeaders
+        }
+      ]
+    })
+
+  t.deepEqual(provider([{ header: 'content-length', equals: '0' }]), [])
+  t.deepEqual(provider([{ header: 'content-type', regex: '^text/plain' }]), [])
+  t.not(provider([{ contains: 'x' }]).length, 0)
+  t.not(provider([{ header: 'content-length' }]).length, 0)
+})
 
 test('unlessHtml lists at least one non-empty text', t => {
   const provider = detection =>

@@ -494,8 +494,8 @@ const compileDetection = (detection, shellTitle) => {
         detection.requiredHeaders,
         lacksHeader
       ),
-      detection.unlessHeaders,
-      hasHeader
+      detection.unlessHeaders?.map(compileHeaderVeto),
+      matchesVeto
     ),
     detection.unlessHtml,
     htmlIncludes
@@ -513,6 +513,13 @@ const gateByStatusCodes = (compiled, statusCodes) => {
 }
 
 const hasHeader = ({ getHeader }, name) => getHeader(name) != null
+
+const compileHeaderVeto = veto =>
+  typeof veto === 'string'
+    ? context => hasHeader(context, veto)
+    : compileHeaderRule(veto)
+
+const matchesVeto = (context, isVetoed) => isVetoed(context)
 
 const lacksHeader = (context, name) => !hasHeader(context, name)
 

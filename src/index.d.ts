@@ -105,6 +105,11 @@ declare namespace isAntibot {
     | { status: number }
     | { asn: number }
 
+  type HeaderVeto =
+    | string
+    | { header: string; equals: string }
+    | { header: string; regex: string; flags?: string }
+
   interface DetectorDetection {
     type: 'headers' | 'cookies' | 'html' | 'url' | 'status_code' | 'asn'
     technique?: Technique
@@ -113,7 +118,7 @@ declare namespace isAntibot {
     fallback?: true
     statusCodes?: number[]
     requiredHeaders?: string[]
-    unlessHeaders?: string[]
+    unlessHeaders?: HeaderVeto[]
     unlessHtml?: string[]
     rules: DetectionRule[]
   }

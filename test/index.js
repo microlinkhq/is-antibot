@@ -4265,18 +4265,105 @@ test('cloudfront (html error page on 403)', t => {
 test('cloudfront (a private Kahoot quiz is the answer of its site, not a block)', t => {
   const input = {
     url: 'https://create.kahoot.it/details/quiz/00000000-0000-4000-8000-000000000000',
-    headers: { server: 'openresty', 'x-cache': 'Error from cloudfront' },
-    statusCode: 403
+    headers: { server: 'openresty', 'x-cache': 'Error from cloudfront' }
   }
   const page =
     '<!DOCTYPE html><html lang="en"><head></head><body><h1>We couldn’t find what you were looking for!</h1><script>window.ENV = {"environment":"production","kahootHostname":"kahoot.it"};</script></body></html>'
-  t.is(isAntibot({ ...input, html: page }).detected, false)
+  for (const statusCode of [403, 503]) {
+    t.is(isAntibot({ ...input, statusCode, html: page }).detected, false)
 
-  const blocked = isAntibot({
-    ...input,
-    html: '<html><head><title>403 Forbidden</title></head><body></body></html>'
-  })
-  t.is(blocked.provider, 'cloudfront')
+    const blocked = isAntibot({
+      ...input,
+      statusCode,
+      html: '<html><head><title>403 Forbidden</title></head><body></body></html>'
+    })
+    t.is(blocked.provider, 'cloudfront')
+  }
+})
+
+const RELAYED_BY_CLOUDFRONT = { 'x-cache': 'Error from cloudfront' }
+const STOCK_503 =
+  '<html>\r\n<head><title>503 Service Temporarily Unavailable</title></head>\r\n<body>\r\n<center><h1>503 Service Temporarily Unavailable</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>'
+const MAINTENANCE_NOTICE =
+  'Site is currently undergoing scheduled maintenance. Please check back soon'
+
+const DOWN_ORIGINS = {
+  'stock page': [{ 'content-type': 'text/html' }, STOCK_503],
+  'plain text notice': [{ 'content-type': 'text/plain' }, MAINTENANCE_NOTICE],
+  'plain text notice with a charset': [
+    { 'Content-Type': 'Text/Plain; charset=utf-8' },
+    MAINTENANCE_NOTICE
+  ],
+  'plain text notice a browser wrapped': [
+    { 'content-type': 'text/plain' },
+    `<html><head></head><body><pre>${MAINTENANCE_NOTICE}</pre></body></html>`
+  ],
+  'empty answer': [{ 'content-length': '0' }, ''],
+  'empty answer a browser replaced with its own page': [
+    { 'content-length': '0' },
+    '<html><body><div id="main-frame-error"></div></body></html>'
+  ]
+}
+
+test('cloudfront (a 503 of a site that is down is not a block)', t => {
+  for (const [name, [headers, html]] of Object.entries(DOWN_ORIGINS)) {
+    const result = isAntibot({
+      headers: { ...RELAYED_BY_CLOUDFRONT, ...headers },
+      html,
+      statusCode: 503
+    })
+    t.is(result.detected, false, name)
+  }
+})
+
+test('cloudfront (a 403 in the same shapes is a block)', t => {
+  for (const [name, [headers, html]] of Object.entries(DOWN_ORIGINS)) {
+    const result = isAntibot({
+      headers: { ...RELAYED_BY_CLOUDFRONT, ...headers },
+      html,
+      statusCode: 403
+    })
+    t.is(result.provider, 'cloudfront', name)
+  }
+})
+
+test('cloudfront (a 503 that is not a down origin is a block)', t => {
+  for (const [headers, html] of [
+    [{}, undefined],
+    [
+      { 'content-type': 'text/html', 'content-length': '9324' },
+      '<title>B&amp;Q</title><h1>Sorry, our techies are currently working on diy.com</h1>'
+    ],
+    [
+      { 'content-type': 'text/html' },
+      '<title>ERROR: The request could not be satisfied</title>'
+    ],
+    [
+      { 'content-type': 'text/html' },
+      '<h1>503 Service Temporarily Unavailable</h1>'
+    ],
+    [
+      { 'content-type': 'multipart/mixed; type="text/plain"' },
+      'A body that is not plain text'
+    ]
+  ]) {
+    const result = isAntibot({
+      headers: { ...RELAYED_BY_CLOUDFRONT, ...headers },
+      html,
+      statusCode: 503
+    })
+    t.is(result.provider, 'cloudfront', html)
+  }
+})
+
+test('cloudfront (a 502 or 504 it relays is still a block)', t => {
+  for (const statusCode of [502, 504]) {
+    const result = isAntibot({
+      headers: { ...RELAYED_BY_CLOUDFRONT, 'content-length': '0' },
+      statusCode
+    })
+    t.is(result.provider, 'cloudfront', String(statusCode))
+  }
 })
 
 test('cloudfront (no false positive: Error from cloudfront on 200)', t => {

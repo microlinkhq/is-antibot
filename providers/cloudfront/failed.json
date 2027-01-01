@@ -1,0 +1,85 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "microlink-api",
+      "version": "1.0.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "",
+        "startedDateTime": "2027-01-01T10:47:17.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 100
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2027-01-01T10:47:17.000Z",
+        "time": 100,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://www.diy.com/",
+          "httpVersion": "http/2.0",
+          "cookies": [],
+          "headers": [],
+          "queryString": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 503,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "content-type",
+              "value": "text/html"
+            },
+            {
+              "name": "content-length",
+              "value": "9324"
+            },
+            {
+              "name": "date",
+              "value": "Fri, 01 Jan 2027 10:47:17 GMT"
+            },
+            {
+              "name": "x-cache",
+              "value": "Error from cloudfront"
+            },
+            {
+              "name": "via",
+              "value": "1.1 95e221714a9b947612e0fb1cc46fd974.cloudfront.net (CloudFront)"
+            },
+            {
+              "name": "x-amz-cf-pop",
+              "value": "MAD56-P1"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 9324,
+            "mimeType": "text/html",
+            "text": "<!DOCTYPE html>\n<html xml:lang=\"en-GB\" lang=\"en-GB\">\n  <head>\n      <!--comment from Will-->\n    <meta charset=\"utf-8\" />\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta http-equiv=\"pragma\" content=\"no-cache\" />\n    <meta http-equiv=\"cache-control\" content=\"no-cache\" />\n    <meta name=\"viewport\" content=\"width=device-width, user-scalable=no\" />\n    <meta http-equiv=\"refresh\" content=\"60; url=http://www.diy.com/\" />\n    <meta name=\"description\" content=\"Site under maintenance\" />\n    <title>B&amp;Q</title>\n\n    <style>\n      /* resets */\n      body {\n        margin: 0;\n        padding: 0;\n        font: 16px/1.2 \"GoodHome\", Arial, Helvetica, sans-serif;\n        color: #323c41;\n      }\n      h1,\n      h2,\n      p {\n        margin: 0;\n      }\n      /* sticky footer */\n      html,\n      body {\n        height: 100%;\n      }\n      .main {\n        min-height: calc(100vh - 128px);\n        position: relative;\n      }\n      /* main */\n      .header,\n      .footer {\n        background-color: #323c41;\n      }\n      .header {\n        height: 80px;\n      }\n      .wrapper {\n        max-width: 1288px;\n        margin: auto;\n        padding: 16px 32px;\n      }\n      .site-logo svg,\n      .paint-bucket svg {\n        display: block;\n      }\n      .paint-bucket svg {\n        margin: 0 auto;\n        padding: 60px 0 32px 0;\n      }\n      .content {\n        max-height: 780px;\n        text-align: center;\n        margin-bottom: 16px;\n      }\n      .footer {\n        height: 48px;\n      }\n      /* fonts */\n      .content h1,\n      .content h2 {\n        padding-bottom: 32px;\n      }\n      .content h1 {\n        font-size: 26px;\n      }\n      .content h2 {\n        font-size: 20px;\n      }\n      .content p {\n        color: #6f767a;\n        line-height: 1.5;\n      }\n      .copyright {\n        color: #fff;\n        font-size: 12px;\n        line-height: 16px;\n      }\n      /* links */\n      .telephone {\n        color: #323c41;\n        font-weight: 700;\n        text-decoration: none;\n      }\n      .telephone:hover {\n        text-decoration: underline;\n      }\n      @media screen and (max-width: 767px) {\n        .main {\n          min-height: calc(100vh - 104px);\n        }\n        .header {\n          height: 56px;\n        }\n        .site-logo svg {\n          height: 40px;\n          width: 40px;\n        }\n        .paint-bucket svg {\n          padding: 32px 0;\n        }\n        .wrapper {\n          padding: 8px 16px;\n        }\n        .paint-bucket svg {\n          width: 200px;\n          height: 120px;\n        }\n        .content h1 {\n          font-size: 20px;\n          padding-bottom: 24px;\n        }\n        .content h2 {\n          font-size: 16px;\n          padding-bottom: 16px;\n        }\n        .telephone {\n          display: block;\n        }\n        .copyright {\n          padding: 8px 0;\n        }\n      }\n    </style>\n  </head>\n\n  <body>\n    <header class=\"header\">\n      <div class=\"wrapper\">\n        <div class=\"site-logo\">\n          <svg\n            xmlns=\"http://www.w3.org/2000/svg\"\n            width=\"48\"\n            height=\"48\"\n            viewBox=\"0 0 48 48\"\n          >\n            <g fill=\"none\" fill-rule=\"evenodd\">\n              <path fill=\"#F60\" d=\"M0 48h48V0H0z\" />\n              <g fill=\"#FEFEFE\">\n                <path\n                  d=\"M34.422 31.085c0-2.371.528-3.51 1.666-3.51 1.137 0 1.667 1.139 1.667 3.51 0 2.37-.53 3.508-1.667 3.508-1.138 0-1.666-1.137-1.666-3.508m8.382-.088c.174-4.494-2.278-6.995-6.716-6.995-4.114 0-6.504 2.844-6.504 7.083 0 4.47 2.39 7.113 6.504 7.113h6.953v-2.582h-2.046c1.01-.947 1.73-2.59 1.81-4.619M10.41 35.037h-.807V32.54h.807c.855 0 1.37.404 1.37 1.218 0 .815-.515 1.278-1.37 1.278zm-.807-7.66h.608c.845 0 1.296.362 1.296 1.09 0 .725-.451 1.145-1.296 1.145h-.608v-2.234zm4.618 3.59c1.64-.82 2.104-1.803 2.083-3.346-.026-1.985-1.513-3.417-4.548-3.417H4.874v14.008h7.006c2.55 0 4.78-1.33 4.78-3.927 0-1.721-.876-2.848-2.439-3.319zM21.885 35.365c-.393-.308-.683-1.249.42-1.946a40.672 40.672 0 0 1 1.528 1.704c-.76.476-1.427.653-1.948.242zm1.359-7.285c.457 0 .768.422.768.84 0 .29-.19.704-.89 1.154-.426-.448-.679-.815-.679-1.182 0-.387.32-.812.8-.812zm5.962 10.145c-.129-.835-.576-1.8-1.278-2.852.279-.268.566-.555.86-.868l-1.796-1.982c-.262.222-.52.449-.777.673a29.597 29.597 0 0 0-1.194-1.27c1.244-.802 2.086-1.834 2.086-3.15 0-1.457-1.354-2.927-3.833-2.927-2.595 0-4.076 1.425-4.076 3.072 0 .933.596 1.849 1.22 2.572-1.22.8-2.281 1.9-2.37 3.265-.16 2.425 1.797 3.72 4.192 3.623.957-.037 2.003-.322 3.207-1.05.193.338.327.645.377.894h3.382z\"\n                />\n              </g>\n            </g>\n          </svg>\n        </div>\n      </div>\n    </header>\n\n    <main class=\"main\">\n      <div class=\"wrapper\">\n        <div class=\"paint-bucket\">\n          <svg\n            xmlns=\"http://www.w3.org/2000/svg\"\n            xmlns:xlink=\"http://www.w3.org/1999/xlink\"\n            width=\"320\"\n            height=\"186\"\n            viewBox=\"0 0 320 186\"\n          >\n            <defs>\n              <path\n                id=\"a\"\n                d=\"M2.152.494a2.152 2.152 0 1 0 0 4.306h308.974a2.153 2.153 0 0 0 0-4.306H2.152z\"\n              />\n            </defs>\n            <g fill=\"none\" fill-rule=\"evenodd\">\n              <path\n                fill=\"#FAF9F7\"\n                d=\"M274.21 126.308c-.005-46.685-28.344-88.675-71.586-106.071s-92.698-6.701-124.927 27.016c-32.23 33.717-40.756 83.68-21.54 126.21h207.897a114.265 114.265 0 0 0 10.155-47.155z\"\n              />\n              <g transform=\"translate(3 174.333)\">\n                <mask id=\"b\" fill=\"#fff\">\n                  <use xlink:href=\"#a\" />\n                </mask>\n                <path\n                  fill=\"#323C41\"\n                  d=\"M-6 10.8h325.278V-5.506H-6z\"\n                  mask=\"url(#b)\"\n                />\n              </g>\n              <path fill=\"#F60\" d=\"M151.168 176.07h76.8v-82.8h-76.8z\" />\n              <path fill=\"#323C41\" d=\"M151.168 176.07h76.8v-4.264h-76.8z\" />\n              <path fill=\"#E4E1DD\" d=\"M160.926 155.07h29v-40.8h-29z\" />\n              <path fill=\"#D6D8D9\" d=\"M189.726 155.07h28.8v-40.8h-28.8z\" />\n              <path fill=\"#EF4900\" d=\"M227.967 92.606h-76.8v7.2l76.8 1.2z\" />\n              <path fill=\"#F60\" d=\"M145.168 93.806h88.8v-7.2h-88.8z\" />\n              <path\n                fill=\"#323C41\"\n                d=\"M229.158 92.52c-.01.353-.031.761-.064 1.22a45.902 45.902 0 0 1-.519 4.314c-.74 4.43-2.075 8.852-4.15 12.97-5.94 11.79-16.645 18.834-33.508 18.834-16.887 0-28.117-6.97-34.892-18.629-2.38-4.096-4.03-8.494-5.075-12.892a45.895 45.895 0 0 1-.808-4.245 30.843 30.843 0 0 1-.143-1.174c-.02-.197-.03-.33-.034-.39a1.2 1.2 0 0 0-2.395.157c.006.089.019.248.041.473.037.367.088.79.154 1.266.189 1.35.466 2.852.85 4.468 1.097 4.613 2.827 9.227 5.335 13.543 7.19 12.373 19.193 19.823 36.967 19.823 17.799 0 29.315-7.578 35.652-20.154 2.192-4.352 3.596-9.002 4.373-13.655.274-1.637.45-3.163.546-4.54.06-.849.08-1.474.08-1.84v-.004a1.2 1.2 0 0 0-2.4.01c0 .08-.003.23-.01.445zM119.073 105.806H87.548a2.238 2.238 0 0 1-2.237-2.238V67.406h36v36.162a2.238 2.238 0 0 1-2.238 2.238\"\n              />\n              <path fill=\"#D6D8D9\" d=\"M85.312 67.406h36v-12h-36z\" />\n              <path fill=\"#E4E1DD\" d=\"M97.684 63.806h11.253v-4.8H97.684z\" />\n              <path\n                fill=\"#F60\"\n                d=\"M121.311 55.406h-36v-3.481a3.718 3.718 0 0 1 3.718-3.719h28.564a3.719 3.719 0 0 1 3.718 3.719v3.481z\"\n              />\n              <path\n                fill=\"#F60\"\n                d=\"M96.163 10.64l2.348 37.566h9.6l2.348-37.566c.03-.274.052-.552.052-.834a7.2 7.2 0 0 0-7.2-7.2 7.2 7.2 0 0 0-7.2 7.2c0 .282.02.56.052.834\"\n              />\n              <path\n                fill=\"#FFF\"\n                d=\"M100.911 9.49a2.4 2.4 0 1 1 4.802.003 2.4 2.4 0 0 1-4.802-.002\"\n              />\n              <path\n                fill=\"#F60\"\n                d=\"M87.549 105.806h27.612s-.224-6-2.624-6-2.4 3.6-4.8 3.6-3.6-2.4-3.6-4.8 0-6-2.4-6-3.6 7.2-3.6 7.2-2.4 3.6-4.8 0S94.084 88 85.312 88.503v15.065a2.238 2.238 0 0 0 2.237 2.238M101.216 132.411c0 2.339-2.15 4.235-4.8 4.235s-4.8-1.896-4.8-4.235c0-2.339 4.8-10.165 4.8-10.165s4.8 7.826 4.8 10.165\"\n              />\n              <path\n                fill=\"#EF4900\"\n                d=\"M113.776 151.675c0 1.442-1.325 2.612-2.96 2.612s-2.96-1.17-2.96-2.612c0-1.443 2.96-6.27 2.96-6.27s2.96 4.827 2.96 6.27\"\n              />\n            </g>\n          </svg>\n        </div>\n        <div class=\"content\">\n          <h1>\n            Sorry, our techies are currently working on diy.com\n          </h1>\n          <h2>We know you're keen to get on with your home improvement project...we'll be back soon\n</h2>\n          <p>\n            If you need to get in touch, please give us a call on \n            <a class=\"telephone\" href=\"tel:+03330143098\">03330 143 098.</a>\n          </p>\n          <p>\n            Lines are open 8am - 6pm Monday - Saturday and 10am - 4pm Sunday.\n          </p>\n        </div>\n      </div>\n    </main>\n\n    <footer class=\"footer\">\n      <div class=\"wrapper\">\n        <p class=\"copyright\">&copy; B&amp;Q <span id=\"date\"></span></p>\n      </div>\n    </footer>\n\n    <script>\n      window.onload = function() {\n        var d = new Date();\n        var n = d.getFullYear();\n        document.getElementById(\"date\").innerHTML = n;\n      };\n    </script>\n  </body>\n</html>"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 9324
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 100,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}
