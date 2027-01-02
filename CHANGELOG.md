@@ -1,3 +1,9 @@
+## 2.19.0 (2027-01-02)
+
+### Features
+
+* detect the block page of Alibaba Cloud WAF ([#165](https://github.com/microlinkhq/is-antibot/issues/165)) ([3550c96](https://github.com/microlinkhq/is-antibot/commit/3550c968095db0f11972d311d8f40ffa13d24be0))
+
 ## 2.18.0 (2027-01-02)
 
 ### Features
