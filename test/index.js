@@ -2925,6 +2925,43 @@ test('linkedin (status 999)', t => {
   t.is(result.detection, 'statusCode')
 })
 
+test('linkedin (status 429)', t => {
+  const html =
+    '<html><head><meta http-equiv="refresh" content="1;url=https://www.linkedin.com"><script type="text/javascript">document.cookie=\'ccookie=\'</script></head></html>'
+  for (const url of [
+    'https://www.linkedin.com/jobs/search?keywords=devops',
+    'https://se.linkedin.com/jobs/view/4466358040'
+  ]) {
+    for (const input of [
+      { url, statusCode: 429, html },
+      { url, statusCode: 429 }
+    ]) {
+      const result = isAntibot(input)
+      t.is(result.detected, true, url)
+      t.is(result.provider, 'linkedin', url)
+      t.is(result.detection, 'statusCode', url)
+      t.is(result.technique, 'waf', url)
+    }
+  }
+})
+
+test('linkedin (status 429 ignored for non-linkedin url)', t => {
+  for (const url of [
+    'https://example.com',
+    'https://example.com/?url=https://www.linkedin.com/jobs/search',
+    'https://notlinkedin.com/jobs/search'
+  ]) {
+    t.is(isAntibot({ statusCode: 429, url }).detected, false, url)
+  }
+})
+
+test('linkedin (a page that is gone is not a block)', t => {
+  const url = 'https://www.linkedin.com/jobs/view/4467916559/'
+  for (const statusCode of [200, 404, 410, 500]) {
+    t.is(isAntibot({ statusCode, url }).detected, false, `${statusCode}`)
+  }
+})
+
 test('linkedin (status 999 ignored for non-linkedin url)', t => {
   const result = isAntibot({ statusCode: 999, url: 'https://example.com' })
   t.is(result.detected, false)
