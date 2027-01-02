@@ -6965,23 +6965,20 @@ test('recaptcha (a page about the challenge page is not one)', t => {
 
 const ALIBABA_BLOCK_MESSAGE =
   "Sorry, your request has been blocked as it may cause potential threats to the server's security."
-const alibabaBlock = ({ dataSpm = 'name="data-spm"content="a3c0e"' } = {}) =>
-  `<!doctypehtml><html lang="zh-cn"><meta charset="utf-8"><meta ${dataSpm}><title>405</title><style>.message{background:url(https://errors.aliyun.com/images/TB1TpamHpXXXXaJXXXXeB7nYVXX-104-162.png)}</style><body data-spm="7663354"><div id="block_message"></div><script>var en_tips={block_message:"${ALIBABA_BLOCK_MESSAGE}",block_url_tips:"Current URL: "}</script><textarea id="renderData" style="display:none">{"traceid":"089376d917988737959881474eb7ed","lang":"cn"}</textarea>`
+const ALIBABA_BLOCK_PAGE = `<!doctypehtml><html lang="zh-cn"><meta charset="utf-8"><meta name="data-spm"content="a3c0e"><title>405</title><style>.message{background:url(https://errors.aliyun.com/images/TB1TpamHpXXXXaJXXXXeB7nYVXX-104-162.png)}</style><body data-spm="7663354"><div id="block_message"></div><script>var en_tips={block_message:"${ALIBABA_BLOCK_MESSAGE}",block_url_tips:"Current URL: "}</script><textarea id="renderData" style="display:none">{"traceid":"089376d917988737959881474eb7ed","lang":"cn"}</textarea>`
 const ALIBABA_HEADERS = {
   server: 'Tengine',
   'set-cookie': 'acw_tc=089376d9;path=/;HttpOnly;Max-Age=1800'
 }
 
 test('alibaba-waf (the block page)', t => {
-  const rendered = alibabaBlock({
-    dataSpm: 'name="data-spm" content="a3c0e"'
-  }).replace(
+  const rendered = ALIBABA_BLOCK_PAGE.replace(
     '<div id="block_message"></div>',
     `<div id="block_message">${ALIBABA_BLOCK_MESSAGE}</div>`
   )
-  const withAppealLink = `${alibabaBlock()}<a href="https://waf.oceanbase.com/appeal/76b20f41">如系误封，点此申诉</a>`
+  const withAppealLink = `${ALIBABA_BLOCK_PAGE}<a href="https://waf.oceanbase.com/appeal/76b20f41">如系误封，点此申诉</a>`
 
-  for (const html of [alibabaBlock(), rendered, withAppealLink]) {
+  for (const html of [ALIBABA_BLOCK_PAGE, rendered, withAppealLink]) {
     for (const headers of [ALIBABA_HEADERS, {}]) {
       const result = isAntibot({ html, headers, statusCode: 405 })
       t.is(result.detected, true)
@@ -6993,11 +6990,10 @@ test('alibaba-waf (the block page)', t => {
 })
 
 test('alibaba-waf (a page that is not the block page)', t => {
-  const headers = ALIBABA_HEADERS
   for (const input of [
     { statusCode: 200, html: '<title>Home</title>' },
-    { statusCode: 200, html: alibabaBlock() },
-    { statusCode: 404, html: alibabaBlock() },
+    { statusCode: 200, html: ALIBABA_BLOCK_PAGE },
+    { statusCode: 404, html: ALIBABA_BLOCK_PAGE },
     { statusCode: 405, html: '<title>405</title>' },
     { statusCode: 405, html: '' },
     {
@@ -7010,7 +7006,7 @@ test('alibaba-waf (a page that is not the block page)', t => {
     }
   ]) {
     t.is(
-      isAntibot({ ...input, headers }).detected,
+      isAntibot({ ...input, headers: ALIBABA_HEADERS }).detected,
       false,
       `${input.statusCode} ${input.html.slice(0, 90)}`
     )
