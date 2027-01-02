@@ -6110,6 +6110,7 @@ test('f5 (a page Distributed Cloud fronts is not a block)', t => {
     { statusCode: 200, html: '<title>Advanced Search</title>' },
     { statusCode: 200, html: f5DistributedCloudBlock() },
     { statusCode: 403, html: '<title>403 Forbidden</title>' },
+    { statusCode: 403, html: '<h2>Error 403 - Forbidden</h2>' },
     { statusCode: 403, html: '' },
     {
       statusCode: 403,
