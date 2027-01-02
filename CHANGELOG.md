@@ -1,3 +1,9 @@
+## 2.19.1 (2027-01-02)
+
+### Bug Fixes
+
+* **f5:** detect the block page of Distributed Cloud ([#166](https://github.com/microlinkhq/is-antibot/issues/166)) ([4dadcee](https://github.com/microlinkhq/is-antibot/commit/4dadceec2006348fe39decf48830e16ae9f9ebd0))
+
 ## 2.19.0 (2027-01-02)
 
 ### Features
