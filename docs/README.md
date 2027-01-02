@@ -231,4 +231,4 @@ In case you are missing a provider or signal detection, please [report to us](ht
 
 **is-antibot** tells you who blocked a request. To get the page anyway, use the [Microlink API](https://microlink.io/features/antibot), which runs this library on every request and picks a proxy when a site blocks it.
 
-Proxies need an API key, and [a free one](https://microlink.io/free) works.
+Proxies need an API key, and [a free one](https://microlink.io/free) works. Some sites may still block the request.
