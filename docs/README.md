@@ -226,3 +226,9 @@ Each provider has unique fingerprints across one or more of these signals. The l
 Use this table as a quick coverage map when building retry logic, escalation rules, or provider-specific analytics in your scraping pipeline.
 
 In case you are missing a provider or signal detection, please [report to us](https://github.com/microlinkhq/is-antibot/issues/new?title=Request%20a%20provider), and we will continue evolving the library.
+
+## The cloud API solution
+
+**is-antibot** tells you who blocked a request. To get the page anyway, use the [Microlink API](https://microlink.io/features/antibot), which runs this library on every request and picks a proxy when a site blocks it.
+
+Proxies need an API key, and [a free one](https://microlink.io/free) works. Some sites may still block the request.
