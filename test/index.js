@@ -6081,6 +6081,49 @@ test('f5 (block page reworded by the site)', t => {
   }
 })
 
+const F5_DISTRIBUTED_CLOUD_HEADERS = { server: 'volt-adc' }
+const f5DistributedCloudBlock = (head = '', breaks = '<br/><br/>\n') =>
+  `<html><head><title>Error Page</title>${head}</head>\n<body>${F5_REJECTED_TEXT}${breaks}Your support ID is ${F5_UUID}<h2>Error 403 - Forbidden</h2>F5 site: md2-mad<br/><br/><a href='javascript:history.back();'>[Go Back]</a></body></html>`
+
+test('f5 (the block page of Distributed Cloud)', t => {
+  const injectedStyle = `<style>${'[data-ad-wrapper],\n'.repeat(
+    4000
+  )}{display:none!important}</style>`
+  for (const html of [
+    f5DistributedCloudBlock(),
+    f5DistributedCloudBlock(injectedStyle, '<br><br>\n'),
+    f5DistributedCloudBlock().replace('Error Page', 'Acceso denegado')
+  ]) {
+    for (const headers of [F5_DISTRIBUTED_CLOUD_HEADERS, {}]) {
+      const result = isAntibot({ html, headers, statusCode: 403 })
+      t.is(result.detected, true)
+      t.is(result.provider, 'f5')
+      t.is(result.detection, 'html')
+      t.is(result.technique, 'waf')
+    }
+  }
+})
+
+test('f5 (a page Distributed Cloud fronts is not a block)', t => {
+  const headers = F5_DISTRIBUTED_CLOUD_HEADERS
+  for (const input of [
+    { statusCode: 200, html: '<title>Advanced Search</title>' },
+    { statusCode: 200, html: f5DistributedCloudBlock() },
+    { statusCode: 403, html: '<title>403 Forbidden</title>' },
+    { statusCode: 403, html: '' },
+    {
+      statusCode: 403,
+      html: `<pre>${f5DistributedCloudBlock().replaceAll('<', '&lt;')}</pre>`
+    }
+  ]) {
+    t.is(
+      isAntibot({ ...input, headers }).detected,
+      false,
+      `${input.statusCode} ${input.html}`
+    )
+  }
+})
+
 test('f5 (a support ID on another page is not a block page)', t => {
   for (const html of [
     `<html><head><title>Contact us</title></head><body>Support ID: ${F5_SUPPORT_ID}</body></html>`,
