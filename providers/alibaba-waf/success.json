@@ -1,0 +1,77 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "microlink-api",
+      "version": "1.0.0"
+    },
+    "pages": [
+      {
+        "id": "page_1",
+        "title": "",
+        "startedDateTime": "2027-01-02T07:30:00.000Z",
+        "pageTimings": {
+          "onContentLoad": -1,
+          "onLoad": 100
+        }
+      }
+    ],
+    "entries": [
+      {
+        "pageref": "page_1",
+        "startedDateTime": "2027-01-02T07:30:00.000Z",
+        "time": 100,
+        "serverIPAddress": "",
+        "connection": "443",
+        "request": {
+          "method": "GET",
+          "url": "https://www.jlpay.com/",
+          "httpVersion": "http/2.0",
+          "cookies": [],
+          "headers": [],
+          "queryString": [],
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 200,
+          "statusText": "",
+          "httpVersion": "http/2.0",
+          "headers": [
+            {
+              "name": "server",
+              "value": "Tengine"
+            },
+            {
+              "name": "content-type",
+              "value": "text/html"
+            },
+            {
+              "name": "content-length",
+              "value": "1607"
+            },
+            {
+              "name": "date",
+              "value": "Sun, 06 Dec 2026 03:56:22 GMT"
+            }
+          ],
+          "cookies": [],
+          "content": {
+            "size": 6619,
+            "mimeType": "text/html",
+            "text": "<!DOCTYPE html>\n<html lang=\"en\">\n\n<head>\n    <meta charset=\"UTF-8\">\n    <meta http-equiv=\"X-UA-Compatible\" content=\"ie=edge\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1\">\n    <title>嘉联支付有限公司-嘉联支付有限公司</title>\n    <meta content=\"嘉联支付,支付,POS机,金融行业,第三方支付,嘉联\" name=\"Keywords\" />\n    <meta content=\"嘉联支付，全球领先的独立第三方支付平台，致力于为广大用户提供多种型号的智能POS机，为中小企业、行业客户、金融机构和投资者提供POS收单、金融支付、理财管理、便民应用等综合性的金融支付服务。\" name=\"Description\" />\n    <link rel=\"shortcut icon\" type=\"image/x-icon\" href=\"/favicon.ico\" media=\"screen\" />\n    <link rel=\"stylesheet\" href=\"assets/css/index.css\">\n    <link rel=\"stylesheet\" href=\"assets/plugins/page/jquery.fullpage.min.css\">\n    <script src=\"assets/plugins/jquery/jquery.min.js\"></script>\n    <script src=\"assets/plugins/page/jquery.fullpage.extensions.min.js\"></script>\n    <!--[if lte IE 8]>\n        <script type=\"text/javascript\" src=\"assets/js/selectivizr-min.js\"></script>\n    <![endif]-->\n    <link rel=\"stylesheet\" href=\"assets/css/view/style.css\">\n</head>\n\n<body>\n    <div class=\"jlpPage\" id=\"jlpHomePage\">\n        <!-- header -->\n        <div id=\"header\" class=\"clearfix fixNav\">\n        </div>\n        <!-- banner -->\n        <div class=\"swiper-container jlo-banner\" id=\"jl_home_container\">\n            <div class=\"section section0\">\n                <div class=\"page-bg\"></div>\n                <div class=\"jlh-swipertext\">\n                    <img src=\"assets/images/home/jl-home-text1.png\" alt=\"嘉联让生活更精彩\">\n                </div>\n                <div class=\"slideBox\">\n                    <div class=\"slide slide1\"></div>\n                    <div class=\"slide slide2\"></div>\n                    <div class=\"slide slide3\"></div>\n                    <div class=\"slide slide4\"></div>\n                    <div class=\"slide slide5\"></div>\n                </div>\n            </div>\n            <div class=\"section section1\">\n                <div class=\"page-bg\">\n                </div>\n                <div class=\"desc\">\n                    <img src=\"assets/images/banner/cus-page1-text.png\" alt=\"\">\n                </div>\n                <div class=\"down down-left cus-pro\">\n                    <img src=\"assets/images/banner/cus-page-pro1.png\" alt=\"\">\n                </div>\n                <ul class=\"qr-group\">\n                    <li>\n                        <img src=\"assets/images/banner/cus-page-qr_03.jpg\" alt=\"嘉联支付公众号\">\n                        <span>关注\"嘉联支付\"公众号</span>\n                    </li>\n                </ul>\n            </div>\n            <div class=\"section section2\">\n                <div class=\"page-bg\">\n                </div>\n                <div class=\"desc\">\n                    <img src=\"assets/images/banner/cus-page2-text.png\" alt=\"\">\n                </div>\n                <div class=\"down-left cus-pro\">\n                    <img src=\"assets/images/banner/cus-page-pro2.png\" alt=\"\">\n                </div>\n                <ul class=\"qr-group\">\n                    <li>\n                        <img src=\"assets/images/banner/cus-page-qr_03.jpg\" alt=\"嘉联支付公众号\">\n                        <span>关注\"嘉联支付\"公众号</span>\n                    </li>\n                </ul>\n            </div>\n            <div class=\"section section3\">\n                <div class=\"page-bg\">\n                </div>\n                <div class=\"desc\">\n                    <img src=\"assets/images/banner/cus-page3-text.png\" alt=\"\">\n                </div>\n                <div class=\"down-left cus-pro\">\n                    <img src=\"assets/images/banner/cus-page-pro3.png\" alt=\"\">\n                </div>\n                <ul class=\"qr-group\">\n                    <li>\n                        <img src=\"assets/images/banner/cus-page-qr_04.jpg\" alt=\"立刷APP\">\n                        <span>下载立刷APP</span>\n                    </li>\n                </ul>\n            </div>\n            <div class=\"section section4\">\n                <div class=\"page-bg\">\n                </div>\n                <div class=\"desc\">\n                    <img src=\"assets/images/banner/cus-page4-text.png\" alt=\"\">\n                </div>\n                <div class=\"down-left cus-pro\">\n                    <img src=\"assets/images/banner/cus-page-pro4.png\" alt=\"\">\n                </div>\n                <ul class=\"qr-group\">\n                    <li>\n                        <img src=\"assets/images/banner/cus-page-qr_04.jpg\" alt=\"立刷APP\">\n                        <span>下载立刷APP</span>\n                    </li>\n                </ul>\n            </div>\n            <div class=\"section section5 section-cooperation\">\n                <div class=\"page-bg\">\n                    <!-- <img src=\"assets/images/banner/cus-page5.jpg\" alt=\"\"> -->\n                </div>\n                <div class=\"desc\">\n                    <ul>\n                        <li class=\"desc-item desc-item1\">\n                            <div class=\"desc-content\">\n                                <p class=\"desc-title\">知名合作商户</p>\n                                拥有300万多家知名合作商户\n                            </div>\n                            <img src=\"assets/images/banner/cus-page5-text1.png\" class=\"img1\">\n                        </li>\n                        <li class=\"desc-item desc-item2\">\n                            <div class=\"desc-content\">\n                                <p class=\"desc-title\">战略合作伙伴</p>\n                                已和全国96%商业银行建立战略合作关系\n                            </div>\n                            <img src=\"assets/images/banner/cus-page5-text2.png\" class=\"img2\">\n                        </li>\n                    </ul>\n                </div>\n                <div class=\"jl_ft\" id='jl_ft_content'></div>\n            </div>\n        </div>\n    </div>\n    <script src='assets/js/jl_footer.js'></script>\n    <script src=\"assets/js/common.js\"></script>\n    <script src=\"assets/js/index.js\"></script>\n    <script id=\"ebsgovicon\" src=\"https://szcert.ebs.org.cn/govicons.js?id=ed0b0b18-1d38-4393-886d-741bc5dda204&amp;width=75&amp;height=105&amp;type=1\" type=\"text/javascript\" charset=\"utf-8\"></script>\n    <script>\n        $(function() {\n            var val = $('#ebsgovicon').next();\n            $('.wj_logo').append(val)\n        });\n    </script>\n</body>\n\n</html>"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 6619
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 100,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}

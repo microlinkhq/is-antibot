@@ -73,6 +73,7 @@ declare namespace isAntibot {
     | 'azure-waf'
     | 'wangsu'
     | 'knownsec'
+    | 'alibaba-waf'
 
   interface Input {
     headers?: HeadersLike

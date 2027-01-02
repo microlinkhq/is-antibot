@@ -2022,6 +2022,24 @@
           ]
         }
       ]
+    },
+    {
+      "name": "alibaba-waf",
+      "label": "Alibaba Cloud WAF",
+      "category": "antibot",
+      "description": "Alibaba Cloud WAF refuses a request with a 405 page titled “405” whose script says the request may threaten the security of the server, in Chinese or English. The Tengine server header and the acw_tc cookie are on pages it lets through too, so they are not a block.",
+      "detections": [
+        {
+          "type": "html",
+          "technique": "waf",
+          "statusCodes": [405],
+          "rules": [
+            {
+              "contains": "blocked as it may cause potential threats to the server's security."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
