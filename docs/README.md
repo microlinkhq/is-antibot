@@ -157,6 +157,7 @@ Each provider has unique fingerprints across one or more of these signals. The l
     <tbody>
       <!-- providers:start -->
       <tr><td>Akamai</td><td>Antibot</td><td>4</td><td><span class="provider-chip">Headers</span><span class="provider-chip">Cookies</span><span class="provider-chip">HTML</span><span class="provider-chip">ASN</span></td></tr>
+      <tr><td>Alibaba Cloud WAF</td><td>Antibot</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
       <tr><td>AliExpress CAPTCHA</td><td>CAPTCHA</td><td>2</td><td><span class="provider-chip">HTML</span><span class="provider-chip">URL</span></td></tr>
       <tr><td>Amazon</td><td>Platform-specific</td><td>2</td><td><span class="provider-chip">Headers</span><span class="provider-chip">HTML</span></td></tr>
       <tr><td>Anubis</td><td>Antibot</td><td>1</td><td><span class="provider-chip">HTML</span></td></tr>
