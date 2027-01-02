@@ -2968,7 +2968,7 @@ test('linkedin (status 999 ignored for non-linkedin url)', t => {
   t.is(result.provider, null)
 })
 
-test('linkedin (no antibot without status 999)', t => {
+test('linkedin (its headers on a 200 are not a block)', t => {
   const headers = {
     'x-li-fabric': 'prod-lor1',
     'set-cookie': 'other=value; Max-Age=5'
