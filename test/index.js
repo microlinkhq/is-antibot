@@ -1,5 +1,6 @@
 'use strict'
 
+const { readFileSync } = require('fs')
 const test = require('ava')
 const path = require('path')
 
@@ -7014,4 +7015,12 @@ test('alibaba-waf (a page that is not the block page)', t => {
       `${input.statusCode} ${input.html.slice(0, 90)}`
     )
   }
+})
+
+test('every provider is a member of the ProviderName type', t => {
+  const types = readFileSync(path.join(__dirname, '../src/index.d.ts'), 'utf8')
+  const [, union] = types.match(/type ProviderName =\n((?: +\| '.+'\n)+)/)
+  const members = Array.from(union.matchAll(/'(.+)'/g), ([, name]) => name)
+
+  t.deepEqual(members.sort(), providers.map(({ name }) => name).sort())
 })
